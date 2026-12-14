@@ -35,7 +35,7 @@ async function usage(){
  q("#saveFreeQuotas").onclick=async()=>{
   const read=id=>{const v=q(id).value.trim();if(!v)return 0;const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:NaN};
   const nextLimits={gemini:{model:q("#quotaGeminiModel").value.trim(),rpd:read("#quotaGeminiRpd"),tpm:read("#quotaGeminiTpm")},groq:{model:q("#quotaGroqModel").value.trim(),rpd:read("#quotaGroqRpd"),tpm:read("#quotaGroqTpm")}};
-  if(Object.values(nextLimits).some(v=>!v.model||!Number.isFinite(v.rpd)||!Number.isFinite(v.tpm))){q("#quotaSaveStatus").textContent="Informe o modelo exato e números válidos; deixe RPD/TPM em 0 quando não confirmados.";return}
+  if(Object.values(nextLimits).some(v=>(v.rpd>0&&!v.model)||!Number.isFinite(v.rpd)||!Number.isFinite(v.tpm))){q("#quotaSaveStatus").textContent="Informe o modelo exato quando configurar RPD maior que zero; deixe os limites em 0 quando não confirmados.";return}
   const next={...workspaceSettings,free_quota_limits:nextLimits},saved=await sb.from("krya_workspaces").update({settings:next}).eq("id",workspace);
   if(saved.error){q("#quotaSaveStatus").textContent="Erro ao salvar: "+saved.error.message;return}
   workspaceSettings=next;
