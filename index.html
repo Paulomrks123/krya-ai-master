@@ -8,11 +8,20 @@
 :root{--bg:#06110f;--panel:#0b1d19;--panel2:#102720;--line:#1c4035;--mint:#75e6bd;--blue:#6ca9ff;--gold:#d7b56d;--muted:#8ca69c;--white:#edf7f1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#174333 0%,#091a15 38%,#050c0b 78%);color:var(--white);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:auto;padding:22px 28px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #244438;padding:4px 0 20px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #4c9879;border-radius:13px;display:grid;place-items:center;color:var(--mint);font-weight:900;letter-spacing:-2px;background:linear-gradient(145deg,#173d2e,#091712);box-shadow:0 0 25px #3bd69b22}.brand b{letter-spacing:2px;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px;margin-top:4px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.live{display:flex;align-items:center;gap:7px;border:1px solid #28513e;border-radius:30px;padding:8px 12px;color:#9ceac4}.dot{width:7px;height:7px;border-radius:50%;background:#65e3a5;box-shadow:0 0 10px #65e3a5}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#17382c;border:1px solid #35614d;color:var(--mint);font-weight:700}.intro{display:flex;justify-content:space-between;align-items:end;margin:28px 0 20px;gap:20px}.eyebrow{color:var(--mint);font-size:10px;letter-spacing:3px;text-transform:uppercase}.intro h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1.5px;margin:8px 0 5px}.intro p{margin:0;color:var(--muted);font-size:13px}.date{color:#91a99e;font-size:12px;text-align:right}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.metric,.panel{background:linear-gradient(145deg,#10251eeb,#091712f2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0003}.metric{padding:15px 17px}.metric span{color:var(--muted);font-size:11px}.metric strong{display:block;font-size:24px;margin-top:7px;letter-spacing:-1px}.metric em{font-style:normal;color:var(--mint);font-size:10px;margin-left:7px}.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:16px}.panel{padding:18px}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.panelhead h2{font-size:13px;margin:0;letter-spacing:.4px}.panelhead small{color:var(--muted);font-size:10px}.office{position:relative;min-height:470px;overflow:hidden;background:radial-gradient(ellipse at 50% 56%,#1a4936 0%,#10291f 35%,#091711 75%);border:1px solid #28513e;border-radius:14px;padding:24px 18px 20px}.office:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 96%,#4e98741a 97%),linear-gradient(90deg,transparent 96%,#4e98741a 97%);background-size:34px 34px;mask-image:linear-gradient(#0008,transparent 85%);pointer-events:none}.officeglow{position:absolute;width:250px;height:150px;left:50%;top:35%;transform:translate(-50%,-50%);background:#46c88a1a;filter:blur(48px);border-radius:50%}.master{position:relative;z-index:1;width:min(290px,90%);margin:0 auto 25px;text-align:center;padding:17px;border:1px solid #4b9876;border-radius:15px;background:linear-gradient(145deg,#173d2c,#0a1b14);box-shadow:0 0 35px #4de3a322,0 15px 25px #0005}.orb{width:45px;height:45px;border-radius:50%;margin:0 auto 9px;display:grid;place-items:center;font-size:20px;color:#071711;background:radial-gradient(circle at 35% 30%,#d8ffe9,#62dba7 48%,#1a7751);box-shadow:0 0 22px #63e6b466}.master b{font-size:13px;letter-spacing:1px}.master p{margin:5px 0 0;color:#a6c8b6;font-size:10px}.agents{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.agent{min-height:116px;border:1px solid #294b3b;border-radius:12px;background:linear-gradient(145deg,#173326dd,#0a1913ee);padding:13px 8px;text-align:center;transition:.25s;position:relative;overflow:hidden}.agent:hover{transform:translateY(-4px);border-color:#68c99b;box-shadow:0 10px 24px #0005}.agent .ico{font-size:22px;margin-bottom:8px;filter:drop-shadow(0 0 8px #77d9ae55)}.agent b{display:block;font-size:11px}.agent small{display:block;color:#88a99a;font-size:9px;margin-top:5px}.status{display:inline-flex;align-items:center;gap:5px;margin-top:9px;color:#a4d9bd;font-size:9px}.status i{width:5px;height:5px;background:#65d99d;border-radius:50%}.floor{position:absolute;bottom:-80px;left:12%;width:76%;height:150px;border:1px solid #43846555;border-radius:50%;transform:perspective(180px) rotateX(58deg);box-shadow:0 0 50px #39c88c16}.rightcol{display:flex;flex-direction:column;gap:16px}.taskbox{display:flex;gap:8px;margin-top:13px}.taskbox input{min-width:0;flex:1;background:#06120e;border:1px solid #2b5140;border-radius:10px;padding:12px;color:var(--white);outline:none}.taskbox input:focus{border-color:var(--mint)}.primary{border:1px solid #5bb88a;border-radius:10px;padding:0 15px;color:#06150f;font-weight:750;background:linear-gradient(135deg,#a1f0c9,#51c58e);box-shadow:0 5px 18px #48c58a22}.hint{font-size:10px;color:#829d90;margin:10px 0 0;line-height:1.5}.activity{display:flex;flex-direction:column;gap:14px}.event{display:flex;gap:10px;align-items:flex-start}.eventicon{width:30px;height:30px;border-radius:9px;background:#17382a;display:grid;place-items:center;flex:none}.event b{font-size:11px;display:block}.event small{color:#8ba397;font-size:10px;display:block;margin-top:4px}.event time{margin-left:auto;color:#718d80;font-size:9px;white-space:nowrap}.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tool{border:1px solid #294b3b;border-radius:10px;background:#0b1c15;color:#c5ded0;text-align:left;padding:12px;font-size:11px}.tool span{display:block;font-size:17px;margin-bottom:7px}.foot{display:flex;justify-content:space-between;gap:15px;color:#648173;font-size:10px;margin-top:18px;padding:0 3px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#173b2b;border:1px solid #4c9875;color:#dff9e9;border-radius:12px;padding:12px 18px;transition:.25s;box-shadow:0 10px 35px #0008}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.office{min-height:430px}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.app{padding:15px 13px 25px}.top{padding-bottom:14px}.topright .live{font-size:0;padding:9px}.intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}.date{text-align:left}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:21px}.panel{padding:13px}.office{padding:18px 10px;min-height:400px}.agents{grid-template-columns:repeat(2,1fr);gap:8px}.agent{min-height:105px}.master{margin-bottom:18px}.foot{flex-direction:column}}
+
+/* Menu lateral e central de integrações */
+.menu-trigger{display:grid;place-items:center;width:40px;height:40px;border:1px solid #315746;border-radius:11px;background:#10271e;color:#baf0d2;font-size:21px}
+.brand{gap:10px}.drawer-backdrop,.config-backdrop{position:fixed;inset:0;background:#020806c9;backdrop-filter:blur(7px);z-index:20;opacity:0;visibility:hidden;transition:.22s}.drawer-backdrop.open,.config-backdrop.open{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:21;inset:0 auto 0 0;width:min(340px,88vw);padding:24px 18px;background:linear-gradient(160deg,#102b20,#07120e 75%);border-right:1px solid #37654c;transform:translateX(-105%);transition:.25s;box-shadow:20px 0 60px #0008}.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.drawer-head strong{letter-spacing:2px}.close-btn{width:36px;height:36px;border:1px solid #315746;background:#10251c;color:#d8f5e4;border-radius:10px;font-size:20px}.drawer-label{font-size:10px;letter-spacing:2px;color:#76d7aa;margin:20px 8px 9px}.drawer-link{width:100%;display:flex;align-items:center;gap:12px;padding:13px 12px;margin:5px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:#d5e9dc;text-align:left}.drawer-link:hover,.drawer-link.active{background:#173829;border-color:#35684d}.drawer-link span{width:23px;font-size:17px;text-align:center}.drawer-note{margin:25px 8px;color:#829b8d;font-size:11px;line-height:1.6}
+.config-backdrop{z-index:25;display:grid;place-items:center;padding:16px}.config-window{width:min(760px,100%);max-height:min(88vh,850px);overflow:auto;background:linear-gradient(145deg,#10271f,#07130f);border:1px solid #3b7657;border-radius:18px;box-shadow:0 25px 90px #000b;padding:22px}.config-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.config-title h2{margin:5px 0;font-size:21px}.config-title p{color:#93ac9e;font-size:12px;line-height:1.5;margin:6px 0 0}.config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.provider-card{border:1px solid #2c5741;background:#0a1b14;border-radius:13px;padding:14px}.provider-card.selected{border-color:#79dbaa;box-shadow:inset 0 0 0 1px #79dbaa33}.provider-card label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px}.provider-card p{font-size:10px;color:#8fa99a;line-height:1.5;min-height:30px}.provider-card input[type=radio]{accent-color:#6ed7a4}.config-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;color:#a8c2b3;letter-spacing:.5px}.field input,.field select{width:100%;border:1px solid #315a45;background:#06130e;color:#e8f6ed;border-radius:9px;padding:11px;outline:none}.field input:focus,.field select:focus{border-color:#80dfad}.key-wrap{display:flex;gap:7px}.key-wrap input{flex:1;min-width:0}.secondary-btn{border:1px solid #3b7657;background:#132d21;color:#c9efda;border-radius:9px;padding:0 12px}.security-note{margin:15px 0;padding:12px;border:1px solid #6b5730;background:#2a2110;border-radius:10px;color:#e4ce9a;font-size:11px;line-height:1.55}.config-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}.config-status{font-size:11px;color:#9dddb8;margin-top:12px;min-height:16px}.drawer-open{overflow:hidden}
+@media(max-width:560px){.top{gap:8px}.brand b{font-size:12px}.brand small{font-size:8px;letter-spacing:2px}.menu-trigger{width:36px;height:36px}.config-window{padding:16px}.config-grid,.config-fields{grid-template-columns:1fr}.field.full{grid-column:auto}.provider-card p{min-height:0}}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
+<header class="top"><div class="brand"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
 <section class="intro"><div><div class="eyebrow">Central de comando · KRYA</div><h1>Seu escritório de inteligência.</h1><p>Coordene especialistas, transforme ideias em projetos e acompanhe cada etapa.</p></div><div class="date">AMBIENTE DE TRABALHO<br><b>VISÃO GERAL</b></div></section>
 <section class="metrics"><div class="metric"><span>Agentes configurados</span><strong>08 <em>● estrutura</em></strong></div><div class="metric"><span>Projetos em andamento</span><strong>00</strong></div><div class="metric"><span>Tarefas concluídas</span><strong>00</strong></div><div class="metric"><span>Consumo de IA</span><strong>— <em>não conectado</em></strong></div></section>
 <section class="workspace">
@@ -34,11 +43,83 @@
 <div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" data-msg="A biblioteca será ativada na etapa de armazenamento."><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button></div></div>
 </aside></section>
 <footer class="foot"><span>KRYA AI MASTER · CONSTRUINDO INTELIGÊNCIA</span><span>VERSÃO INICIAL · INTERFACE DEMONSTRATIVA</span></footer>
-</div><div class="toast" id="toast" role="status"></div>
+</div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Menu principal">
+  <div class="drawer-head"><div><strong>KRYA AI MASTER</strong><div class="eyebrow" style="margin-top:5px">CENTRAL DE COMANDO</div></div><button class="close-btn" id="menuClose" aria-label="Fechar menu">×</button></div>
+  <div class="drawer-label">WORKSPACE</div>
+  <button class="drawer-link" data-menu-action="home"><span>⌂</span> Visão geral</button>
+  <button class="drawer-link" data-menu-action="history"><span>▤</span> Histórico de missões</button>
+  <button class="drawer-link" data-menu-action="library"><span>▧</span> Biblioteca</button>
+  <div class="drawer-label">SISTEMA</div>
+  <button class="drawer-link active" data-menu-action="apis"><span>⚙</span> Configurações e APIs</button>
+  <button class="drawer-link" data-menu-action="usage"><span>◷</span> Custos e uso</button>
+  <div class="drawer-note">Configure os provedores que alimentarão o Mestre KRYA e seus especialistas. As chaves só deverão ser armazenadas em ambiente seguro no backend.</div>
+</aside>
+<div class="config-backdrop" id="configBackdrop" role="dialog" aria-modal="true" aria-labelledby="configHeading">
+ <section class="config-window">
+  <div class="config-title"><div><div class="eyebrow">CENTRAL DE INTEGRAÇÕES</div><h2 id="configHeading">Configurações de APIs</h2><p>Adicione provedores de IA e escolha qual será usado pelo escritório. Comece com opções gratuitas.</p></div><button class="close-btn" id="configClose" aria-label="Fechar configurações">×</button></div>
+  <div class="config-grid">
+   <label class="provider-card selected"><label><input type="radio" name="provider" value="gemini" checked> Google Gemini</label><p>API com faixa gratuita sujeita a limites e disponibilidade do modelo.</p></label>
+   <label class="provider-card"><label><input type="radio" name="provider" value="groq"> Groq</label><p>Inferência rápida; plano gratuito sujeito a limites de uso.</p></label>
+   <label class="provider-card"><label><input type="radio" name="provider" value="ollama"> Ollama local</label><p>Modelos executados no seu próprio computador, sem chave de API.</p></label>
+   <label class="provider-card"><label><input type="radio" name="provider" value="custom"> Outro provedor compatível</label><p>Configure endpoint e modelo de uma API compatível.</p></label>
+  </div>
+  <div class="config-fields">
+   <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-2.5-flash" value="gemini-2.5-flash"></div>
+   <div class="field"><label for="apiLabel">NOME DA CONFIGURAÇÃO</label><input id="apiLabel" placeholder="Ex.: IA principal" value="Gemini principal"></div>
+   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave aqui (opcional nesta etapa)"><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
+   <div class="field full" id="endpointField" hidden><label for="apiEndpoint">ENDPOINT / URL BASE</label><input id="apiEndpoint" placeholder="Ex.: http://localhost:11434"></div>
+  </div>
+  <div class="security-note"><strong>Proteção da sua chave:</strong> esta versão é apenas a interface de configuração. A chave digitada não será enviada nem salva no navegador. Antes de ativar chamadas reais, vamos criar uma função backend segura para guardar o segredo e conectar o provedor. Não cole uma chave real ainda.</div>
+  <div class="config-actions"><button class="secondary-btn" type="button" id="configCancel" style="padding:10px 14px">Fechar</button><button class="primary" type="button" id="prepareApi" style="padding:10px 16px">Preparar integração</button></div>
+  <div class="config-status" id="configStatus" role="status">Nenhum provedor conectado. Selecione uma opção para preparar a integração.</div>
+ </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
 <script>
 const toast=document.getElementById('toast');let timer;
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),3000)}
 document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('task').value.trim();if(!v){notify('Descreva uma missão primeiro.');return}notify('Missão registrada apenas nesta demonstração. Conexão dos agentes será implementada na próxima etapa.');});
 document.querySelectorAll('[data-msg]').forEach(b=>b.addEventListener('click',()=>notify(b.dataset.msg)));
+
+const drawer=document.getElementById('drawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),configBackdrop=document.getElementById('configBackdrop');
+function openDrawer(){drawer.classList.add('open');drawerBackdrop.classList.add('open');document.body.classList.add('drawer-open');document.getElementById('menuOpen').setAttribute('aria-expanded','true')}
+function closeDrawer(){drawer.classList.remove('open');drawerBackdrop.classList.remove('open');document.body.classList.remove('drawer-open');document.getElementById('menuOpen').setAttribute('aria-expanded','false')}
+function openConfig(){closeDrawer();configBackdrop.classList.add('open')}
+function closeConfig(){configBackdrop.classList.remove('open')}
+document.getElementById('menuOpen').addEventListener('click',openDrawer);
+document.getElementById('menuClose').addEventListener('click',closeDrawer);
+drawerBackdrop.addEventListener('click',closeDrawer);
+document.getElementById('configClose').addEventListener('click',closeConfig);
+document.getElementById('configCancel').addEventListener('click',closeConfig);
+configBackdrop.addEventListener('click',e=>{if(e.target===configBackdrop)closeConfig()});
+document.querySelectorAll('input[name="provider"]').forEach(r=>r.addEventListener('change',()=>{
+ document.querySelectorAll('.provider-card').forEach(c=>c.classList.toggle('selected',c.querySelector('input').checked));
+ const local=r.value==='ollama';document.getElementById('keyField').hidden=local;document.getElementById('endpointField').hidden=!local&&r.value!=='custom';
+ const model=document.getElementById('apiModel'),label=document.getElementById('apiLabel');
+ if(r.value==='gemini'){model.value='gemini-2.5-flash';label.value='Gemini principal'}
+ if(r.value==='groq'){model.value='llama-3.3-70b-versatile';label.value='Groq principal'}
+ if(r.value==='ollama'){model.value='llama3.2';label.value='Ollama local';document.getElementById('apiEndpoint').value='http://localhost:11434'}
+ if(r.value==='custom'){model.value='';label.value='Outro provedor'}
+}));
+document.getElementById('toggleKey').addEventListener('click',()=>{const k=document.getElementById('apiKey');k.type=k.type==='password'?'text':'password';document.getElementById('toggleKey').textContent=k.type==='password'?'Mostrar':'Ocultar'});
+document.getElementById('prepareApi').addEventListener('click',()=>{
+ const provider=document.querySelector('input[name="provider"]:checked').value;
+ const model=document.getElementById('apiModel').value.trim();
+ if(!model){document.getElementById('configStatus').textContent='Informe o modelo para continuar.';return}
+ const names={gemini:'Google Gemini',groq:'Groq',ollama:'Ollama local',custom:'Outro provedor'};
+ document.getElementById('configStatus').textContent=names[provider]+' selecionado · modelo '+model+'. Integração ainda não conectada; a próxima etapa será configurar o backend seguro. Nenhuma chave foi armazenada.';
+ notify('Configuração preparada visualmente. A conexão real será ativada no backend.');
+});
+document.querySelectorAll('[data-menu-action]').forEach(b=>b.addEventListener('click',()=>{
+ const action=b.dataset.menuAction;
+ if(action==='apis'){openConfig();return}
+ closeDrawer();
+ const messages={home:'Você já está na visão geral.',history:'O histórico será ativado com o banco de dados.',library:'A biblioteca será ativada com o armazenamento.',usage:'O painel de custos será ativado após conectar provedores.'};
+ notify(messages[action]||'Recurso em preparação.');
+}));
+
 </script>
 </body></html>
