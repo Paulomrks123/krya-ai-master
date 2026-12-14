@@ -60,10 +60,10 @@
  <section class="config-window">
   <div class="config-title"><div><div class="eyebrow">CENTRAL DE INTEGRAÇÕES</div><h2 id="configHeading">Configurações de APIs</h2><p>Adicione provedores de IA e escolha qual será usado pelo escritório. Comece com opções gratuitas.</p></div><button class="close-btn" id="configClose" aria-label="Fechar configurações">×</button></div>
   <div class="config-grid">
-   <label class="provider-card selected"><label><input type="radio" name="provider" value="gemini" checked> Google Gemini</label><p>API com faixa gratuita sujeita a limites e disponibilidade do modelo.</p></label>
-   <label class="provider-card"><label><input type="radio" name="provider" value="groq"> Groq</label><p>Inferência rápida; plano gratuito sujeito a limites de uso.</p></label>
-   <label class="provider-card"><label><input type="radio" name="provider" value="ollama"> Ollama local</label><p>Modelos executados no seu próprio computador, sem chave de API.</p></label>
-   <label class="provider-card"><label><input type="radio" name="provider" value="custom"> Outro provedor compatível</label><p>Configure endpoint e modelo de uma API compatível.</p></label>
+   <div class="provider-card selected"><label><input type="radio" name="provider" value="gemini" checked> Google Gemini</label><p>API com faixa gratuita sujeita a limites e disponibilidade do modelo.</p></div>
+   <div class="provider-card"><label><input type="radio" name="provider" value="groq"> Groq</label><p>Inferência rápida; plano gratuito sujeito a limites de uso.</p></div>
+   <div class="provider-card"><label><input type="radio" name="provider" value="ollama"> Ollama local</label><p>Modelos executados no seu próprio computador, sem chave de API.</p></div>
+   <div class="provider-card"><label><input type="radio" name="provider" value="custom"> Outro provedor compatível</label><p>Configure endpoint e modelo de uma API compatível.</p></div>
   </div>
   <div class="config-fields">
    <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-2.5-flash" value="gemini-2.5-flash"></div>
