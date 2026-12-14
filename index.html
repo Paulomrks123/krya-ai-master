@@ -166,13 +166,27 @@ button,input,select{max-width:100%}
 .workspace>.rightcol>.panel:nth-child(3){order:2}
 .workspace>.rightcol>.panel:nth-child(2){order:5}
 @media(max-width:760px){.workspace{display:flex;flex-direction:column}.workspace>.rightcol{display:contents}}
+/* Ordenação compacta: missão primeiro, atalhos, consumo, agentes e atividade */
+#dailyUsage{order:3;padding:16px 18px;margin:0}
+#dailyUsage .daily-head{margin-bottom:12px}
+#dailyUsage .daily-stats{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dailyUsage .daily-stats>div{min-width:0}
+#dailyUsage .daily-stats strong{overflow-wrap:anywhere}
+#dailyProviderBreakdown{display:none!important}
+.workspace{display:flex;flex-direction:column;gap:14px}
+.workspace>.panel{order:4}
+.workspace>.rightcol{display:contents}
+.workspace>.rightcol>.panel:nth-child(1){order:1}
+.workspace>.rightcol>.panel:nth-child(3){order:2}
+.workspace>.rightcol>.panel:nth-child(2){order:5}
+@media(max-width:760px){.workspace{display:flex;flex-direction:column}.workspace>.rightcol{display:contents}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
-<section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA"><div class="daily-head"><div><div class="eyebrow">CONTROLE DE CONSUMO</div><h2>Consumo diário de IA</h2><p>Resumo de utilização</p></div><button class="secondary-btn" type="button" id="dailyUsageSettings">Ajustar cotas</button></div><div class="daily-stats"><div><span>UTILIZADO HOJE</span><strong id="dailyUsed">—</strong></div><div><span>RESTANTE DA COTA</span><strong id="dailyRemaining">Não confirmado</strong></div></div></div><div class="daily-month"><div><div class="eyebrow">ACUMULADO DO MÊS</div><strong id="monthlyUsed">—</strong><small>tokens utilizados</small></div><div><div class="eyebrow">SALDO MENSAL</div><strong id="monthlyRemaining">—</strong><small>tokens restantes da cota individual informada</small></div></div></div></section>
-<section class="workspace">
+
+<section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA"><div class="daily-head"><div><div class="eyebrow">CONTROLE DE CONSUMO</div><h2>Consumo diário de IA</h2><p>Resumo de utilização</p></div><button class="secondary-btn" type="button" id="dailyUsageSettings">Ajustar cotas</button></div><div class="daily-stats"><div><span>UTILIZADO HOJE</span><strong id="dailyUsed">—</strong></div><div><span>RESTANTE DA COTA</span><strong id="dailyRemaining">RPD não configurado</strong></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
 <div class="office"><div class="officeglow"></div><div class="master"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · distribui e acompanha missões</p></div>
 <div class="agents">
