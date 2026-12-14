@@ -101,7 +101,11 @@ function openMetaLab() {
       "OPORTUNIDADE "+(i+1), "Produto/oferta inferida: "+o.title,
       "Anunciante: "+o.advertiser+" (ID: "+o.advertiser_id+")",
       "Anúncios ativos agrupados: "+o.active_ads_count,
-      "Criativos distintos encontrados: "+o.distinct_creatives_count,\n      "Estágio derivado AdLib: "+(o.stage||"não informado"),\n      "Maior duração observada: "+(o.max_days_running==null?"não informada":o.max_days_running+" dias"),\n      "Maior quantidade de variantes: "+(o.max_variant_count==null?"não informada":o.max_variant_count),\n      "Sinais derivados: "+((o.signals||[]).join(", ")||"nenhum informado"),
+      "Criativos distintos encontrados: "+o.distinct_creatives_count,
+      "Estágio derivado AdLib: "+(o.stage||"não informado"),
+      "Maior duração observada: "+(o.max_days_running==null?"não informada":o.max_days_running+" dias"),
+      "Maior quantidade de variantes: "+(o.max_variant_count==null?"não informada":o.max_variant_count),
+      "Sinais derivados: "+((o.signals||[]).join(", ")||"nenhum informado"),
       "Domínio: "+o.domain, "Página de destino: "+o.landing_url,
       "Primeira exibição: "+(o.first_shown || "não informada"), "Última exibição: "+(o.last_shown || "não informada"),
       "Cinco referências de criativos/anúncios:\n"+o.creatives.slice(0,5).map((c,n)=>(n+1)+". "+c.url+" | "+(c.format||"formato não informado")+" | "+(c.headline||c.text||"sem texto no retorno")).join("\n")
