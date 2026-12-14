@@ -170,7 +170,7 @@ button,input,select{max-width:100%}
 </div><div class="floor"></div></div></div>
 <aside class="rightcol">
 <div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button class="primary">Enviar</button></form><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
-<div class="panel"><div class="panelhead"><h2>FLUXO DE ATIVIDADE</h2><small>RECENTE</small></div><div class="activity"><div class="event"><div class="eventicon">✦</div><div><b>Escritório KRYA inicializado</b><small>Ambiente visual carregado.</small></div><time>AGORA</time></div><div class="event"><div class="eventicon">⛨</div><div><b>Supervisor disponível</b><small>Aguardando conexão de execução.</small></div><time>—</time></div><div class="event"><div class="eventicon">⌘</div><div><b>Integrações pendentes</b><small>Modelos de IA e banco de dados.</small></div><time>—</time></div></div></div>
+<div class="panel"><div class="panelhead"><h2>FLUXO DE ATIVIDADE</h2><small>RECENTE</small></div><div class="activity"><div class="event"><div class="eventicon">✦</div><div><b>Escritório KRYA inicializado</b><small>Ambiente visual carregado.</small></div><time>AGORA</time></div><div class="event"><div class="eventicon">⛨</div><div><b>Supervisor disponível</b><small>Revisão final das entregas após a atuação dos especialistas.</small></div><time>—</time></div><div class="event"><div class="eventicon">⌘</div><div><b>Executor seguro conectado</b><small>Gemini conectado pelo Supabase; histórico e uso registrados.</small></div><time>—</time></div></div></div>
 <div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" data-msg="A biblioteca será ativada na etapa de armazenamento."><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button></div></div>
 </aside></section>
 <footer class="foot"><span>KRYA AI MASTER · AMBIENTE DE INTELIGÊNCIA</span></footer>
@@ -193,16 +193,16 @@ button,input,select{max-width:100%}
   <div class="config-grid">
    <div class="provider-card selected"><label><input type="radio" name="provider" value="gemini" checked> Google Gemini</label><p>API com faixa gratuita sujeita a limites e disponibilidade do modelo.</p></div>
    <div class="provider-card"><label><input type="radio" name="provider" value="groq"> Groq</label><p>Inferência rápida; plano gratuito sujeito a limites de uso.</p></div>
-   <div class="provider-card"><label><input type="radio" name="provider" value="ollama"> Ollama local</label><p>Modelos executados no seu próprio computador, sem chave de API.</p></div>
-   <div class="provider-card"><label><input type="radio" name="provider" value="custom"> Outro provedor compatível</label><p>Configure endpoint e modelo de uma API compatível.</p></div>
+   <div class="provider-card"><label><input type="radio" name="provider" value="ollama" disabled> Ollama local · em breve</label><p>Modelos executados no seu próprio computador, sem chave de API.</p></div>
+   <div class="provider-card"><label><input type="radio" name="provider" value="custom" disabled> Outro provedor · em breve</label><p>Configure endpoint e modelo de uma API compatível.</p></div>
   </div>
   <div class="config-fields">
    <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-3.5-flash-lite" value="gemini-3.5-flash-lite"></div>
    <div class="field"><label for="apiLabel">NOME DA CONFIGURAÇÃO</label><input id="apiLabel" placeholder="Ex.: IA principal" value="Gemini principal"></div>
-   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave aqui (opcional nesta etapa)"><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
+   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" readonly placeholder="Configure a chave somente nos Secrets do Supabase"><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
    <div class="field full" id="endpointField" hidden><label for="apiEndpoint">ENDPOINT / URL BASE</label><input id="apiEndpoint" placeholder="Ex.: http://localhost:11434"></div>
   </div>
-  <div class="security-note"><strong>Proteção da sua chave:</strong> esta versão é apenas a interface de configuração. A chave digitada não será enviada nem salva no navegador. Antes de ativar chamadas reais, vamos criar uma função backend segura para guardar o segredo e conectar o provedor. Não cole uma chave real ainda.</div>
+  <div class="security-note"><strong>Proteção da sua chave:</strong> o navegador não armazena nem envia chaves digitadas aqui. Configure a chave no Supabase, em Edge Functions → Secrets. O executor usa esse segredo no servidor.</div>
   <div class="config-actions"><button class="secondary-btn" type="button" id="configCancel" style="padding:10px 14px">Fechar</button><button class="primary" type="button" id="prepareApi" style="padding:10px 16px">Preparar integração</button></div>
   <div class="config-status" id="configStatus" role="status">Nenhum provedor conectado. Selecione uma opção para preparar a integração.</div>
  </section>
@@ -240,5 +240,5 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 
 
 </script>
-<script type="module" src="./app.js?v=20261214-3"></script>
+<script type="module" src="./app.js?v=20261214-4"></script>
 </body></html>
