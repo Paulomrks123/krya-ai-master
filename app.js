@@ -72,7 +72,7 @@ async function launchRecreation(artifactId,section,button){
   const original=button.textContent;button.disabled=true;button.textContent="Recriando...";setMissionProgress("working","Preparando a recriação do ativo...");
   try{
     const a=await sb.from("krya_artifacts").select("id,title").eq("id",artifactId).single();if(a.error)throw a.error;
-    const baseTitle=String(a.data.title||"Ativo KRYA").replace(/(?:\\s*·\\s*versão\\s*\\d+)+\\s*$/gi,"").trim();const task="Criar nova versão de "+baseTitle+" mantendo o que já está aprovado.";
+    const baseTitle=String(a.data.title||"Ativo KRYA").replace(/(?:\s*·\s*versão\s*\d+)+\s*$/gi,"").trim();const task="Criar nova versão de "+baseTitle+" mantendo o que já está aprovado.";
     const run=await sb.from("krya_agent_runs").insert({workspace_id:workspace,owner_id:user.id,agent_key:"mestre-krya",status:"queued",task,input:{source:"selective_recreation",artifact_id:artifactId,section}}).select("id").single();if(run.error)throw run.error;
     setMissionProgress("working","Agente especialista executando a recriação...");const result=await sb.functions.invoke("krya-agent-run",{body:{run_id:run.data.id,task,provider:activeProvider,model:activeModel,recreate:{artifact_id:artifactId,section,feedback}}});
     if(result.error){let detail=result.error.message;try{const b=await result.error.context.clone().json();detail=b.error||detail}catch{}throw new Error(detail)}
