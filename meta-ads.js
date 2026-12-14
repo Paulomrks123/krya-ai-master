@@ -75,7 +75,7 @@ function openMetaLab() {
   };
   function render(data) {
     const opportunities = (data.opportunities || []).slice(0,5);
-    $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas de pesquisa.";
+    $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
     if (!opportunities.length) {
       $("#metaResults").innerHTML = '<p class="meta-warning">Nenhuma oferta passou pelo filtro de 20 anúncios ativos agrupados. Isso não significa que não existam oportunidades. Tente outro termo ou refine o nicho.</p>';
