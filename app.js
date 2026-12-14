@@ -44,8 +44,8 @@ async function launchRecreation(artifactId,section,button){
       if(latest.error)throw latest.error;
       created=(latest.data||[]).find(x=>x.metadata?.created_from_run===run.data.id);
       if(!created||created.artifact_type!=="website_source")throw new Error("A versão foi criada, mas não consegui localizar o arquivo da página na Biblioteca.");
-      const html=extractCodeBlocks(String(created.content?.text||"")).find(x=>x.language==="html"||/<(?:!doctype\\s+html|html)\\b/i.test(x.code))?.code||String(created.content?.text||"");
-      if(!/<html\\b/i.test(html)||!/<\\/html\\s*>/i.test(html))throw new Error("A nova página não passou na validação HTML. A versão anterior foi preservada.");
+      const html=extractCodeBlocks(String(created.content?.text||"")).find(x=>x.language==="html"||/<(?:!doctype\s+html|html)\b/i.test(x.code))?.code||String(created.content?.text||"");
+      if(!/<html\b/i.test(html)||!/<\/html\s*>/i.test(html))throw new Error("A nova página não passou na validação HTML. A versão anterior foi preservada.");
       const previewUrl=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
       showModal("Nova página pronta para visualizar",'<p style="color:#c9e5d5;line-height:1.6">A nova versão foi salva na Biblioteca e passou pela validação de HTML. Confira a prévia antes de publicar.</p><p><a id="openNewPagePreview" target="_blank" rel="noopener" style="color:#8ce0b4;font-weight:700" href="'+previewUrl+'">↗ Abrir página em nova aba</a></p><button id="publishNewPage" class="primary" data-publish-artifact="'+created.id+'">Publicar e gerar link público</button><div id="newPageFrameHost"></div>');
       const frame=document.createElement("iframe");frame.title="Prévia da nova página";frame.src=previewUrl;frame.setAttribute("sandbox","allow-scripts allow-forms allow-modals");frame.style.cssText="width:100%;height:62vh;border:1px solid #315a45;border-radius:10px;background:white;margin-top:14px";q("#newPageFrameHost").append(frame);
