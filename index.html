@@ -66,7 +66,7 @@
    <div class="provider-card"><label><input type="radio" name="provider" value="custom"> Outro provedor compatível</label><p>Configure endpoint e modelo de uma API compatível.</p></div>
   </div>
   <div class="config-fields">
-   <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-2.5-flash" value="gemini-2.5-flash"></div>
+   <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-3.5-flash-lite" value="gemini-3.5-flash-lite"></div>
    <div class="field"><label for="apiLabel">NOME DA CONFIGURAÇÃO</label><input id="apiLabel" placeholder="Ex.: IA principal" value="Gemini principal"></div>
    <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave aqui (opcional nesta etapa)"><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
    <div class="field full" id="endpointField" hidden><label for="apiEndpoint">ENDPOINT / URL BASE</label><input id="apiEndpoint" placeholder="Ex.: http://localhost:11434"></div>
@@ -99,7 +99,7 @@ document.querySelectorAll('input[name="provider"]').forEach(r=>r.addEventListene
  document.querySelectorAll('.provider-card').forEach(c=>c.classList.toggle('selected',c.querySelector('input').checked));
  const local=r.value==='ollama';document.getElementById('keyField').hidden=local;document.getElementById('endpointField').hidden=!local&&r.value!=='custom';
  const model=document.getElementById('apiModel'),label=document.getElementById('apiLabel');
- if(r.value==='gemini'){model.value='gemini-2.5-flash';label.value='Gemini principal'}
+ if(r.value==='gemini'){model.value='gemini-3.5-flash-lite';label.value='Gemini principal'}
  if(r.value==='groq'){model.value='llama-3.3-70b-versatile';label.value='Groq principal'}
  if(r.value==='ollama'){model.value='llama3.2';label.value='Ollama local';document.getElementById('apiEndpoint').value='http://localhost:11434'}
  if(r.value==='custom'){model.value='';label.value='Outro provedor'}
