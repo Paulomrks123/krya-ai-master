@@ -85,7 +85,7 @@ function openMetaLab() {
       <article class="meta-candidate">
         <h3>${i+1}. ${escapeHtml(o.title)}</h3>
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
-        <b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br>
+        <b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Sinais AdLib:</b> ${escapeHtml(o.stage || "Sem classificação")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)} · <b>Indicadores:</b> ${escapeHtml((o.signals || []).join(", ") || "Nenhum informado")}<br>
         <b>Página de destino:</b> <a href="${safeUrl(o.landing_url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir página ↗</a> · <a href="${safeUrl(o.creatives?.[0]?.url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir anúncio na Meta ↗</a></div>
         <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br><a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Ver na Meta ↗</a></div>`).join("")}</div>
       </article>`).join("");
@@ -101,7 +101,7 @@ function openMetaLab() {
       "OPORTUNIDADE "+(i+1), "Produto/oferta inferida: "+o.title,
       "Anunciante: "+o.advertiser+" (ID: "+o.advertiser_id+")",
       "Anúncios ativos agrupados: "+o.active_ads_count,
-      "Criativos distintos encontrados: "+o.distinct_creatives_count,
+      "Criativos distintos encontrados: "+o.distinct_creatives_count,\n      "Estágio derivado AdLib: "+(o.stage||"não informado"),\n      "Maior duração observada: "+(o.max_days_running==null?"não informada":o.max_days_running+" dias"),\n      "Maior quantidade de variantes: "+(o.max_variant_count==null?"não informada":o.max_variant_count),\n      "Sinais derivados: "+((o.signals||[]).join(", ")||"nenhum informado"),
       "Domínio: "+o.domain, "Página de destino: "+o.landing_url,
       "Primeira exibição: "+(o.first_shown || "não informada"), "Última exibição: "+(o.last_shown || "não informada"),
       "Cinco referências de criativos/anúncios:\n"+o.creatives.slice(0,5).map((c,n)=>(n+1)+". "+c.url+" | "+(c.format||"formato não informado")+" | "+(c.headline||c.text||"sem texto no retorno")).join("\n")
