@@ -1,11 +1,11 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+
 const SUPABASE_URL = "https://sgvpkwmhvsjoiwarmzfe.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_dhXoNDszYLSv7y-CAYRiZQ_ue6_YR7O";
 const META_LIBRARY_URL = "https://www.facebook.com/ads/library/";
 let metaClient;
 function client() {
-  if (!metaClient) metaClient = window.supabase?.createClient
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY)
-    : null;
+  if (!metaClient) metaClient = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
   return metaClient;
 }
 function openMetaLab() {
