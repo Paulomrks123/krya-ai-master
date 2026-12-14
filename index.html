@@ -38,7 +38,7 @@
 <div class="agent"><div class="ico">⛨</div><b>Supervisor</b><small>Qualidade e revisão</small><div class="status"><i></i> Preparado</div></div>
 </div><div class="floor"></div></div></div>
 <aside class="rightcol">
-<div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button class="primary">Enviar</button></form><p class="hint">Prévia de interface. O envio ainda não inicia agentes reais; as integrações serão ativadas nas próximas etapas.</p></div>
+<div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button class="primary">Enviar</button></form><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
 <div class="panel"><div class="panelhead"><h2>FLUXO DE ATIVIDADE</h2><small>RECENTE</small></div><div class="activity"><div class="event"><div class="eventicon">✦</div><div><b>Escritório KRYA inicializado</b><small>Ambiente visual carregado.</small></div><time>AGORA</time></div><div class="event"><div class="eventicon">⛨</div><div><b>Supervisor disponível</b><small>Aguardando conexão de execução.</small></div><time>—</time></div><div class="event"><div class="eventicon">⌘</div><div><b>Integrações pendentes</b><small>Modelos de IA e banco de dados.</small></div><time>—</time></div></div></div>
 <div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" data-msg="A biblioteca será ativada na etapa de armazenamento."><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button></div></div>
 </aside></section>
@@ -81,8 +81,8 @@
 <script>
 const toast=document.getElementById('toast');let timer;
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),3000)}
-document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('task').value.trim();if(!v){notify('Descreva uma missão primeiro.');return}notify('Missão registrada apenas nesta demonstração. Conexão dos agentes será implementada na próxima etapa.');});
-document.querySelectorAll('[data-msg]').forEach(b=>b.addEventListener('click',()=>notify(b.dataset.msg)));
+
+
 
 const drawer=document.getElementById('drawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),configBackdrop=document.getElementById('configBackdrop');
 function openDrawer(){drawer.classList.add('open');drawerBackdrop.classList.add('open');document.body.classList.add('drawer-open');document.getElementById('menuOpen').setAttribute('aria-expanded','true')}
@@ -105,21 +105,8 @@ document.querySelectorAll('input[name="provider"]').forEach(r=>r.addEventListene
  if(r.value==='custom'){model.value='';label.value='Outro provedor'}
 }));
 document.getElementById('toggleKey').addEventListener('click',()=>{const k=document.getElementById('apiKey');k.type=k.type==='password'?'text':'password';document.getElementById('toggleKey').textContent=k.type==='password'?'Mostrar':'Ocultar'});
-document.getElementById('prepareApi').addEventListener('click',()=>{
- const provider=document.querySelector('input[name="provider"]:checked').value;
- const model=document.getElementById('apiModel').value.trim();
- if(!model){document.getElementById('configStatus').textContent='Informe o modelo para continuar.';return}
- const names={gemini:'Google Gemini',groq:'Groq',ollama:'Ollama local',custom:'Outro provedor'};
- document.getElementById('configStatus').textContent=names[provider]+' selecionado · modelo '+model+'. Integração ainda não conectada; a próxima etapa será configurar o backend seguro. Nenhuma chave foi armazenada.';
- notify('Configuração preparada visualmente. A conexão real será ativada no backend.');
-});
-document.querySelectorAll('[data-menu-action]').forEach(b=>b.addEventListener('click',()=>{
- const action=b.dataset.menuAction;
- if(action==='apis'){openConfig();return}
- closeDrawer();
- const messages={home:'Você já está na visão geral.',history:'O histórico será ativado com o banco de dados.',library:'A biblioteca será ativada com o armazenamento.',usage:'O painel de custos será ativado após conectar provedores.'};
- notify(messages[action]||'Recurso em preparação.');
-}));
+
+
 
 </script>
 <script type="module" src="./app.js"></script>
