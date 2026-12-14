@@ -41,6 +41,7 @@ async function launchRecreation(artifactId,section,button){
   }catch(e){notify("Não foi possível recriar: "+e.message)}
   finally{button.disabled=false;button.textContent=original}
 }
+document.addEventListener("click",ev=>{const card=ev.target.closest("[data-open-library]");if(!card)return;ev.preventDefault();ev.stopImmediatePropagation();if(!user){notify("Entre na sua conta para abrir a Biblioteca.");return}library().catch(error=>notify("Erro ao abrir Biblioteca: "+error.message))},true);
 document.addEventListener("click",async ev=>{
   const recreate=ev.target.closest("[data-recreate-artifact]");
   if(recreate){await launchRecreation(recreate.dataset.recreateArtifact,recreate.dataset.section,recreate);return}
