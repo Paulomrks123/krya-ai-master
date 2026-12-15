@@ -50,8 +50,8 @@ function openMetaLab() {
   </style>
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
-    <p>Encontre anúncios ativos usando filtros simples. Escolha o país, a categoria e o nível de atividade que deseja analisar.</p>
-    <div class="meta-library-label">⌕ PESQUISAR ANÚNCIOS</div>
+    <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. Para conferir a consulta diretamente na Biblioteca oficial da Meta, use o atalho de verificação após pesquisar. Os resultados da AdLib podem diferir dos exibidos pela Meta.</p>
+    <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
@@ -59,8 +59,8 @@ function openMetaLab() {
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
       <div class="meta-search-action"><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
     </div>
-    <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A pesquisa reúne anúncios públicos para análise, sem copiar materiais de terceiros.</div>
-    <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div>
+    <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original. A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro.</div>
+    <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Meta com a mesma palavra-chave, país e status de anúncios ativos. A Meta pode apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar oportunidades para análise comparativa</button></div>
   </section>`;
@@ -74,7 +74,16 @@ function openMetaLab() {
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
     const button = $("#metaSearch");
     button.disabled = true; button.textContent = "Pesquisando...";
-    $("#metaLabStatus").textContent = "Consultando a Biblioteca de anúncios via AdLib. Isso pode levar alguns segundos...";
+    $("#metaLabStatus").textContent = "Pesquisando anúncios públicos via AdLib. A conferência oficial da Meta será disponibilizada ao concluir.";
+    const officialUrl = new URL("https://www.facebook.com/ads/library/");
+    officialUrl.searchParams.set("active_status", "active");
+    officialUrl.searchParams.set("ad_type", "ALL");
+    officialUrl.searchParams.set("country", "BR");
+    officialUrl.searchParams.set("media_type", "all");
+    const query = $("#metaNiche").value.trim();
+    if (query) { officialUrl.searchParams.set("q", query); officialUrl.searchParams.set("search_type", "keyword_unordered"); }
+    $("#metaOfficialLink").href = officialUrl.toString();
+    $("#metaOfficialCheck").style.display = "none";
     $("#metaResults").innerHTML = ""; $("#metaAnalyze").disabled = true; $("#metaSummary").textContent = "";
     try {
       const { data: sessionData } = await sb.auth.getSession();
@@ -90,6 +99,7 @@ function openMetaLab() {
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
       resultData = data;
+      $("#metaOfficialCheck").style.display = "block";
       render(data);
     } catch (error) {
       $("#metaLabStatus").textContent = "Não foi possível concluir a pesquisa: " + error.message;
