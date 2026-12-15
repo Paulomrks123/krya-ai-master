@@ -24,7 +24,7 @@ function openMetaLab() {
   #metaAdsLab label{display:block;font-size:10px;color:#b9c9dc;margin-bottom:6px;letter-spacing:.45px}
   #metaAdsLab input,#metaAdsLab select{width:100%;min-height:44px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px;outline:none}
   #metaAdsLab input:focus,#metaAdsLab select:focus{border-color:#70d9e8;box-shadow:0 0 0 3px #70d9e81c}
-  #metaAdsLab .meta-search-action{grid-column:1/-1;display:flex;justify-content:flex-end}
+  #metaAdsLab .meta-search-action{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#metaAdsLab button.secondary{border:1px solid #526b88;border-radius:9px;min-height:44px;padding:10px 14px;background:#172b43;color:#dce9f8;font-weight:750;cursor:pointer}
   #metaAdsLab button.primary{border:1px solid #d9b875;border-radius:9px;min-height:44px;padding:11px 18px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;cursor:pointer}
   #metaAdsLab .meta-library-label{display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#8edce7;font-size:10px;letter-spacing:1.5px}
   #metaAdsLab .meta-library-label:before{content:"";width:18px;height:2px;background:#70d9e8}
@@ -58,7 +58,7 @@ function openMetaLab() {
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
       <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL)</label><input id="metaNiche" placeholder="Ex.: emagrecimento, receitas low-ticket, confeitaria"></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
-      <div class="meta-search-action"><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
+      <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
     </div>
     <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original. A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro.</div>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
@@ -70,7 +70,9 @@ function openMetaLab() {
   let resultData = null;
   let searchBatch = 0;
   let visibleOpportunityCount = 5;
+  let historyCleared = false;
   const saveLabState = () => {
+    if (historyCleared) { localStorage.removeItem(META_STATE_KEY); return; }
     try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, resultData, searchBatch, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
   try {
@@ -86,6 +88,14 @@ function openMetaLab() {
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
+  $("#metaClearHistory").onclick = () => {
+    if (!confirm("Limpar os resultados e o histórico desta pesquisa? Os filtros preenchidos serão mantidos.")) return;
+    localStorage.removeItem(META_STATE_KEY);
+    historyCleared = true; resultData = null; searchBatch = 0; visibleOpportunityCount = 5;
+    $("#metaResults").innerHTML = ""; $("#metaSummary").textContent = "";
+    $("#metaAnalyze").disabled = true; $("#metaOfficialCheck").style.display = "none";
+    $("#metaLabStatus").textContent = "Histórico limpo. Os filtros foram mantidos. Faça uma nova pesquisa.";
+  };
   $("#metaLabClose").onclick = () => { saveLabState(); overlay.remove(); };
   overlay.addEventListener("click", e => { if (e.target === overlay) { saveLabState(); overlay.remove(); } });
   $("#metaSearch").onclick = async () => {
@@ -115,7 +125,7 @@ function openMetaLab() {
         throw new Error(message);
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
-      resultData = data; searchBatch = 0; visibleOpportunityCount = 5;
+      resultData = data; historyCleared = false; searchBatch = 0; visibleOpportunityCount = 5;
       const officialTerm = $("#metaNiche").value.trim() || data.searched_terms?.[0] || "";
       const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
       verifiedUrl.searchParams.set("active_status", "active");
