@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const SUPABASE_URL = "https://sgvpkwmhvsjoiwarmzfe.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_dhXoNDszYLSv7y-CAYRiZQ_ue6_YR7O";
 const META_LIBRARY_URL = "https://www.facebook.com/ads/library/";
+const META_STATE_KEY = "krya-meta-lab-state-v2";
 let metaClient;
 function client() {
   if (!metaClient) metaClient = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
@@ -67,14 +68,32 @@ function openMetaLab() {
   document.body.append(overlay);
   const $ = s => overlay.querySelector(s);
   let resultData = null;
-  $("#metaLabClose").onclick = () => overlay.remove();
+  let searchBatch = 0;
+  let visibleOpportunityCount = 5;
+  const saveLabState = () => {
+    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, resultData, searchBatch, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
+    if (saved) {
+      $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
+      resultData = saved.resultData || null; searchBatch = Number(saved.searchBatch) || 0; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
+      if (resultData) {
+        const term = $("#metaNiche").value.trim() || resultData.searched_terms?.[0] || ""; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
+        if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
+        $("#metaOfficialLink").href = u.toString(); $("#metaOfficialCheck").style.display = "block"; render(resultData, visibleOpportunityCount);
+        $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus resultados continuam guardados neste dispositivo."; 
+      }
+    }
+  } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
+  $("#metaLabClose").onclick = () => { saveLabState(); overlay.remove(); };
   overlay.addEventListener("click", e => { if (e.target === overlay) overlay.remove(); });
   $("#metaSearch").onclick = async () => {
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
     const button = $("#metaSearch");
     button.disabled = true; button.textContent = "Pesquisando...";
-    $("#metaLabStatus").textContent = "Pesquisando anúncios públicos via AdLib. A conferência oficial da Meta será disponibilizada ao concluir.";
+    $("#metaLabStatus").textContent = "Pesquisando anúncios públicos via AdLib. Seus resultados anteriores serão preservados até a nova consulta concluir.";
     const officialUrl = new URL("https://www.facebook.com/ads/library/");
     officialUrl.searchParams.set("active_status", "active");
     officialUrl.searchParams.set("ad_type", "ALL");
@@ -83,8 +102,6 @@ function openMetaLab() {
     const query = $("#metaNiche").value.trim();
     if (query) { officialUrl.searchParams.set("q", query); officialUrl.searchParams.set("search_type", "keyword_unordered"); }
     $("#metaOfficialLink").href = officialUrl.toString();
-    $("#metaOfficialCheck").style.display = "none";
-    $("#metaResults").innerHTML = ""; $("#metaAnalyze").disabled = true; $("#metaSummary").textContent = "";
     try {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
@@ -98,7 +115,7 @@ function openMetaLab() {
         throw new Error(message);
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
-      resultData = data;
+      resultData = data; searchBatch = 0; visibleOpportunityCount = 5;
       const officialTerm = $("#metaNiche").value.trim() || data.searched_terms?.[0] || "";
       const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
       verifiedUrl.searchParams.set("active_status", "active");
@@ -108,17 +125,17 @@ function openMetaLab() {
       if (officialTerm) { verifiedUrl.searchParams.set("q", officialTerm); verifiedUrl.searchParams.set("search_type", "keyword_unordered"); }
       $("#metaOfficialLink").href = verifiedUrl.toString();
       $("#metaOfficialCheck").style.display = "block";
-      render(data);
+      render(data, visibleOpportunityCount); saveLabState();
     } catch (error) {
       $("#metaLabStatus").textContent = "Não foi possível concluir a pesquisa: " + error.message;
     } finally {
       button.disabled = false; button.textContent = "Pesquisar anúncios";
     }
   };
-  function render(data) {
+  function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
-    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);
-    resultData = { ...data, opportunities };
+    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,limit);
+    resultData = { ...data };
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
     const ads = data.ads_preview || [];
@@ -148,6 +165,26 @@ function openMetaLab() {
       </article>`).join("");
     if (opportunities.length >= 3) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
+    if ((data.opportunities || []).length > opportunities.length || searchBatch < 4) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>');
+  }
+  async function loadMoreProducts() {
+    const button = $("#metaLoadMore"); if (!button) return; button.disabled = true; button.textContent = "Buscando mais produtos...";
+    $("#metaLabStatus").textContent = "Buscando outras oportunidades da mesma categoria. Os cards atuais serão mantidos."; 
+    try {
+      const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
+      if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
+      const nextBatch = searchBatch + 1;
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const data = response.data, error = response.error;
+      if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
+      if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
+      const key = o => String(o.advertiser_id || "") + "|" + String(o.landing_url || "") + "|" + String(o.title || "").slice(0,80);
+      const known = new Set((resultData?.opportunities || []).map(key)); const additions = (data.opportunities || []).filter(o => !known.has(key(o)));
+      const adIds = new Set((resultData?.ads_preview || []).map(a => String(a.id || a.url || ""))); const moreAds = (data.ads_preview || []).filter(a => !adIds.has(String(a.id || a.url || "")));
+      resultData = { ...resultData, ...data, opportunities: [...(resultData?.opportunities || []), ...additions], ads_preview: [...(resultData?.ads_preview || []), ...moreAds], searches: [...(resultData?.searches || []), ...(data.searches || [])], search_errors: [...(resultData?.search_errors || []), ...(data.search_errors || [])], total_ads_collected: Number(resultData?.total_ads_collected || 0) + Number(data.total_ads_collected || 0) };
+      searchBatch = nextBatch; visibleOpportunityCount += 5; render(resultData, visibleOpportunityCount); saveLabState();
+      $("#metaLabStatus").textContent = additions.length ? additions.length + " novas oportunidades adicionadas. A pesquisa anterior foi mantida." : "A consulta adicional não encontrou novas oportunidades diferentes. Os resultados anteriores continuam disponíveis."; 
+    } catch (error) { $("#metaLabStatus").textContent = "Não foi possível buscar mais produtos: " + error.message; if (button) { button.disabled = false; button.textContent = "Tentar buscar mais produtos"; } }
   }
   function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u = new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
@@ -217,6 +254,7 @@ function openMetaLab() {
     return (resultData?.ads_preview || []).filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
   }
   overlay.addEventListener("click", async event => {
+    if (event.target.closest("#metaLoadMore")) { event.preventDefault(); loadMoreProducts(); return; }
     const button = event.target.closest("[data-meta-save],[data-meta-library],[data-meta-study]");
     if (!button) return;
     event.preventDefault();
@@ -266,11 +304,13 @@ function openMetaLab() {
       "\n\nREGRAS DE ANÁLISE:\n1. O filtro técnico retornou pelo menos 20 IDs distintos por agrupamento de anunciante, destino e texto principal. Audite se cada grupo realmente parece ser a mesma oferta. Se o agrupamento misturar produtos, invalide ou corrija a contagem.\n2. Há até cinco referências de criativos por oportunidade. Abra os links quando acessíveis. Não invente detalhes de criativos nem preencha lacunas com suposições.\n3. Não trate anúncios ativos como vendas, lucro, faturamento, ROAS ou prova de produto mais vendido. A Meta não publica essas métricas para anúncios comerciais comuns.\n4. Separe fatos observados, inferências e lacunas. Avalie promessa, gancho, CTA, formato, público provável, página, preço quando visível, duração e sinais de escala sem transformar sinais em certeza.\n5. Não copie produto, texto, imagem, vídeo, marca, página ou material protegido. Identifique padrões e oportunidades para criar um produto original.\n\nENTREGA DESTA ETAPA:\nProduza um relatório comparativo de três a cinco oportunidades, com evidências, cinco criativos por oportunidade, análise de oferta, riscos, dificuldade de produção, diferenciação e recomendação justificada. Salve o relatório na Biblioteca KRYA. Se houver inconsistências, mostre-as claramente.\n\nGATE DE APROVAÇÃO: ao terminar o relatório, apresente as oportunidades numeradas e PARE. Aguarde o usuário escolher explicitamente UMA oportunidade. NÃO comece a criar produto, ebook, copy final, página de vendas, anúncios novos ou materiais de marketing antes dessa escolha. A aprovação humana é obrigatória.";
     const field = document.getElementById("task");
     if (!field) { $("#metaLabStatus").textContent = "Campo de missão não encontrado. Atualize a página e tente novamente."; return; }
-    window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "" }; window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "" };
-    window.KRYA_NEXT_AGENT_KEY = "pesquisa"; field.value = task; overlay.remove(); field.focus();
-    document.getElementById("taskForm")?.scrollIntoView({behavior:"smooth",block:"center"});
+    window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "" };
+    window.KRYA_NEXT_AGENT_KEY = "pesquisa"; field.value = task; saveLabState(); overlay.remove(); field.focus();
+    const form = document.getElementById("taskForm");
+    if (!form) { const toast = document.getElementById("toast"); if (toast) toast.textContent = "Formulário de pesquisa não encontrado."; return; }
+    form.scrollIntoView({behavior:"smooth",block:"center"}); form.requestSubmit();
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Pesquisa real carregada. Revise a missão e toque em Enviar para iniciar a comparação."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
+    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe o andamento em Últimas missões."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
   };
 }
 document.addEventListener("click", event => {
