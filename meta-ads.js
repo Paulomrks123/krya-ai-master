@@ -29,6 +29,13 @@ function openMetaLab() {
   #metaAdsLab .meta-library-label:before{content:"";width:18px;height:2px;background:#70d9e8}
   #metaAdsLab button:disabled{opacity:.5;cursor:not-allowed}#metaAdsLab .meta-status{font-size:12px;color:#a9e9ef;white-space:pre-wrap;min-height:18px}
   #metaAdsLab .meta-candidate{border:1px solid #354a65;border-radius:12px;padding:13px;margin:12px 0;background:#0b1728}
+  #metaAdsLab .meta-ad{display:grid;grid-template-columns:88px minmax(0,1fr);gap:11px;border:1px solid #354a65;border-radius:11px;padding:10px;margin:9px 0;background:#0a1728}
+  #metaAdsLab .meta-ad img{width:88px;height:88px;object-fit:cover;border-radius:7px;background:#101f33}
+  #metaAdsLab .meta-ad h4{font-size:12px;margin:0 0 5px;color:#f2dfb5}
+  #metaAdsLab .meta-ad p{font-size:10px;margin:0 0 6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #metaAdsLab .meta-ad a{font-size:10px;color:#8ce0b4;font-weight:700}
+  #metaAdsLab .meta-subtitle{font-size:10px;letter-spacing:1.2px;color:#8edce7;margin:16px 0 8px}
+  @media(max-width:420px){#metaAdsLab .meta-ad{grid-template-columns:66px minmax(0,1fr)}#metaAdsLab .meta-ad img{width:66px;height:66px}}
   #metaAdsLab .meta-candidate h3{font-size:15px;margin:0 0 8px;color:#f2dfb5}#metaAdsLab .meta-meta{font-size:11px;color:#aebbd0;line-height:1.65}
   #metaAdsLab .meta-creatives{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}
   #metaAdsLab .meta-creative{border:1px solid #354a65;border-radius:8px;padding:8px;font-size:10px;min-width:0}
@@ -69,7 +76,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: [$("#metaNiche").value.trim(), $("#metaCategory").value ? $("#metaCategory option:checked").textContent : ""].filter(Boolean).join(" "), country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0 },
+        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -77,7 +84,7 @@ function openMetaLab() {
         try { const detail = await error.context.json(); message = detail.error || message; } catch {}
         throw new Error(message);
       }
-      if (data?.error) throw new Error(data.error);
+      if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
       resultData = data;
       render(data);
     } catch (error) {
@@ -90,11 +97,21 @@ function openMetaLab() {
     const minDays = Number($("#metaQuality").value) || 0;\n    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);\n    resultData = { ...data, opportunities };
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
+    const ads = data.ads_preview || [];
+    const minDays = Number($("#metaQuality").value) || 0;
+    const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
+    const adsHtml = filteredAds.map(ad => {
+      const url = safeUrl(ad.url);
+      const title = ad.headline || ad.advertiser || "Anúncio ativo";
+      const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div></div></article>';
+    }).join("");
+    const adSection = '<div class="meta-subtitle">ANÚNCIOS ENCONTRADOS · '+filteredAds.length+'</div>'+ (adsHtml || '<p class="meta-warning">Nenhum anúncio correspondeu ao filtro de atividade escolhido. Selecione “Todos os anúncios ativos” para ampliar a busca.</p>');
     if (!opportunities.length) {
-      $("#metaResults").innerHTML = '<p class="meta-warning">Nenhuma oferta passou pelo filtro de 20 anúncios ativos agrupados. Isso não significa que não existam oportunidades. Tente outro termo ou refine o nicho.</p>';
+      $("#metaResults").innerHTML = adSection + '<p class="meta-warning">Há anúncios para consulta individual, mas nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. A análise comparativa fica indisponível até haver pelo menos três oportunidades elegíveis.</p>';
       return;
     }
-    $("#metaResults").innerHTML = opportunities.map((o,i) => `
+    $("#metaResults").innerHTML = adSection + '<div class="meta-subtitle">OPORTUNIDADES AGRUPADAS PARA ANÁLISE</div>' + opportunities.map((o,i) => `
       <article class="meta-candidate">
         <h3>${i+1}. ${escapeHtml(o.title)}</h3>
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
@@ -123,7 +140,7 @@ function openMetaLab() {
       "Primeira exibição: "+(o.first_shown || "não informada"), "Última exibição: "+(o.last_shown || "não informada"),
       "Cinco referências de criativos/anúncios:\n"+o.creatives.slice(0,5).map((c,n)=>(n+1)+". "+c.url+" | "+(c.format||"formato não informado")+" | "+(c.headline||c.text||"sem texto no retorno")).join("\n")
     ].join("\n")).join("\n\n");
-    const niche = [$("#metaNiche").value.trim(), $("#metaCategory").value ? $("#metaCategory option:checked").textContent : ""].filter(Boolean).join(" ");
+    const niche = $("#metaNiche").value.trim();
     const task = "ETAPA 1 · PESQUISA AUTOMÁTICA DE OPORTUNIDADES LOW-TICKET KRYA\n\nNicho/palavra-chave: "+(niche || "Vazio. Modo amplo com várias categorias.")+
       "\nFonte: AdLib API, dados públicos da Biblioteca de Anúncios da Meta. País: Brasil. Status solicitado: active.\n"+
       "Total de anúncios únicos coletados: "+resultData.total_ads_collected+"\nTermos consultados: "+(resultData.searched_terms||[]).join(", ")+
