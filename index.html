@@ -183,6 +183,8 @@ button,input,select{max-width:100%}
 .workspace>.rightcol>.panel:nth-child(3){order:2}
 .workspace>.rightcol>.panel:nth-child(2){order:5}
 @media(max-width:760px){.workspace{display:flex;flex-direction:column}.workspace>.rightcol{display:contents}}
+
+.mission-fold-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0;border:0;background:transparent;color:var(--white);text-align:left;cursor:pointer}.mission-fold-trigger strong{display:block;font-size:13px;letter-spacing:.4px}.mission-fold-trigger small{display:block;margin-top:5px;color:var(--muted);font-size:10px}.mission-fold-icon{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;color:var(--mint);font-size:20px;transition:transform .2s}.mission-fold-trigger[aria-expanded="true"] .mission-fold-icon{transform:rotate(180deg)}#recentMissionList{margin-top:16px}
 </style>
 
 <style id="krya-cinematic-identity">
@@ -315,8 +317,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
 </div><div class="floor"></div></div></div>
 <aside class="rightcol">
 <div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button class="primary">Enviar</button></form><div class="mission-progress" id="missionProgress" hidden role="status" aria-live="polite"><div class="mission-progress-head"><span class="mission-progress-icon" id="missionProgressIcon">✦</span><span id="missionProgressLabel">Preparando execução...</span><span class="mission-progress-pulse"></span></div><div class="mission-progress-track"><div class="mission-progress-bar" id="missionProgressBar" aria-label="Processamento em andamento"></div></div><div class="mission-progress-foot">PROCESSAMENTO DO KRYA <span>EM TEMPO REAL</span></div></div><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
-<div class="panel" id="recentMissions"><div class="panelhead"><h2>ÚLTIMAS MISSÕES</h2><small>RECENTE</small></div><div class="activity"><div class="event"><div class="eventicon">✦</div><div><b>Escritório KRYA inicializado</b><small>Ambiente visual carregado.</small></div><time>AGORA</time></div><div class="event"><div class="eventicon">⛨</div><div><b>Supervisor disponível</b><small>Revisão final das entregas após a atuação dos especialistas.</small></div><time>—</time></div><div class="event"><div class="eventicon">⌘</div><div><b>Executor seguro conectado</b><small>Gemini conectado pelo Supabase; histórico e uso registrados.</small></div><time>—</time></div></div></div>
-<div class="panel" id="failedMissions"><div class="panelhead"><h2>ÚLTIMAS MISSÕES COM FALHA</h2><small>GERENCIAR</small></div><div id="failedMissionsList"><p class="hint">Carregando missões com falha...</p></div></div>
+<div class="panel" id="recentMissions"><button type="button" class="mission-fold-trigger" id="toggleFailedMissions" aria-expanded="false" aria-controls="recentMissionList"><span><strong>ÚLTIMAS MISSÕES COM FALHA</strong><small>Toque para visualizar e gerenciar</small></span><span class="mission-fold-icon" aria-hidden="true">⌄</span></button><div class="activity" id="recentMissionList" hidden><div class="hint">Carregando missões com falha...</div></div></div>
 <div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>Últimas missões</button><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Biblioteca KRYA"><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>Laboratório Meta Ads</button></div></div>
 </aside></section>
 <footer class="foot"><span>KRYA AI MASTER · AMBIENTE DE INTELIGÊNCIA</span></footer>
@@ -387,6 +388,6 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 
 
 </script>
-<script type="module" src="./app.js?v=20261215-37"></script>
+<script type="module" src="./app.js?v=20261215-38"></script>
 <script type="module" src="./meta-ads.js?v=20261214-8"></script>
 </body></html>
