@@ -289,7 +289,7 @@ function openMetaLab() {
       await saveMetaResult(type, item, destination);
       button.textContent = destination === "library" ? "✓ Na Biblioteca" : "✓ Nas últimas missões";
       $("#metaLabStatus").textContent = destination === "library" ? "Material salvo na Biblioteca KRYA." : "Material adicionado às últimas missões.";
-      if (destination === "library") window.dispatchEvent(new Event("krya:missions-updated"));
+      if (destination === "library") { window.dispatchEvent(new Event("krya:missions-updated")); overlay.remove(); window.dispatchEvent(new Event("krya:open-library")); }
     } catch (error) {
       button.disabled = false; button.textContent = original;
       $("#metaLabStatus").textContent = "Não foi possível salvar: " + error.message;
