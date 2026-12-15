@@ -241,8 +241,8 @@ function openMetaLab() {
       workspace_id: workspaceId, owner_id: user.id, agent_key: "mestre-krya",
       status: "completed",
       task: "META ADS · MATERIAL GUARDADO PARA ESCOLHA POSTERIOR\n" + title + "\n\n" + JSON.stringify(detail, null, 2),
-      input: { source: "meta-ads-library", saved_item_type: type, saved_item: detail },
-      output: { answer: "Material salvo para estudar depois.\n\n" + JSON.stringify(detail, null, 2), workflow: ["Laboratório Meta Ads"] }
+      input: { source: "meta-ads-library", saved_item_type: type, saved_item: detail, meta_url: detail.url || detail.creatives?.[0]?.url || null },
+      output: { answer: "Material salvo para estudar depois.\n\n" + JSON.stringify(detail, null, 2), workflow: ["Laboratório Meta Ads"], saved_item: detail }
     });
     if (error) throw error;
     window.dispatchEvent(new Event("krya:missions-updated"));
