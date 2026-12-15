@@ -18,9 +18,15 @@ function openMetaLab() {
   #metaAdsLab *{box-sizing:border-box}#metaAdsLab .meta-window{width:min(900px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(145deg,#14243a,#080f1c);border:1px solid #d9b87566;border-radius:17px;padding:18px;color:#e8edf6;box-shadow:0 24px 90px #000b}
   #metaAdsLab .meta-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#metaAdsLab h2{font-size:20px;margin:4px 0 8px}#metaAdsLab p{font-size:12px;line-height:1.55;color:#aebbd0}
   #metaAdsLab .meta-close{background:#15263b;color:#e8edf6;border:1px solid #435b76;border-radius:8px;padding:7px 11px;cursor:pointer}
-  #metaAdsLab .meta-search-row{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin:14px 0}
-  #metaAdsLab label{display:block;font-size:10px;color:#d9b875;margin-bottom:6px}#metaAdsLab input{width:100%;border:1px solid #354a65;background:#07111f;color:#eef3f9;border-radius:8px;padding:12px}
-  #metaAdsLab button.primary{border:1px solid #d9b875;border-radius:9px;padding:12px 15px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;cursor:pointer}
+  #metaAdsLab .meta-search-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}
+  #metaAdsLab .meta-field{min-width:0}#metaAdsLab .meta-field.keyword{grid-column:1/-1}
+  #metaAdsLab label{display:block;font-size:10px;color:#b9c9dc;margin-bottom:6px;letter-spacing:.45px}
+  #metaAdsLab input,#metaAdsLab select{width:100%;min-height:44px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px;outline:none}
+  #metaAdsLab input:focus,#metaAdsLab select:focus{border-color:#70d9e8;box-shadow:0 0 0 3px #70d9e81c}
+  #metaAdsLab .meta-search-action{grid-column:1/-1;display:flex;justify-content:flex-end}
+  #metaAdsLab button.primary{border:1px solid #d9b875;border-radius:9px;min-height:44px;padding:11px 18px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;cursor:pointer}
+  #metaAdsLab .meta-library-label{display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#8edce7;font-size:10px;letter-spacing:1.5px}
+  #metaAdsLab .meta-library-label:before{content:"";width:18px;height:2px;background:#70d9e8}
   #metaAdsLab button:disabled{opacity:.5;cursor:not-allowed}#metaAdsLab .meta-status{font-size:12px;color:#a9e9ef;white-space:pre-wrap;min-height:18px}
   #metaAdsLab .meta-candidate{border:1px solid #354a65;border-radius:12px;padding:13px;margin:12px 0;background:#0b1728}
   #metaAdsLab .meta-candidate h3{font-size:15px;margin:0 0 8px;color:#f2dfb5}#metaAdsLab .meta-meta{font-size:11px;color:#aebbd0;line-height:1.65}
@@ -29,13 +35,20 @@ function openMetaLab() {
   #metaAdsLab .meta-creative a{color:#8ce0b4;font-weight:700}#metaAdsLab .meta-creative img{width:100%;aspect-ratio:1.3;object-fit:cover;border-radius:5px;margin-bottom:6px}
   #metaAdsLab .meta-warning{font-size:11px;color:#f1d99e;border:1px solid #806a3c;padding:10px;border-radius:9px;background:#302713;margin:10px 0}
   #metaAdsLab .meta-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-  @media(max-width:620px){#metaAdsLab .meta-window{padding:13px}#metaAdsLab .meta-search-row{grid-template-columns:1fr}#metaAdsLab .meta-creatives{grid-template-columns:repeat(2,minmax(0,1fr))}#metaAdsLab h2{font-size:18px}}
+  @media(max-width:620px){#metaAdsLab .meta-window{padding:13px}#metaAdsLab .meta-search-row{grid-template-columns:1fr}#metaAdsLab .meta-field.keyword,#metaAdsLab .meta-search-action{grid-column:auto}#metaAdsLab .meta-search-action button{width:100%}#metaAdsLab .meta-creatives{grid-template-columns:repeat(2,minmax(0,1fr))}#metaAdsLab h2{font-size:18px}}
   </style>
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Pesquisa de oportunidades · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
-    <p>Pesquise um nicho específico ou deixe vazio para varrer categorias de produtos digitais. A pesquisa consulta anúncios da Meta no Brasil marcados como ativos, agrupa possíveis ofertas e exige pelo menos 20 IDs de anúncios por oportunidade.</p>
-    <div class="meta-search-row"><div><label for="metaNiche">NICHO OU PALAVRA-CHAVE (OPCIONAL)</label><input id="metaNiche" placeholder="Ex.: receitas low-ticket, confeitaria, organização"></div><button type="button" class="primary" id="metaSearch">Pesquisar oportunidades</button></div>
-    <div class="meta-warning">A quantidade de anúncios é um sinal de atividade publicitária, não comprovação de vendas ou lucro. O agrupamento automático é uma triagem e precisa ser conferido. Não copiamos criativos ou produtos de terceiros.</div>
+    <p>Encontre anúncios ativos usando filtros simples. Escolha o país, a categoria e o nível de atividade que deseja analisar.</p>
+    <div class="meta-library-label">⌕ PESQUISAR ANÚNCIOS</div>
+    <div class="meta-search-row">
+      <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
+      <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
+      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL)</label><input id="metaNiche" placeholder="Ex.: emagrecimento, receitas low-ticket, confeitaria"></div>
+      <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
+      <div class="meta-search-action"><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
+    </div>
+    <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A pesquisa reúne anúncios públicos para análise, sem copiar materiais de terceiros.</div>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar oportunidades para análise comparativa</button></div>
@@ -56,7 +69,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim() },
+        body: { niche: [$("#metaNiche").value.trim(), $("#metaCategory").value ? $("#metaCategory option:checked").textContent : ""].filter(Boolean).join(" "), country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -70,11 +83,11 @@ function openMetaLab() {
     } catch (error) {
       $("#metaLabStatus").textContent = "Não foi possível concluir a pesquisa: " + error.message;
     } finally {
-      button.disabled = false; button.textContent = "Pesquisar oportunidades";
+      button.disabled = false; button.textContent = "Pesquisar anúncios";
     }
   };
   function render(data) {
-    const opportunities = (data.opportunities || []).slice(0,5);
+    const minDays = Number($("#metaQuality").value) || 0;\n    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
     if (!opportunities.length) {
@@ -110,7 +123,7 @@ function openMetaLab() {
       "Primeira exibição: "+(o.first_shown || "não informada"), "Última exibição: "+(o.last_shown || "não informada"),
       "Cinco referências de criativos/anúncios:\n"+o.creatives.slice(0,5).map((c,n)=>(n+1)+". "+c.url+" | "+(c.format||"formato não informado")+" | "+(c.headline||c.text||"sem texto no retorno")).join("\n")
     ].join("\n")).join("\n\n");
-    const niche = $("#metaNiche").value.trim();
+    const niche = [$("#metaNiche").value.trim(), $("#metaCategory").value ? $("#metaCategory option:checked").textContent : ""].filter(Boolean).join(" ");
     const task = "ETAPA 1 · PESQUISA AUTOMÁTICA DE OPORTUNIDADES LOW-TICKET KRYA\n\nNicho/palavra-chave: "+(niche || "Vazio. Modo amplo com várias categorias.")+
       "\nFonte: AdLib API, dados públicos da Biblioteca de Anúncios da Meta. País: Brasil. Status solicitado: active.\n"+
       "Total de anúncios únicos coletados: "+resultData.total_ads_collected+"\nTermos consultados: "+(resultData.searched_terms||[]).join(", ")+
