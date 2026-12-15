@@ -94,11 +94,12 @@ function openMetaLab() {
     }
   };
   function render(data) {
-    const minDays = Number($("#metaQuality").value) || 0;\n    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);\n    resultData = { ...data, opportunities };
+    const minDays = Number($("#metaQuality").value) || 0;
+    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);
+    resultData = { ...data, opportunities };
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
     const ads = data.ads_preview || [];
-    const minDays = Number($("#metaQuality").value) || 0;
     const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
     const adsHtml = filteredAds.map(ad => {
       const url = safeUrl(ad.url);
@@ -108,7 +109,7 @@ function openMetaLab() {
     }).join("");
     const adSection = '<div class="meta-subtitle">ANÚNCIOS ENCONTRADOS · '+filteredAds.length+'</div>'+ (adsHtml || '<p class="meta-warning">Nenhum anúncio correspondeu ao filtro de atividade escolhido. Selecione “Todos os anúncios ativos” para ampliar a busca.</p>');
     if (!opportunities.length) {
-      $("#metaResults").innerHTML = adSection + '<p class="meta-warning">Há anúncios para consulta individual, mas nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. A análise comparativa fica indisponível até haver pelo menos três oportunidades elegíveis.</p>';
+      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '');
       return;
     }
     $("#metaResults").innerHTML = adSection + '<div class="meta-subtitle">OPORTUNIDADES AGRUPADAS PARA ANÁLISE</div>' + opportunities.map((o,i) => `
