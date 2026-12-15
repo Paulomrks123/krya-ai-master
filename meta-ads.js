@@ -209,7 +209,7 @@ function openMetaLab() {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" data-meta-save="ad" data-meta-index="'+adIndex+'">＋ Últimas missões</button><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Biblioteca</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
     }).join("");
     const emptyMessage = ads.length === 0
       ? '<p class="meta-warning">A pesquisa foi processada, mas a fonte não retornou anúncios para esses termos. Tente outra palavra-chave ou categoria.</p>'
@@ -226,7 +226,7 @@ function openMetaLab() {
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
         <b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Sinais AdLib:</b> ${escapeHtml(o.stage || "Sem classificação")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)} · <b>Indicadores:</b> ${escapeHtml((o.signals || []).join(", ") || "Nenhum informado")}<br>
         <b>Página de destino:</b> <a href="${safeUrl(o.landing_url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir página ↗</a> · <a href="${safeUrl(o.creatives?.[0]?.url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir anúncio original na Biblioteca da Meta ↗</a></div>
-        <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br><a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Abrir anúncio original ↗</a></div>`).join("")}</div><div class="meta-save-actions"><button type="button" data-meta-save="opportunity" data-meta-index="${i}">＋ Últimas missões</button><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Biblioteca</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Estudar agora ↗</button></div>
+        <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br><a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Abrir anúncio original ↗</a></div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Hipóteses</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Estudar agora ↗</button></div>
       </article>`).join("");
     if (opportunities.length >= 3) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
@@ -305,11 +305,11 @@ function openMetaLab() {
   function studyMetaResult(type, item) {
     const detail = metaRecord(type, item);
     const title = detail.title || detail.advertiser || "Anúncio Meta Ads";
-    const task = "ESTUDO DE MATERIAL DA BIBLIOTECA DE ANÚNCIOS META\n\nTÍTULO: " + title + "\n\nDADOS OBSERVADOS:\n" + JSON.stringify(detail, null, 2) + "\n\nVocê é o primeiro agente, Pesquisa. Faça engenharia reversa da oferta usando evidências públicas: identifique produto, público provável, promessa, mecanismo, preço se visível, página de destino, criativos e posicionamento. Separe fatos, inferências e lacunas. Verifique os links quando possível. Não invente vendas ou métricas privadas e não copie materiais protegidos. Salve o relatório de pesquisa na Biblioteca KRYA.";
+    const task = "ESTUDO DE MATERIAL DA BIBLIOTECA DE ANÚNCIOS META\n\nTÍTULO: " + title + "\n\nDADOS OBSERVADOS:\n" + JSON.stringify(detail, null, 2) + "\n\nVocê é o agente Estudar. Faça um estudo estratégico profundo do anúncio e de toda a página de destino. Abra e examine a página de destino (landing_url), os links dos anúncios e cada criativo acessível; percorra as seções da página, títulos, subtítulos, textos, imagens, vídeos, oferta, preço, checkout quando publicamente acessível, provas, depoimentos, garantias, bônus, FAQ, CTAs, estrutura e experiência mobile. Analise copy, ganchos, promessa, mecanismo, público provável, dores, desejos, objeções, benefícios, diferenciais, posicionamento, funil e estratégia de persuasão. Registre fatos observados, inferências e lacunas. Não diga que leu páginas ou vídeos que não conseguiu abrir. Não invente métricas, vendas, preços ou informações privadas e não copie materiais protegidos. Entregue um dossiê completo com evidências, análise crítica, padrões, oportunidades, riscos e lacunas. Ao concluir, aguarde a escolha manual do usuário. Não acione nem encaminhe para nenhum agente automaticamente.";
     const field = document.getElementById("task");
     const form = document.getElementById("taskForm");
     if (!field || !form) throw new Error("O formulário de missões não está disponível.");
-    window.KRYA_NEXT_AGENT_KEY = "pesquisa";
+    window.KRYA_NEXT_AGENT_KEY = "estudar";
     window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "", studiedItem: detail };
     field.value = task;
     saveLabState();
@@ -317,7 +317,7 @@ function openMetaLab() {
     form.scrollIntoView({ behavior: "smooth", block: "center" });
     form.requestSubmit();
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe em Últimas missões."; toast.classList.add("show"); }
+    if (toast) { toast.textContent = "Agente Estudar iniciado. Acompanhe o resultado no trabalho do agente Estudar."; toast.classList.add("show"); }
   }
   function visibleAdItems() {
     const minDays = Number($("#metaQuality").value) || 0;
@@ -325,11 +325,11 @@ function openMetaLab() {
   }
   overlay.addEventListener("click", async event => {
     if (event.target.closest("#metaLoadMore")) { event.preventDefault(); loadMoreProducts(); return; }
-    const button = event.target.closest("[data-meta-save],[data-meta-library],[data-meta-study]");
+    const button = event.target.closest("[data-meta-library],[data-meta-study]");
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
-    const type = button.dataset.metaSave || button.dataset.metaLibrary || button.dataset.metaStudy;
+    const type = button.dataset.metaLibrary || button.dataset.metaStudy;
     const destination = button.hasAttribute("data-meta-library") ? "library" : "missions";
     const index = Number(button.dataset.metaIndex);
     const item = type === "ad" ? visibleAdItems()[index] : resultData?.opportunities?.[index];
@@ -342,8 +342,8 @@ function openMetaLab() {
     button.disabled = true; button.textContent = destination === "library" ? "Salvando..." : "Guardando...";
     try {
       await saveMetaResult(type, item, destination);
-      button.textContent = destination === "library" ? "✓ Na Biblioteca" : "✓ Nas últimas missões";
-      $("#metaLabStatus").textContent = destination === "library" ? "Material salvo na Biblioteca KRYA." : "Material adicionado às últimas missões.";
+      button.textContent = "✓ Em Hipóteses";
+      $("#metaLabStatus").textContent = "Material guardado em Hipóteses. Você poderá estudar quando quiser.";
       if (destination === "library") { window.dispatchEvent(new Event("krya:missions-updated")); overlay.remove(); window.dispatchEvent(new Event("krya:open-library")); }
     } catch (error) {
       button.disabled = false; button.textContent = original;
