@@ -299,11 +299,24 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
 @media(max-width:520px){.app{padding:13px 12px 24px}.intro{margin-top:25px}.intro h1{font-size:clamp(28px,8vw,36px);letter-spacing:-1.3px}.metric{padding:14px 13px}.metric strong{font-size:23px}.panel{padding:14px}.office{min-height:420px;padding:18px 10px}.master{padding:15px}.agents{gap:8px}.agent{border-radius:12px}.top{border-bottom-color:rgba(127,157,192,.2)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="top-shortcuts-restored">.top-shortcuts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.top-shortcuts .top-shortcut{min-width:0;width:100%;margin:0;padding:11px 8px;font-size:9px;letter-spacing:.65px;white-space:normal;line-height:1.35;text-align:center}
+.top-shortcuts .top-shortcut span{font-size:16px;flex:none}
+@media(max-width:760px){.top-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.top-shortcuts .top-shortcut{min-height:58px;padding:9px 5px;font-size:8px}}
+@media(max-width:380px){.top-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
-<button class="top-shortcut" type="button" data-open-recent-missions="true"><span>↻</span> ÚLTIMAS MISSÕES</button>
+<nav class="top-shortcuts" aria-label="Atalhos rápidos">
+ <button class="top-shortcut" type="button" data-menu-action="history"><span>▤</span> HISTÓRICO</button>
+ <button class="top-shortcut" type="button" data-open-library="true"><span>▧</span> BIBLIOTECA</button>
+ <button class="top-shortcut" type="button" data-menu-action="apis"><span>⚙</span> PROVEDORES IA</button>
+ <button class="top-shortcut" type="button" data-menu-action="usage"><span>◷</span> CUSTOS E USO</button>
+ <button class="top-shortcut" type="button" data-open-meta-flow="true"><span>⌕</span> LABORATÓRIO META ADS</button>
+ <button class="top-shortcut" type="button" data-open-recent-missions="true"><span>↻</span> ÚLTIMAS MISSÕES</button>
+</nav>
 <div class="mission-shortcuts" id="missionShortcuts" hidden>
  <div class="mission-shortcut-card">
   <button type="button" class="mission-fold-trigger" id="toggleAllMissions" aria-expanded="false" aria-controls="allMissionList"><span><strong>ÚLTIMAS MISSÕES</strong><small>Ver todas as execuções recentes</small></span><span class="mission-fold-icon" aria-hidden="true">⌄</span></button>
