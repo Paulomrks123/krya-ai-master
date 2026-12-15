@@ -45,7 +45,7 @@ function openMetaLab() {
   @media(max-width:620px){#metaAdsLab .meta-window{padding:13px}#metaAdsLab .meta-search-row{grid-template-columns:1fr}#metaAdsLab .meta-field.keyword,#metaAdsLab .meta-search-action{grid-column:auto}#metaAdsLab .meta-search-action button{width:100%}#metaAdsLab .meta-creatives{grid-template-columns:repeat(2,minmax(0,1fr))}#metaAdsLab h2{font-size:18px}}
   </style>
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
-    <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Pesquisa de oportunidades · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
+    <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
     <p>Encontre anúncios ativos usando filtros simples. Escolha o país, a categoria e o nível de atividade que deseja analisar.</p>
     <div class="meta-library-label">⌕ PESQUISAR ANÚNCIOS</div>
     <div class="meta-search-row">
@@ -107,7 +107,11 @@ function openMetaLab() {
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
       return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div></div></article>';
     }).join("");
-    const adSection = '<div class="meta-subtitle">ANÚNCIOS ENCONTRADOS · '+filteredAds.length+'</div>'+ (adsHtml || '<p class="meta-warning">Nenhum anúncio correspondeu ao filtro de atividade escolhido. Selecione “Todos os anúncios ativos” para ampliar a busca.</p>');
+    const emptyMessage = ads.length === 0
+      ? '<p class="meta-warning">A pesquisa foi processada, mas a fonte não retornou anúncios para esses termos. Tente outra palavra-chave ou categoria.</p>'
+      : '<p class="meta-warning">Nenhum anúncio correspondeu ao filtro de atividade escolhido. Selecione “Todos os anúncios ativos” para ampliar a busca.</p>';
+    const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
+    const adSection = '<div class="meta-subtitle">ANÚNCIOS ENCONTRADOS · '+filteredAds.length+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
       $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '');
       return;
