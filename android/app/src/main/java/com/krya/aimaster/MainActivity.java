@@ -15,7 +15,10 @@ import android.webkit.WebSettings;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
+    private static final String APP_URL = "https://paulomrks123.github.io/krya-ai-master/";
     private WebView webView;
+    private boolean firstResume = true;
+    private long lastResumeReload = 0L;
 
     public class AndroidBridge {
         @JavascriptInterface
@@ -43,6 +46,10 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
+        // Always request the latest published web app. User data in DOM storage is preserved.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
+
         webView.addJavascriptInterface(new AndroidBridge(), "KryaAndroid");
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -66,7 +73,26 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.loadUrl("https://paulomrks123.github.io/krya-ai-master/");
+        loadLatestVersion();
+    }
+
+    private void loadLatestVersion() {
+        // A unique query prevents an old cached HTML shell from being reused.
+        webView.loadUrl(APP_URL + "?app_refresh=" + System.currentTimeMillis());
+        lastResumeReload = System.currentTimeMillis();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null && !firstResume) {
+            long now = System.currentTimeMillis();
+            // Refresh when the user returns to the app, without interrupting rapid activity switches.
+            if (now - lastResumeReload > 15000L) {
+                loadLatestVersion();
+            }
+        }
+        firstResume = false;
     }
 
     @Override
