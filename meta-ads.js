@@ -60,7 +60,7 @@ function openMetaLab() {
       <div class="meta-search-action"><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
     </div>
     <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original. A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro.</div>
-    <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Meta com a mesma palavra-chave, país e status de anúncios ativos. A Meta pode apresentar resultados diferentes.</div></div>
+    <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar oportunidades para análise comparativa</button></div>
   </section>`;
@@ -99,6 +99,14 @@ function openMetaLab() {
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
       resultData = data;
+      const officialTerm = $("#metaNiche").value.trim() || data.searched_terms?.[0] || "";
+      const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
+      verifiedUrl.searchParams.set("active_status", "active");
+      verifiedUrl.searchParams.set("ad_type", "ALL");
+      verifiedUrl.searchParams.set("country", "BR");
+      verifiedUrl.searchParams.set("media_type", "all");
+      if (officialTerm) { verifiedUrl.searchParams.set("q", officialTerm); verifiedUrl.searchParams.set("search_type", "keyword_unordered"); }
+      $("#metaOfficialLink").href = verifiedUrl.toString();
       $("#metaOfficialCheck").style.display = "block";
       render(data);
     } catch (error) {
