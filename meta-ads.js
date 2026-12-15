@@ -101,11 +101,11 @@ function openMetaLab() {
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
     const ads = data.ads_preview || [];
     const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
-    const adsHtml = filteredAds.map(ad => {
+    const adsHtml = filteredAds.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" data-meta-save="ad" data-meta-index="'+escapeHtml(ad.id || "")+'">＋ Guardar nas últimas missões</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+escapeHtml(ad.id || "")+'">Estudar agora ↗</button></div></div></article>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" data-meta-save="ad" data-meta-index="'+adIndex+'">＋ Guardar nas últimas missões</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+escapeHtml(ad.id || "")+'">Estudar agora ↗</button></div></div></article>';
     }).join("");
     const emptyMessage = ads.length === 0
       ? '<p class="meta-warning">A pesquisa foi processada, mas a fonte não retornou anúncios para esses termos. Tente outra palavra-chave ou categoria.</p>'
@@ -188,7 +188,7 @@ function openMetaLab() {
     const type = button.dataset.metaSave || button.dataset.metaStudy;
     const index = button.dataset.metaIndex;
     let item;
-    if (type === "ad") item = (resultData?.ads_preview || []).find(x => String(x.id || "") === String(index));
+    if (type === "ad") item = (resultData?.ads_preview || []).filter(ad => { const minDays = Number($("#metaQuality").value) || 0; return !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays); })[Number(index)];
     else item = resultData?.opportunities?.[Number(index)];
     if (!item) { $("#metaLabStatus").textContent = "Não consegui localizar esse item. Faça a pesquisa novamente."; return; }
     if (studyButton) {
