@@ -25,19 +25,19 @@ if(window.__kryaMissionWatch)clearInterval(window.__kryaMissionWatch);
 let lastLiveStatus=status;
 if(active)window.__kryaMissionWatch=setInterval(async()=>{const current=q("#dbModal");if(!current||current.dataset.liveMissionId!==String(missionId)){clearInterval(window.__kryaMissionWatch);return;}const latest=await sb.from("krya_agent_runs").select("status").eq("id",missionId).eq("workspace_id",workspace).maybeSingle();if(latest.data){const nextStatus=String(latest.data.status||"queued").toLowerCase();if(nextStatus!==lastLiveStatus){lastLiveStatus=nextStatus;clearInterval(window.__kryaMissionWatch);if(!["queued","running","processing"].includes(nextStatus))await refresh();openMission(card);}}},2200);
 };list.querySelectorAll(".mission-card").forEach(card=>{card.addEventListener("click",()=>openMission(card));card.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openMission(card)}})})}})}function saoPauloDateParts(date=new Date()){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return{year:Number(p.year),month:Number(p.month),day:Number(p.day)}}function usageBounds(kind,offset=0){const p=saoPauloDateParts();if(kind==="month"){const d=new Date(Date.UTC(p.year,p.month-1+offset,1)),e=new Date(Date.UTC(p.year,p.month+offset,1));return{start:new Date(d.toISOString().slice(0,10)+"T00:00:00-03:00").toISOString(),end:new Date(e.toISOString().slice(0,10)+"T00:00:00-03:00").toISOString()}}const d=new Date(Date.UTC(p.year,p.month-1,p.day+offset)),n=new Date(Date.UTC(p.year,p.month-1,p.day+offset+1));return{start:new Date(d.toISOString().slice(0,10)+"T00:00:00-03:00").toISOString(),end:new Date(n.toISOString().slice(0,10)+"T00:00:00-03:00").toISOString()}}async function refreshDailyUsage(){const panel=q("#dailyUsage");if(!panel||!user)return;const day=usageBounds("day"),month=usageBounds("month"),result=await sb.from("krya_usage_events").select("provider,model,tokens_input,tokens_output,created_at,event_type,metadata").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(5000);if(result.error){q("#dailyUsed").textContent="Erro";q("#dailyRemaining").textContent="—";if(q("#dailyUsageMeta"))if(q("#dailyUsageMeta"))q("#dailyUsageMeta").textContent="Falha ao ler o histórico: "+result.error.message;return}const failedRunsResult=await sb.from("krya_agent_runs").select("id,task,error_message,model_provider,model_name,created_at").eq("owner_id",user.id).eq("workspace_id",workspace).eq("status","failed").order("created_at",{ascending:false}).limit(5);const failedRuns=failedRunsResult.data||[];const quotaResult=await sb.rpc("get_krya_quota_status",{p_workspace_id:workspace}),quotaStatus=quotaResult.data||{};const rows=result.data||[],todayRows=rows.filter(x=>x.created_at>=day.start&&x.created_at<day.end),monthRows=rows.filter(x=>x.created_at>=month.start&&x.created_at<month.end),sum=a=>a.reduce((v,x)=>v+Number(x.tokens_input||0)+Number(x.tokens_output||0),0),fmt=n=>Number(n||0).toLocaleString("pt-BR"),dailyUsed=sum(todayRows),monthlyUsed=sum(monthRows),limits=workspaceSettings.free_quota_limits||{},providers=["gemini","groq"];q("#dailyUsed").textContent=fmt(dailyUsed);
-const configuredQuota=providers.map(p=>({provider:p,...(quotaStatus[p]||{})})).filter(x=>x.limit!==null&&x.limit!==undefined&&Number(x.limit)>0);
-const quotaLimit=configuredQuota.reduce((n,x)=>n+Number(x.limit||0),0);
-const quotaUsed=configuredQuota.reduce((n,x)=>n+Number(x.used||0),0);
-const quotaRemaining=configuredQuota.reduce((n,x)=>n+Number(x.remaining||0),0);
-if(configuredQuota.length){
+const activeQuota=quotaStatus[activeProvider]||{};
+const quotaLimit=Number(activeQuota.limit||0);
+const quotaUsed=Number(activeQuota.used||0);
+const quotaRemaining=activeQuota.remaining;
+if(quotaLimit>0&&quotaRemaining!==null&&quotaRemaining!==undefined){
  q("#dailyRemaining").textContent=fmt(quotaRemaining)+" chamadas";
- if(q("#dailyLimitLabel"))q("#dailyLimitLabel").textContent="RPD configurado (Gemini + Groq)";
+ if(q("#dailyLimitLabel"))q("#dailyLimitLabel").textContent="Restantes no provedor ativo: "+activeProvider.toUpperCase();
  if(q("#dailyPercent"))q("#dailyPercent").textContent=Math.min(100,Math.round(quotaUsed/quotaLimit*100))+"%";
  if(q("#dailyFill"))q("#dailyFill").style.width=Math.min(100,quotaUsed/quotaLimit*100)+"%";
  if(q("#dailyFill"))q("#dailyFill").classList.toggle("over",quotaUsed>=quotaLimit);
 }else{
- q("#dailyRemaining").textContent="RPD não configurado";
- if(q("#dailyLimitLabel"))q("#dailyLimitLabel").textContent="Configure limites oficiais por provedor";
+ q("#dailyRemaining").textContent="Configure RPD";
+ if(q("#dailyLimitLabel"))q("#dailyLimitLabel").textContent="Limite diário não configurado para "+String(activeProvider).toUpperCase();
  if(q("#dailyPercent"))q("#dailyPercent").textContent="—";
  if(q("#dailyFill"))q("#dailyFill").style.width="0%";
  if(q("#dailyFill"))q("#dailyFill").classList.remove("over");
