@@ -87,7 +87,7 @@ function openMetaLab() {
     }
   };
   function render(data) {
-    const minDays = Number($("#metaQuality").value) || 0;\n    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);
+    const minDays = Number($("#metaQuality").value) || 0;\n    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,5);\n    resultData = { ...data, opportunities };
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
     if (!opportunities.length) {
