@@ -23,6 +23,7 @@ function openMetaLab() {
   #metaAdsLab .meta-field{min-width:0}#metaAdsLab .meta-field.keyword{grid-column:1/-1}
   #metaAdsLab label{display:block;font-size:10px;color:#b9c9dc;margin-bottom:6px;letter-spacing:.45px}
   #metaAdsLab input,#metaAdsLab select{width:100%;min-height:44px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px;outline:none}
+  #metaAdsLab .meta-keyword-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#metaAdsLab .meta-voice{min-width:48px;min-height:44px;border:1px solid #4b8c79;border-radius:9px;background:#123528;color:#baf0d2;font-size:18px;font-weight:800;cursor:pointer}#metaAdsLab .meta-voice.listening{background:#5b2525;border-color:#e18b82;color:#ffe2df;animation:metaVoicePulse 1.2s infinite}@keyframes metaVoicePulse{50%{box-shadow:0 0 0 5px #e18b8230}}#metaAdsLab .meta-voice-status{grid-column:1/-1;margin-top:5px;font-size:10px;color:#a9e9ef;min-height:14px}
   #metaAdsLab input:focus,#metaAdsLab select:focus{border-color:#70d9e8;box-shadow:0 0 0 3px #70d9e81c}
   #metaAdsLab .meta-search-action{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#metaAdsLab button.secondary{border:1px solid #526b88;border-radius:9px;min-height:44px;padding:10px 14px;background:#172b43;color:#dce9f8;font-weight:750;cursor:pointer}
   #metaAdsLab button.primary{border:1px solid #d9b875;border-radius:9px;min-height:44px;padding:11px 18px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;cursor:pointer}
@@ -56,7 +57,7 @@ function openMetaLab() {
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
-      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL)</label><input id="metaNiche" placeholder="Ex.: emagrecimento, receitas low-ticket, confeitaria"></div>
+      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, receitas low-ticket, confeitaria"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
       <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
     </div>
@@ -67,6 +68,60 @@ function openMetaLab() {
   </section>`;
   document.body.append(overlay);
   const $ = s => overlay.querySelector(s);
+  const voiceButton = $("#metaVoice");
+  const voiceStatus = $("#metaVoiceStatus");
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    voiceButton.disabled = true;
+    voiceButton.title = "Reconhecimento de voz indisponível neste navegador";
+    voiceStatus.textContent = "Seu navegador não oferece reconhecimento de voz. Digite a palavra-chave.";
+  } else {
+    let recognition = null;
+    let listening = false;
+    voiceButton.addEventListener("click", () => {
+      if (listening && recognition) { recognition.stop(); return; }
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = "pt-BR";
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        let finalTranscript = "";
+        recognition.onstart = () => {
+          listening = true;
+          voiceButton.classList.add("listening");
+          voiceButton.textContent = "■";
+          voiceButton.setAttribute("aria-label", "Parar gravação");
+          voiceStatus.textContent = "Ouvindo... fale a palavra-chave.";
+        };
+        recognition.onresult = event => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const phrase = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += phrase;
+            else interim += phrase;
+          }
+          const recognized = (finalTranscript || interim).trim();
+          if (recognized) {
+            $("#metaNiche").value = recognized;
+            voiceStatus.textContent = finalTranscript ? "Palavra reconhecida. Confira o texto e toque em Pesquisar anúncios." : "Reconhecendo: " + recognized;
+          }
+        };
+        recognition.onerror = event => {
+          voiceStatus.textContent = event.error === "not-allowed" ? "Permita o acesso ao microfone nas configurações do navegador." : event.error === "no-speech" ? "Nenhuma fala detectada. Toque no microfone e tente novamente." : "Não foi possível reconhecer a fala. Você pode digitar a palavra-chave.";
+        };
+        recognition.onend = () => {
+          listening = false;
+          voiceButton.classList.remove("listening");
+          voiceButton.textContent = "🎙";
+          voiceButton.setAttribute("aria-label", "Falar palavra-chave");
+          if (!finalTranscript && !$("#metaNiche").value.trim()) voiceStatus.textContent = "Nenhuma palavra-chave foi capturada. Tente novamente ou digite.";
+        };
+        recognition.start();
+      } catch (error) {
+        voiceStatus.textContent = "Não foi possível iniciar o microfone. Verifique a permissão do navegador.";
+      }
+    });
+  }
   let resultData = null;
   let searchBatch = 0;
   let visibleOpportunityCount = 5;
