@@ -187,6 +187,19 @@ button,input,select{max-width:100%}
 .mission-shortcuts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.mission-shortcuts[hidden]{display:none}.mission-shortcut-card{padding:13px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#0d1b2b,#091321)}.mission-failures{border-color:#71443f}.mission-fold-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0;border:0;background:transparent;color:var(--white);text-align:left;cursor:pointer}.mission-fold-trigger strong{display:block;font-size:13px;letter-spacing:.4px}.mission-fold-trigger small{display:block;margin-top:5px;color:var(--muted);font-size:10px}.mission-fold-icon{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;color:var(--mint);font-size:20px;transition:transform .2s}.mission-fold-trigger[aria-expanded="true"] .mission-fold-icon{transform:rotate(180deg)}.mission-shortcut-card .activity{margin-top:14px}
 
 .top-shortcut{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:12px 0 16px;padding:12px 15px;border:1px solid #3d6d88;border-radius:12px;background:linear-gradient(110deg,#10263d,#102b30);color:#d8efff;font-weight:800;font-size:11px;letter-spacing:1px;box-shadow:0 8px 22px #0003}.top-shortcut span{font-size:17px;color:#8bd7e8}.top-shortcut:active{transform:scale(.99)}
+
+/* CONTROLE DE CONSUMO · compacto */
+#dailyUsage.daily-usage{padding:9px 12px!important;margin:0!important;border-radius:12px;min-height:0;cursor:pointer}
+#dailyUsage .daily-head{margin:0 0 7px!important;min-height:0;align-items:center}
+#dailyUsage .daily-head .eyebrow{font-size:8px!important;letter-spacing:1.5px!important;line-height:1.1}
+#dailyUsage .daily-open-hint{font-size:8px;color:#7e9bb5;letter-spacing:.7px}
+#dailyUsage .daily-stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;margin:0!important}
+#dailyUsage .daily-stats>div{padding:7px 9px!important;min-width:0;border-radius:9px;background:rgba(5,12,23,.42);border:1px solid rgba(112,160,194,.13)}
+#dailyUsage .daily-stats>div>span{display:block;font-size:8px!important;letter-spacing:.8px;line-height:1.15;color:#9eacc0}
+#dailyUsage .daily-stats strong{display:block;font-size:clamp(16px,4vw,21px)!important;line-height:1.12;margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9f4ff}
+#dailyUsage .daily-stats small{display:block;font-size:8px!important;line-height:1.2;color:#8296ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dailyProviderBreakdown{display:none!important}
+@media(max-width:520px){#dailyUsage.daily-usage{padding:8px 10px!important}#dailyUsage .daily-stats>div{padding:6px 8px!important}#dailyUsage .daily-stats strong{font-size:17px!important}}
 </style>
 
 <style id="krya-cinematic-identity">
@@ -317,7 +330,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
  </div>
 </div>
 
-<section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo"><div class="daily-head"><div><div class="eyebrow">CONTROLE DE CONSUMO</div><h2>Consumo diário de IA</h2><p>Toque neste card para ver provedores, modelos, chamadas e histórico.</p></div></div><div class="daily-stats"><div><span>UTILIZADO HOJE</span><strong id="dailyUsed">—</strong></div><div><span>CHAMADAS RESTANTES HOJE</span><strong id="dailyRemaining">RPD não configurado</strong></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
+<section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo"><div class="daily-head"><div><div class="eyebrow">CONSUMO DE IA · HOJE</div></div><span class="daily-open-hint">VER DETALHES ↗</span></div><div class="daily-stats"><div><span>UTILIZADO</span><strong id="dailyUsed">0</strong><small id="dailyUsedMeta">tokens utilizados hoje</small></div><div><span>RESTANTE</span><strong id="dailyRemaining">—</strong><small id="dailyRemainingMeta">limite diário não definido</small></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
 <div class="office"><div class="officeglow"></div><div class="master"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · distribui e acompanha missões</p></div>
 <div class="agents">
@@ -402,6 +415,6 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 
 
 </script>
-<script type="module" src="./app.js?v=20261215-50"></script>
+<script type="module" src="./app.js?v=20261215-51"></script>
 <script type="module" src="./meta-ads.js?v=20261215-19"></script>
 </body></html>
