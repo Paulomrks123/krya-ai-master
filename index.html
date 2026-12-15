@@ -299,24 +299,13 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
 @media(max-width:520px){.app{padding:13px 12px 24px}.intro{margin-top:25px}.intro h1{font-size:clamp(28px,8vw,36px);letter-spacing:-1.3px}.metric{padding:14px 13px}.metric strong{font-size:23px}.panel{padding:14px}.office{min-height:420px;padding:18px 10px}.master{padding:15px}.agents{gap:8px}.agent{border-radius:12px}.top{border-bottom-color:rgba(127,157,192,.2)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-<style id="top-shortcuts-restored">.top-shortcuts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:12px 0 16px}
-.top-shortcuts .top-shortcut{min-width:0;width:100%;margin:0;padding:11px 8px;font-size:9px;letter-spacing:.65px;white-space:normal;line-height:1.35;text-align:center}
-.top-shortcuts .top-shortcut span{font-size:16px;flex:none}
-@media(max-width:760px){.top-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.top-shortcuts .top-shortcut{min-height:58px;padding:9px 5px;font-size:8px}}
-@media(max-width:380px){.top-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+<style id="quick-access-top">.quick-access{margin:18px 0 16px}.quick-access .tools{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.quick-access .tool{min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;text-align:center;padding:12px 7px;font-size:10px;line-height:1.35}.quick-access .tool span{font-size:20px;margin:0}@media(max-width:760px){.quick-access{margin:14px 0}.quick-access .tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.quick-access .tool{min-height:76px;font-size:9px}}@media(max-width:380px){.quick-access .tools{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
-<nav class="top-shortcuts" aria-label="Atalhos rápidos">
- <button class="top-shortcut" type="button" data-menu-action="history"><span>▤</span> HISTÓRICO</button>
- <button class="top-shortcut" type="button" data-open-library="true"><span>▧</span> BIBLIOTECA</button>
- <button class="top-shortcut" type="button" data-menu-action="apis"><span>⚙</span> PROVEDORES IA</button>
- <button class="top-shortcut" type="button" data-menu-action="usage"><span>◷</span> CUSTOS E USO</button>
- <button class="top-shortcut" type="button" data-open-meta-flow="true"><span>⌕</span> LABORATÓRIO META ADS</button>
- <button class="top-shortcut" type="button" data-open-recent-missions="true"><span>↻</span> ÚLTIMAS MISSÕES</button>
-</nav>
+<section class="quick-access panel" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>Últimas missões</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>Histórico</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Biblioteca KRYA"><span>▧</span>Biblioteca</button><button class="tool" type="button" data-menu-action="apis"><span>⚙</span>Provedores IA</button><button class="tool" type="button" data-menu-action="usage"><span>◷</span>Custos e uso</button><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>Laboratório Meta Ads</button></div></section>
+
 <div class="mission-shortcuts" id="missionShortcuts" hidden>
  <div class="mission-shortcut-card">
   <button type="button" class="mission-fold-trigger" id="toggleAllMissions" aria-expanded="false" aria-controls="allMissionList"><span><strong>ÚLTIMAS MISSÕES</strong><small>Ver todas as execuções recentes</small></span><span class="mission-fold-icon" aria-hidden="true">⌄</span></button>
@@ -343,7 +332,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
 </div><div class="floor"></div></div></div>
 <aside class="rightcol">
 <div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button class="primary">Enviar</button></form><div class="mission-progress" id="missionProgress" hidden role="status" aria-live="polite"><div class="mission-progress-head"><span class="mission-progress-icon" id="missionProgressIcon">✦</span><span id="missionProgressLabel">Preparando execução...</span><span class="mission-progress-pulse"></span></div><div class="mission-progress-track"><div class="mission-progress-bar" id="missionProgressBar" aria-label="Processamento em andamento"></div></div><div class="mission-progress-foot">PROCESSAMENTO DO KRYA <span>EM TEMPO REAL</span></div></div><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
-<div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Biblioteca KRYA"><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>Laboratório Meta Ads</button></div></div></aside></section>
+</aside></section>
 <footer class="foot"><span>KRYA AI MASTER · AMBIENTE DE INTELIGÊNCIA</span></footer>
 </div>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
