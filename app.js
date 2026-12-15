@@ -230,6 +230,50 @@ document.addEventListener("keydown",ev=>{
 document.addEventListener("click",ev=>{const shortcut=ev.target.closest("[data-open-recent-missions]");if(shortcut){const area=document.getElementById("missionShortcuts");if(area){area.hidden=!area.hidden;if(!area.hidden)area.scrollIntoView({behavior:"smooth",block:"nearest"})}return}const trigger=ev.target.closest("#toggleAllMissions,#toggleFailedMissions");if(trigger){const list=document.getElementById(trigger.getAttribute("aria-controls"));const open=trigger.getAttribute("aria-expanded")==="true";trigger.setAttribute("aria-expanded",String(!open));if(list)list.hidden=open}});
 
 
+// Despachante único de interação: garante que atalhos e cards respondam mesmo quando
+// a inicialização de uma tela ou a associação individual de eventos falhar.
+document.addEventListener("click",ev=>{
+ const menu=ev.target.closest("[data-menu-action]");
+ if(menu){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const action=menu.dataset.menuAction;
+  if(action==="home"){closeDrawer();window.scrollTo({top:0,behavior:"smooth"});}
+  else if(action==="apis"){closeDrawer();document.getElementById("configBackdrop")?.classList.add("open");}
+  else if(action==="history"){closeDrawer();history().catch(e=>notify("Erro ao abrir histórico: "+e.message));}
+  else if(action==="library"){closeDrawer();library().catch(e=>notify("Erro ao abrir Biblioteca: "+e.message));}
+  else if(action==="assets"){closeDrawer();library("creative_asset").catch(e=>notify("Erro ao abrir arquivos: "+e.message));}
+  else if(action==="usage"){closeDrawer();usage().catch(e=>notify("Erro ao abrir consumo: "+e.message));}
+  return;
+ }
+ const daily=ev.target.closest("#dailyUsage");
+ if(daily&&!ev.target.closest("a,button,input,textarea,select")){
+  ev.preventDefault();ev.stopImmediatePropagation();usage().catch(e=>notify("Erro ao abrir consumo: "+e.message));return;
+ }
+ const artifactCard=ev.target.closest("[data-artifact-card]");
+ if(artifactCard&&!ev.target.closest("button,a,input,textarea,select")){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const openButton=artifactCard.querySelector("[data-artifact]");
+  if(openButton)openButton.click();
+  else notify("Este item não possui conteúdo disponível para abrir.");
+  return;
+ }
+ const recent=ev.target.closest("[data-open-recent-missions]");
+ if(recent){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const area=document.getElementById("missionShortcuts");
+  if(area){area.hidden=!area.hidden;if(!area.hidden)area.scrollIntoView({behavior:"smooth",block:"nearest"});}
+  return;
+ }
+ const fold=ev.target.closest("#toggleAllMissions,#toggleFailedMissions");
+ if(fold){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const list=document.getElementById(fold.getAttribute("aria-controls"));
+  const expanded=fold.getAttribute("aria-expanded")==="true";
+  fold.setAttribute("aria-expanded",String(!expanded));
+  if(list)list.hidden=expanded;
+ }
+},true);
+
 // Entrada automática sem e-mail ou senha. Mantém a sessão anônima no dispositivo.
 (async function initializeKryaAccess(){
  try {
