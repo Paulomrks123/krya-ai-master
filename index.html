@@ -307,7 +307,13 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
 <div class="mission-shortcuts" id="missionShortcuts" hidden>
  <div class="mission-shortcut-card">
   <button type="button" class="mission-fold-trigger" id="toggleAllMissions" aria-expanded="false" aria-controls="allMissionList"><span><strong>ÚLTIMAS MISSÕES</strong><small>Ver todas as execuções recentes</small></span><span class="mission-fold-icon" aria-hidden="true">⌄</span></button>
-  <div class="activity" id="allMissionList" hidden><div class="hint">Carregando missões...</div>
+  <div class="activity" id="allMissionList" hidden><div class="hint">Carregando missões...</div></div>
+ </div>
+ <div class="mission-shortcut-card mission-failures">
+  <button type="button" class="mission-fold-trigger" id="toggleFailedMissions" aria-expanded="false" aria-controls="failedMissionList"><span><strong>ÚLTIMAS MISSÕES COM FALHA</strong><small>Ver e gerenciar execuções com erro</small></span><span class="mission-fold-icon" aria-hidden="true">⌄</span></button>
+  <div class="activity" id="failedMissionList" hidden><div class="hint">Carregando falhas...</div></div>
+ </div>
+</div>
 
 <section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA"><div class="daily-head"><div><div class="eyebrow">CONTROLE DE CONSUMO</div><h2>Consumo diário de IA</h2><p>Resumo de utilização</p></div><button class="secondary-btn" type="button" id="dailyUsageSettings">Ajustar cotas</button></div><div class="daily-stats"><div><span>UTILIZADO HOJE</span><strong id="dailyUsed">—</strong></div><div><span>RESTANTE DA COTA</span><strong id="dailyRemaining">RPD não configurado</strong></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
@@ -324,14 +330,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px
 </div><div class="floor"></div></div></div>
 <aside class="rightcol">
 <div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button class="primary">Enviar</button></form><div class="mission-progress" id="missionProgress" hidden role="status" aria-live="polite"><div class="mission-progress-head"><span class="mission-progress-icon" id="missionProgressIcon">✦</span><span id="missionProgressLabel">Preparando execução...</span><span class="mission-progress-pulse"></span></div><div class="mission-progress-track"><div class="mission-progress-bar" id="missionProgressBar" aria-label="Processamento em andamento"></div></div><div class="mission-progress-foot">PROCESSAMENTO DO KRYA <span>EM TEMPO REAL</span></div></div><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
-<div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Biblioteca KRYA"><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>Laboratório Meta Ads</button></div>
-
- <div class="mission-shortcut-card mission-failures">
-  <button type="button" class="mission-fold-trigger" id="toggleFailedMissions" aria-expanded="false" aria-controls="failedMissionList"><span><strong>ÚLTIMAS MISSÕES COM FALHA</strong><small>Ver e gerenciar execuções com erro</small></span><span class="mission-fold-icon" aria-hidden="true">⌄</span></button>
-  <div class="activity" id="failedMissionList" hidden><div class="hint">Carregando falhas...</div></div>
- </div>
-</div></div>
-</aside></section>
+<div class="panel"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" data-msg="O histórico será ativado na etapa de banco de dados."><span>▤</span>Histórico</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Biblioteca KRYA"><span>▧</span>Biblioteca</button><button class="tool" data-msg="As configurações de IA serão ativadas após conectar os provedores."><span>⚙</span>Provedores IA</button><button class="tool" data-msg="O painel de custos será ativado após integrar os provedores."><span>◷</span>Custos e uso</button><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>Laboratório Meta Ads</button></div></div></aside></section>
 <footer class="foot"><span>KRYA AI MASTER · AMBIENTE DE INTELIGÊNCIA</span></footer>
 </div>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
