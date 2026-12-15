@@ -245,9 +245,14 @@ function openMetaLab() {
     const form = document.getElementById("taskForm");
     if (!field || !form) throw new Error("O formulário de missões não está disponível.");
     window.KRYA_NEXT_AGENT_KEY = "pesquisa";
+    window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "", studiedItem: detail };
     field.value = task;
+    saveLabState();
     overlay.remove();
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
     form.requestSubmit();
+    const toast = document.getElementById("toast");
+    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe em Últimas missões."; toast.classList.add("show"); }
   }
   function visibleAdItems() {
     const minDays = Number($("#metaQuality").value) || 0;
