@@ -80,7 +80,7 @@ async function showMetaNextStep(latestOutput){
  };
 }
 function openAgent(name){if(name==="Páginas"){await library("website_source");return}const descriptions={"Pesquisa":"Pesquisa de mercado, concorrentes, referências e oportunidades. Resultados precisam apresentar fontes verificáveis quando houver pesquisa externa.","Modelador":"Modelagem de ofertas escolhidas em novos produtos originais, preservando a lógica comercial da referência sem copiar materiais protegidos.","Criação":"Criação de e-books, catálogos, materiais digitais e estruturas de conteúdo.","Criativos":"Conceitos visuais, roteiros, imagens e vídeos para campanhas.","Marketing":"Estratégia de posicionamento, público, canais e campanhas.","Análise":"Análise de dados, indicadores, resultados e oportunidades de melhoria.","Copywriter":"Textos persuasivos, ofertas, títulos, anúncios e chamadas para ação.","Supervisor":"Revisão de qualidade, consistência, segurança e validação das entregas.","Mestre KRYA":"Coordenação das missões e distribuição do trabalho entre os especialistas."};showModal(name,'<p style="color:#c9e5d5;line-height:1.7">'+safe(descriptions[name]||"Especialista do escritório KRYA.")+'</p><p style="color:#91ac9d;font-size:11px">As entregas deste especialista ficam registradas na Biblioteca quando o executor as salva como artefatos.</p><button id="agentLibrary" class="primary" style="min-height:42px">Abrir Biblioteca</button><button id="agentTask" class="secondary-btn" style="min-height:42px;margin-left:8px">Criar missão com este agente</button>');q("#agentLibrary").onclick=()=>library();q("#agentTask").onclick=()=>{q("#dbModal")?.remove();const field=q("#task");if(field){field.value="Quero que o agente "+name+" trabalhe em: ";field.focus();q("#taskForm")?.scrollIntoView({behavior:"smooth",block:"center"})}}}
-async function usage(){
+async async function usage(){
  if(!user||!workspace){showModal("Controle de consumo","<p>Entre no seu espaço KRYA para consultar o consumo.</p>");return}
  setMissionProgress("working","Consultando consumo detalhado...");
  const [events,quotaResult,runsResult]=await Promise.all([
@@ -88,7 +88,7 @@ async function usage(){
   sb.rpc("get_krya_quota_status",{p_workspace_id:workspace}),
   sb.from("krya_agent_runs").select("id,task,status,model_provider,model_name,tokens_input,tokens_output,created_at,error_message").eq("owner_id",user.id).eq("workspace_id",workspace).order("created_at",{ascending:false}).limit(30)
  ]);
- if(events.error||quotaResult.error||runsResult.error){
+ if(events.error||runsResult.error){
   setMissionProgress("error","Falha ao consultar o consumo detalhado.");
   showModal("Controle de consumo",'<p>Não foi possível carregar todos os dados: '+safe(events.error?.message||quotaResult.error?.message||runsResult.error?.message)+'</p>');
   return;
@@ -99,7 +99,7 @@ async function usage(){
  const thisMonth=rows.filter(x=>x.created_at>=month.start&&x.created_at<month.end);
  const sum=(a,k="tokens_input")=>a.reduce((v,x)=>v+Number(x[k]||0),0);
  const fmt=n=>Number(n||0).toLocaleString("pt-BR");
- const status=quotaResult.data||{},limits=workspaceSettings.free_quota_limits||{};
+ const status=quotaResult.error?{}:(quotaResult.data||{}),limits=workspaceSettings.free_quota_limits||{};
  const providers=["gemini","groq"];
  const totalInput=sum(today,"tokens_input"),totalOutput=sum(today,"tokens_output"),totalTokens=totalInput+totalOutput;
  const monthlyTokens=sum(thisMonth,"tokens_input")+sum(thisMonth,"tokens_output");
