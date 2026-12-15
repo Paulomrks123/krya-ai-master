@@ -380,7 +380,7 @@ function openMetaLab() {
     if (!form) { const toast = document.getElementById("toast"); if (toast) toast.textContent = "Formulário de pesquisa não encontrado."; return; }
     form.scrollIntoView({behavior:"smooth",block:"center"}); form.requestSubmit();
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe o andamento em Últimas missões."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
+    if (toast) { toast.textContent = "Agente Estudar iniciado. Acompanhe o resultado no trabalho do agente Estudar."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
   };
 }
 document.addEventListener("click", event => {
