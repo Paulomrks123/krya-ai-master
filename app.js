@@ -249,10 +249,10 @@ document.addEventListener("click",async ev=>{
 
 // Delegação global: os cards continuam interativos mesmo se a primeira atualização do banco falhar.
 document.addEventListener("click",ev=>{
- const agent=ev.target.closest(".agent");
- if(agent){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();openAgent(agent.querySelector("b")?.textContent.trim()||"Agente");return;}
+ const agent=ev.target.closest(".agent[data-agent-key]");
+ if(agent){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();ev.stopImmediatePropagation();openAgentWorkspace(agent.dataset.agentKey).catch(error=>{console.error("Falha ao abrir agente:",error);notify("Erro ao abrir agente: "+(error?.message||"erro desconhecido"))});return;}
  const master=ev.target.closest(".master");
- if(master){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();openAgent("Mestre KRYA");return;}
+ if(master){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();ev.stopImmediatePropagation();openAgent("Mestre KRYA");return;}
  const metric=ev.target.closest(".metric");
  if(metric){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();const index=[...metric.parentElement.children].indexOf(metric);([()=>history(),()=>library(),()=>history(),()=>usage()][index]||(()=>{}))();return;}
 },true);
@@ -261,7 +261,7 @@ document.addEventListener("keydown",ev=>{
  const target=ev.target.closest(".agent,.master,.metric");
  if(!target)return;
  ev.preventDefault();
- if(target.matches(".agent"))openAgent(target.querySelector("b")?.textContent.trim()||"Agente");
+ if(target.matches(".agent[data-agent-key]"))openAgentWorkspace(target.dataset.agentKey).catch(error=>{console.error("Falha ao abrir agente:",error);notify("Erro ao abrir agente: "+(error?.message||"erro desconhecido"))});
  else if(target.matches(".master"))openAgent("Mestre KRYA");
  else {const index=[...target.parentElement.children].indexOf(target);([()=>history(),()=>library(),()=>history(),()=>usage()][index]||(()=>{}))();}
 },true);
