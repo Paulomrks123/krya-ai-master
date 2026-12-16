@@ -614,6 +614,37 @@ html{width:100%;overflow-x:hidden}body{width:100%;max-width:100%;overflow-x:hidd
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 
+<style id="krya-visual-hardening">
+:root{color-scheme:dark}
+html,body{background:#000!important;background-color:#000!important}
+body{background-image:none!important}
+.app{background:transparent!important}
+.panel,.metric,.office,.agent,.quick-access,.quick-access .tool,.daily-usage,#dailyUsage,.workspace,.master,.mission-card{
+  background-color:#050505!important;
+}
+.panel,.metric,.office,.agent,.quick-access .tool,.daily-usage,#dailyUsage{
+  border-color:#242424!important;
+}
+.metric strong,#dailyUsage .daily-stats strong{color:#ff3b3b!important}
+.agent-task-count,.agent.has-active-task .agent-task-count{
+  background:#e52222!important;background-color:#e52222!important;border:1px solid #ff5757!important;color:#fff!important;
+  box-shadow:0 0 12px #e5222240!important;
+}
+.agent-task-preview{color:#d0d0d0!important;border-top-color:#303030!important}
+.agent.has-active-task .agent-task-preview{color:#ffaaa6!important;border-top-color:#71353a!important}
+.quick-access .tool:focus-visible,.agent:focus-visible,button:focus-visible,a:focus-visible{
+  outline:2px solid #ff4545!important;outline-offset:3px;
+}
+@media(max-width:850px){
+  html,body,.app,.workspace,.quick-access,.quick-access .tools,.quick-access .tool{min-width:0;max-width:100%}
+  .app{padding-left:10px!important;padding-right:10px!important}
+}
+@media(max-width:380px){
+  .agents{gap:6px!important}
+  .agent{padding-left:8px!important;padding-right:8px!important}
+  .metric strong{font-size:clamp(17px,5vw,21px)!important}
+}
+</style>
 </head>
 <body>
 <div class="app">
