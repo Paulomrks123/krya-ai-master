@@ -334,20 +334,24 @@ function openMetaLab() {
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
     const priceOf = item => {
-      const textValue = digitalText(item);
-      const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)];
+      const textValue = digitalText(item).replace(/\u00a0/g, " ");
+      const matches = [...textValue.matchAll(/R\$\s*([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?|[0-9]+(?:,[0-9]{1,2})?)/gi)];
       const candidates = matches.map(match => {
         const startAt = match.index || 0;
-        const before = textValue.slice(Math.max(0,startAt-75),startAt);
-        const after = textValue.slice(startAt+match[0].length,startAt+match[0].length+35);
-        if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|desconto|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before+" "+after)) return null;
-        const hasPurchaseCue = /\b(por|por apenas|por s[oó]|apenas|pre[cç]o|valor|custa|custa apenas|adquira por|compre por|oferta por|acesso por|de)\s*$/i.test(before);
-        if (!hasPurchaseCue) return null;
-        const value = Number(match[1].replace(/\./g,"").replace(",","."));
-        return Number.isFinite(value) && value > 0 ? {value, startAt} : null;
+        const before = textValue.slice(Math.max(0, startAt - 90), startAt);
+        const after = textValue.slice(startAt + match[0].length, startAt + match[0].length + 28);
+        if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before + " " + after)) return null;
+        if (/\b(desconto|economize)\b/i.test(before.slice(-35))) return null;
+        const cue = before.match(/(?:\bpor|\bapenas|\bcusta|\bpre[cç]o|\bvalor|\badquira por|\bcompre por|\boferta por|\bacesso por|\bde)\s*$/i);
+        if (!cue) return null;
+        const value = Number(match[1].replace(/\./g, "").replace(",", "."));
+        return Number.isFinite(value) && value >= 0 ? { value, startAt, strong: /\bpor\s*$/i.test(before) } : null;
       }).filter(Boolean);
-      const finalPrice = candidates.filter(x => /\bpor\s*$/i.test(textValue.slice(Math.max(0,x.startAt-18),x.startAt))).pop();
-      return (finalPrice || candidates[candidates.length-1])?.value ?? null;
+      const preferred = candidates.filter(x => x.strong);
+      if (preferred.length) return preferred[preferred.length - 1].value;
+      if (candidates.length) return candidates[candidates.length - 1].value;
+      if (/\b(gr[aá]tis|gratuito|gratuita|gratuitos|gratuitas|sem custo|download gratuito|acesso gratuito)\b/i.test(textValue)) return 0;
+      return null;
     };
     const passesSmart = item => {
       if (!smartFilters) return true;
@@ -365,7 +369,7 @@ function openMetaLab() {
       })) return false;
       if (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) {
         const price = priceOf(item);
-        if (price === null) return false;
+        if (price === null || price <= 0) return false;
         if (smartFilters.maxPrice !== null && price > smartFilters.maxPrice) return false;
         if (smartFilters.minPrice !== null && price < smartFilters.minPrice) return false;
       }
@@ -379,9 +383,9 @@ function openMetaLab() {
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Na categoria Produtos digitais, as prévias também devem ser exclusivas de digitais.
     const digitalOnly = $("#metaCategory").value === "digital" || !!smartFilters?.requireDigital;
-    const ads = digitalOnly
-      ? collectedAds.filter(ad => digitalTerms.test(digitalText(ad)) && !physicalTerms.test(digitalText(ad)))
-      : collectedAds;
+    // A Edge Function já aplica a classificação digital com os campos completos do anúncio.
+    // Não repetir um segundo classificador parcial no navegador, que descartava prévias válidas.
+    const ads = collectedAds;
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
     // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
@@ -391,7 +395,8 @@ function openMetaLab() {
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const isEligible = eligibleAdIds.has(String(ad.id || ad.url || ""));
       const missingPrice = !!(smartFilters && (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) && priceOf(ad) === null);
-      const statusLabel = isEligible ? "Atende aos filtros atuais" : missingPrice ? "Preço não identificado · conferir página de destino" : "Coletado · não atende a todos os filtros";
+      const detectedPrice = priceOf(ad);
+      const statusLabel = isEligible ? "Atende aos filtros atuais" : detectedPrice === 0 ? "Grátis · fora do filtro de compra" : missingPrice ? "Preço não identificado · conferir página de destino" : detectedPrice !== null && smartFilters?.maxPrice !== null && detectedPrice > smartFilters.maxPrice ? "Preço acima do teto solicitado" : "Coletado · não atende a todos os filtros";
       const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
       return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
