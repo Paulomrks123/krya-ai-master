@@ -267,6 +267,8 @@ function openMetaLab() {
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, " ")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
+      .replace(/\b(?:entre|de)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
+      .replace(/r\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
       .replace(intentOnly, " ")
       .replace(/\b(produtos? digitais?|infoprodutos?)\b/ig, " ")
       .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios?|anuncios?|ativos?|no brasil|brasil|ofertas?|promoções?|promocoes?|produtos?)\b/ig, " ")
