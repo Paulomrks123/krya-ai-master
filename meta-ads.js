@@ -245,7 +245,8 @@ function openMetaLab() {
       [/\bkits? digitais?\b/, "kits digitais"]
     ];
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    smartFilters = { maxPrice, formats: selectedFormats };
+    const lowTicket = /\blow[ -]?ticket\b|\bticket baixo\b/i.test(normalized);
+    smartFilters = { maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket };
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, "")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, "")
@@ -255,7 +256,7 @@ function openMetaLab() {
       .replace(/\b(ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
     $("#metaCategory").value = "digital";
-    $("#metaNiche").value = cleaned || "produtos digitais";
+    $("#metaNiche").value = cleaned || selectedFormats[0] || "produtos digitais";
     $("#metaSmartStatus").textContent = "Busca interpretada: produtos digitais" + (selectedFormats.length ? " · formatos: " + selectedFormats.join(", ") : " · todos os formatos digitais") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartMic").disabled = true;
@@ -316,14 +317,16 @@ function openMetaLab() {
   };
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
-    const digitalText = item => [item.title,item.headline,item.text,item.advertiser,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
+    const digitalText = item => [item.title,item.headline,item.text,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
     const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|infoprodutos?|downloads?|acesso online)\b/i;
     const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
-    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const raw = matches[matches.length-1][1].replace(/\./g,"").replace(",","."); const value = Number(raw); return Number.isFinite(value) ? value : null; };
+    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const values = matches.map(m => Number(m[1].replace(/\./g,"").replace(",","."))).filter(Number.isFinite); return values.length ? Math.min(...values) : null; };
     const passesSmart = item => {
       if (!smartFilters) return true;
       const textValue = digitalText(item);
       if (!digitalTerms.test(textValue) || physicalTerms.test(textValue)) return false;
+      if (smartFilters.formats.includes("aplicativos") && !/\b(apps?|aplicativos?|software|plataforma de aplicativo)\b/i.test(textValue)) return false;
+      if (smartFilters.formats.includes("softwares") && !/\b(softwares?|programas? online|sistemas? online)\b/i.test(textValue)) return false;
       if (smartFilters.formats.length && !smartFilters.formats.some(format => {
         const key = format.toLowerCase();
         if (key === "curso online") return /\bcursos?\b|\btreinamentos?\b|\baulas? online\b/i.test(textValue);
