@@ -233,28 +233,28 @@ function openMetaLab() {
       /(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo|por no máximo)\s*(?:de\s*)?r?\$?\s*(\d{1,5})(?:[,.](\d{1,2}))?/i,
       /r\$\s*(\d{1,5})(?:[,.](\d{1,2}))?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/i
     ];
-    const money = value => Number(String(value).replace(/\\./g, "").replace(",", "."));
-    const rangeMatch = normalized.match(/r\\$?\\s*(\\d{1,5}(?:[,.]\\d{1,2})?)\\s*(?:a|até|ate|e|-)\\s*r?\\$?\\s*(\\d{1,5}(?:[,.]\\d{1,2})?)/i);
+    const money = value => Number(String(value).replace(/\./g, "").replace(",", "."));
+    const rangeMatch = normalized.match(/r\$?\s*(\d{1,5}(?:[,.]\d{1,2})?)\s*(?:a|até|ate|e|-)\s*r?\$?\s*(\d{1,5}(?:[,.]\d{1,2})?)/i);
     const priceMatch = pricePatterns.map(pattern => normalized.match(pattern)).find(Boolean);
     const minPrice = rangeMatch ? money(rangeMatch[1]) : null;
     const maxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
     const formats = [
-      [/\\bcursos?\\b|\\btreinamentos?\\b|\\baulas? online\\b/, "curso online"],
-      [/\\bpdfs?\\b|\\bapostilas?\\b|\\bguias? digitais?\\b/, "PDF"],
-      [/\\be-?books?\\b/, "e-book"],
-      [/\\bplanners?\\b/, "planner digital"],
-      [/\\btemplates?\\b|\\bmodelos? prontos?\\b/, "templates"],
-      [/\\baplicativos?\\b|\\bapps?\\b/, "aplicativos"],
-      [/\\bsoftwares?\\b|\\bsistemas?\\b/, "softwares"],
-      [/\\bplanilhas?\\b|\\bspreadsheets?\\b/, "planilhas"],
-      [/\\bferramentas? de?\\s*ia\\b|\\binteligência artificial\\b/, "ferramentas de IA"],
-      [/\\bmicrosites?\\b|\\bmicro sites?\\b/, "microsites"],
-      [/\\bferramentas? digitais?\\b/, "ferramentas digitais"],
-      [/\\bkits? digitais?\\b/, "kits digitais"],
-      [/\\bcomunidades?\\b|\\bmembros?\\b|\\bassinaturas?\\b/, "comunidades"]
+      [/\bcursos?\b|\btreinamentos?\b|\baulas? online\b/, "curso online"],
+      [/\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/, "PDF"],
+      [/\be-?books?\b/, "e-book"],
+      [/\bplanners?\b/, "planner digital"],
+      [/\btemplates?\b|\bmodelos? prontos?\b/, "templates"],
+      [/\baplicativos?\b|\bapps?\b/, "aplicativos"],
+      [/\bsoftwares?\b|\bsistemas?\b/, "softwares"],
+      [/\bplanilhas?\b|\bspreadsheets?\b/, "planilhas"],
+      [/\bferramentas? de?\s*ia\b|\binteligência artificial\b/, "ferramentas de IA"],
+      [/\bmicrosites?\b|\bmicro sites?\b/, "microsites"],
+      [/\bferramentas? digitais?\b/, "ferramentas digitais"],
+      [/\bkits? digitais?\b/, "kits digitais"],
+      [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    const lowTicket = /\\blow[ -]?ticket\\b|\\bticket baixo\\b/i.test(normalized);
+    const lowTicket = /\blow[ -]?ticket\b|\bticket baixo\b/i.test(normalized);
     smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket };
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, "")
