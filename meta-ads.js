@@ -328,24 +328,24 @@ function openMetaLab() {
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\\b/i;
-    const physicalTerms = /\\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\\b/i;
+    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
+    const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
     const priceOf = item => {
       const textValue = digitalText(item);
-      const matches = [...textValue.matchAll(/R\\$\\s?([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)];
+      const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)];
       const candidates = matches.map(match => {
         const startAt = match.index || 0;
         const before = textValue.slice(Math.max(0,startAt-75),startAt);
         const after = textValue.slice(startAt+match[0].length,startAt+match[0].length+35);
-        if (/\\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|desconto|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\\b/i.test(before+" "+after)) return null;
-        const hasPurchaseCue = /\\b(por apenas|por s[oó]|apenas|pre[cç]o|valor|custa|custa apenas|adquira por|compre por|oferta por|acesso por|de)\\s*$/i.test(before);
+        if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|desconto|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before+" "+after)) return null;
+        const hasPurchaseCue = /\b(por apenas|por s[oó]|apenas|pre[cç]o|valor|custa|custa apenas|adquira por|compre por|oferta por|acesso por|de)\s*$/i.test(before);
         if (!hasPurchaseCue) return null;
-        const value = Number(match[1].replace(/\\./g,"").replace(",","."));
+        const value = Number(match[1].replace(/\./g,"").replace(",","."));
         return Number.isFinite(value) && value > 0 ? {value, startAt} : null;
       }).filter(Boolean);
-      const finalPrice = candidates.filter(x => /\\bpor\\s*$/i.test(textValue.slice(Math.max(0,x.startAt-18),x.startAt))).pop();
+      const finalPrice = candidates.filter(x => /\bpor\s*$/i.test(textValue.slice(Math.max(0,x.startAt-18),x.startAt))).pop();
       return (finalPrice || candidates[candidates.length-1])?.value ?? null;
     };
     const passesSmart = item => {
