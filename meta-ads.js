@@ -376,9 +376,14 @@ function openMetaLab() {
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
-    const ads = Array.isArray(data.ads_preview) ? data.ads_preview : [];
+    const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
+    // Na categoria Produtos digitais, as prévias também devem ser exclusivas de digitais.
+    const digitalOnly = $("#metaCategory").value === "digital" || !!smartFilters?.requireDigital;
+    const ads = digitalOnly
+      ? collectedAds.filter(ad => digitalTerms.test(digitalText(ad)) && !physicalTerms.test(digitalText(ad)))
+      : collectedAds;
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
-    // Preserve a coleta bruta: filtros de qualificação não devem apagar anúncios recebidos.
+    // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
     const eligibleAdIds = new Set(filteredAds.map(ad => String(ad.id || ad.url || "")));
     const adsHtml = ads.map((ad, adIndex) => {
@@ -393,10 +398,10 @@ function openMetaLab() {
     }).join("");
     const collectedTotal = Number(data.total_ads_collected || 0);
     const emptyMessage = ads.length === 0
-      ? '<p class="meta-warning">'+(collectedTotal > 0 ? 'A fonte contabilizou '+collectedTotal+' anúncios, mas não retornou prévias individuais para exibição. O total coletado não será apresentado como anúncios exibidos.' : 'A fonte não retornou anúncios para exibição nesta consulta.')+'</p>'
+      ? '<p class="meta-warning">'+(digitalOnly && collectedAds.length ? 'A coleta retornou '+collectedAds.length+' anúncios, mas nenhum passou pela identificação de produto digital. Anúncios de outras categorias não serão misturados nesta visualização.' : collectedTotal > 0 ? 'A fonte contabilizou '+collectedTotal+' anúncios, mas não retornou prévias individuais para exibição. O total coletado não será apresentado como anúncios exibidos.' : 'A fonte não retornou anúncios para exibição nesta consulta.')+'</p>'
       : '';
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
-    const adSection = '<div class="meta-subtitle">ANÚNCIOS COLETADOS · '+ads.length+' prévias exibidas de '+collectedTotal+' contabilizados</div><div class="meta-meta" style="margin:0 0 8px">Atendem aos filtros atuais: '+filteredAds.length+' · Coleta e qualificação são contagens diferentes.</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
+    const adSection = '<div class="meta-subtitle">'+(digitalOnly ? 'PRODUTOS DIGITAIS IDENTIFICADOS' : 'ANÚNCIOS COLETADOS')+' · '+ads.length+' prévias exibidas de '+collectedTotal+' anúncios coletados</div><div class="meta-meta" style="margin:0 0 8px">Atendem aos filtros atuais: '+filteredAds.length+' · '+(digitalOnly ? 'Anúncios sem evidência de produto digital foram excluídos desta lista.' : 'Coleta e qualificação são contagens diferentes.')+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
       $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>';
       return;
