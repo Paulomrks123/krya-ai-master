@@ -342,10 +342,10 @@ function openMetaLab() {
         const after = textValue.slice(startAt + match[0].length, startAt + match[0].length + 28);
         if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before + " " + after)) return null;
         if (/\b(desconto|economize)\b/i.test(before.slice(-35))) return null;
-        const cue = before.match(/(?:\bpor|\bapenas|\bcusta|\bpre[cç]o|\bvalor|\badquira por|\bcompre por|\boferta por|\bacesso por|\bde)\s*$/i);
+        const cue = before.match(/(?:\bpor\s+(?:apenas|s[oó]|somente)\s*|\b(?:por|apenas|somente|custa|pre[cç]o|valor)\s*|\b(?:adquira|compre|oferta|acesso)\s+por\s*|\bde\s*)$/i);
         if (!cue) return null;
         const value = Number(match[1].replace(/\./g, "").replace(",", "."));
-        return Number.isFinite(value) && value >= 0 ? { value, startAt, strong: /\bpor\s*$/i.test(before) } : null;
+        return Number.isFinite(value) && value >= 0 ? { value, startAt, strong: /\bpor(?:\s+(?:apenas|s[oó]|somente))?\s*$/i.test(before) } : null;
       }).filter(Boolean);
       const preferred = candidates.filter(x => x.strong);
       if (preferred.length) return preferred[preferred.length - 1].value;
