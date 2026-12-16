@@ -53,6 +53,13 @@ function openMetaLab() {
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
     <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. Para conferir a consulta diretamente na Biblioteca oficial da Meta, use o atalho de verificação após pesquisar. Os resultados da AdLib podem diferir dos exibidos pela Meta.</p>
+    <div class="meta-library-label">✦ BUSCA COM INTELIGÊNCIA</div>
+    <div style="border:1px solid #526b88;border-radius:12px;padding:13px;background:linear-gradient(135deg,#142b40,#101a2b);margin:10px 0 14px">
+      <label for="metaSmartPrompt" style="display:block;font-size:10px;color:#b9c9dc;margin-bottom:7px;letter-spacing:.45px">DESCREVA O PRODUTO DIGITAL QUE DESEJA ENCONTRAR</label>
+      <div class="meta-keyword-wrap"><input id="metaSmartPrompt" placeholder="Ex.: encontre cursos e PDFs de Natal até R$ 147, no Brasil" style="width:100%;min-height:46px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px"><button type="button" class="primary" id="metaSmartSearch">Interpretar e pesquisar</button></div>
+      <p style="margin:8px 0 0;font-size:10px;color:#aebbd0">Busca focada em ofertas digitais: cursos, PDFs, kits, apps, softwares, microsites e ferramentas. A IA interpreta nicho, formato e teto de preço quando informado.</p>
+      <div id="metaSmartStatus" class="meta-status" aria-live="polite"></div>
+    </div>
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
@@ -153,6 +160,35 @@ function openMetaLab() {
   };
   $("#metaLabClose").onclick = () => { saveLabState(); overlay.remove(); };
   overlay.addEventListener("click", e => { if (e.target === overlay) { saveLabState(); overlay.remove(); } });
+  $("#metaSmartSearch").onclick = () => {
+    const prompt = $("#metaSmartPrompt").value.trim();
+    if (!prompt) { $("#metaSmartStatus").textContent = "Descreva o nicho ou produto digital que deseja pesquisar."; return; }
+    const normalized = prompt.toLowerCase();
+    const priceMatch = normalized.match(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\\s*(?:de\\s*)?r?\\$?\\s*(\\d{1,5})(?:[,.](\\d{1,2}))?/i);
+    const maxPrice = priceMatch ? Number(priceMatch[1] + (priceMatch[2] ? "." + priceMatch[2] : "")) : null;
+    const formats = [
+      ["curso", "curso online"], ["treinamento", "treinamento online"], ["pdf", "PDF"], ["ebook", "e-book"], ["e-book", "e-book"],
+      ["planner", "planner digital"], ["template", "templates"], ["aplicativo", "aplicativos"], ["app", "aplicativos"],
+      ["software", "softwares"], ["microsite", "microsites"], ["ferramenta", "ferramentas digitais"], ["kit digital", "kits digitais"]
+    ];
+    const selectedFormats = formats.filter(([key]) => normalized.includes(key)).map(([,label]) => label);
+    const cleaned = prompt
+      .replace(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\\s*(?:de\\s*)?r?\\$?\\s*\\d{1,5}(?:[,.]\\d{1,2})?/ig, "")
+      .replace(/\\b(no brasil|brasil|anunciados? no brasil|produto(s)? digital(is)?)\\b/ig, "")
+      .replace(/\\s+/g, " ").replace(/[,.]$/, "").trim();
+    $("#metaCategory").value = "digital";
+    $("#metaNiche").value = cleaned || selectedFormats.join(" ");
+    $("#metaSmartStatus").textContent = "Busca interpretada: produtos digitais" + (selectedFormats.length ? " · formatos: " + selectedFormats.join(", ") : " · todos os formatos digitais") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
+    $("#metaSmartSearch").disabled = true;
+    $("#metaSmartSearch").textContent = "Pesquisando...";
+    $("#metaSearch").click();
+    const wait = () => {
+      if ($("#metaSearch").disabled) { setTimeout(wait, 250); return; }
+      $("#metaSmartSearch").disabled = false;
+      $("#metaSmartSearch").textContent = "Interpretar e pesquisar";
+    };
+    setTimeout(wait, 250);
+  };
   $("#metaSearch").onclick = async () => {
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
