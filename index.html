@@ -206,6 +206,12 @@ button,input,select{max-width:100%}
 .agent-task-count{position:absolute;right:9px;top:8px;min-width:23px;height:23px;padding:0 6px;display:grid;place-items:center;border:1px solid #67c99a;border-radius:8px;background:#b9f2d0;color:#082014;font-size:12px;font-weight:900;box-shadow:0 0 14px #62d99a35}
 .agent-task-preview{display:block;margin-top:7px;padding-top:6px;border-top:1px solid #315743;color:#a9d9bd;font-size:8px;line-height:1.35;overflow-wrap:anywhere}
 @media(max-width:760px){.agent{padding-top:32px}.agent-task-preview{font-size:8px}}
+
+/* Identidade cromática persistente por missão: a cor deriva do ID, não da posição na lista. */
+.mission-card[data-card-identity]{background:linear-gradient(135deg,hsl(var(--mission-hue) 42% 19%),hsl(var(--mission-hue) 48% 10%));border-color:hsl(var(--mission-hue) 48% 39%);box-shadow:inset 3px 0 0 hsl(var(--mission-hue) 78% 62%),0 7px 20px #0003;transition:filter .2s ease,transform .2s ease,border-color .2s ease}
+.mission-card[data-card-identity]:hover,.mission-card[data-card-identity]:focus-visible{filter:brightness(1.18);transform:translateY(-1px);border-color:hsl(var(--mission-hue) 70% 65%);outline:none}
+.mission-card[data-card-identity] .mission-title{color:hsl(var(--mission-hue) 55% 91%)}
+.mission-card[data-card-identity] .mission-description{color:hsl(var(--mission-hue) 28% 76%)}
 </style>
 
 <style id="krya-cinematic-identity">
