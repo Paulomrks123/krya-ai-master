@@ -267,7 +267,7 @@ function openMetaLab() {
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
       .replace(intentOnly, " ")
       .replace(/\b(produtos? digitais?|infoprodutos?)\b/ig, " ")
-      .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil|ofertas?|promoções?|promocoes?|produtos?)\b/ig, " ")
+      .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios?|anuncios?|ativos?|no brasil|brasil|ofertas?|promoções?|promocoes?|produtos?)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
     // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
     // O backend então executa o modo amplo com termos de produtos digitais.
@@ -341,7 +341,7 @@ function openMetaLab() {
         const before = textValue.slice(Math.max(0,startAt-75),startAt);
         const after = textValue.slice(startAt+match[0].length,startAt+match[0].length+35);
         if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|desconto|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before+" "+after)) return null;
-        const hasPurchaseCue = /\b(por apenas|por s[oó]|apenas|pre[cç]o|valor|custa|custa apenas|adquira por|compre por|oferta por|acesso por|de)\s*$/i.test(before);
+        const hasPurchaseCue = /\b(por|por apenas|por s[oó]|apenas|pre[cç]o|valor|custa|custa apenas|adquira por|compre por|oferta por|acesso por|de)\s*$/i.test(before);
         if (!hasPurchaseCue) return null;
         const value = Number(match[1].replace(/\./g,"").replace(",","."));
         return Number.isFinite(value) && value > 0 ? {value, startAt} : null;
