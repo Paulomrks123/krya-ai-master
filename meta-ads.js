@@ -435,7 +435,20 @@ function openMetaLab() {
     const digitalOnly = $("#metaCategory").value === "digital" || !!smartFilters?.requireDigital;
     // A Edge Function já aplica a classificação digital com os campos completos do anúncio.
     // Não repetir um segundo classificador parcial no navegador, que descartava prévias válidas.
-    const ads = uniqueCollectedAds;
+    const lowTicketPriority = text => {
+      const value = String(text || "").toLowerCase();
+      if (/biblioteca.{0,20}prompt|prompts? de ia|cole[cç][aã]o de prompts/.test(value)) return 0;
+      if (/planner/.test(value)) return 1;
+      if (/apostila|pdf/.test(value)) return 2;
+      if (/templates?|modelos prontos/.test(value)) return 3;
+      if (/pacote.{0,20}ferramentas|ferramentas de ia/.test(value)) return 4;
+      if (/curso|treinamento|aula online/.test(value)) return 5;
+      if (/kit digital|kit premium/.test(value)) return 6;
+      return 7;
+    };
+    const ads = smartFilters?.lowTicket
+      ? [...uniqueCollectedAds].sort((a, b) => lowTicketPriority(digitalText(a)) - lowTicketPriority(digitalText(b)))
+      : uniqueCollectedAds;
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
     // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
