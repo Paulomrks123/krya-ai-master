@@ -153,7 +153,7 @@ button,input,select{max-width:100%}
 
 /* Painel enxuto: missão, atalhos, consumo e agentes */
 .intro,.metrics{display:none!important}
-#dailyUsage{padding:16px 18px;margin:0 0 14px}
+#dailyUsage{display:none!important;padding:16px 18px;margin:0 0 14px}
 #dailyUsage .daily-head{margin-bottom:12px}
 #dailyUsage .daily-stats{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 #dailyUsage .daily-stats>div{min-width:0}
@@ -170,7 +170,7 @@ button,input,select{max-width:100%}
 .workspace>.rightcol>.panel:nth-child(2){order:5}
 @media(max-width:760px){.workspace{display:flex;flex-direction:column}.workspace>.rightcol{display:contents}}
 /* Ordenação compacta: missão primeiro, atalhos, consumo, agentes e atividade */
-#dailyUsage{order:3;padding:16px 18px;margin:0}
+#dailyUsage{display:none!important;order:3;padding:16px 18px;margin:0}
 #dailyUsage .daily-head{margin-bottom:12px}
 #dailyUsage .daily-stats{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 #dailyUsage .daily-stats>div{min-width:0}
@@ -446,7 +446,7 @@ button{ -webkit-tap-highlight-color:transparent }
 <body>
 <div class="app">
 <header class="top"><div class="brand"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
-<section class="quick-access panel" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>Últimas missões</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>Histórico</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>Hipóteses</button><button class="tool" type="button" data-menu-action="apis"><span>⚙</span>Provedores IA</button><button class="tool" type="button" data-menu-action="usage"><span>◷</span>Custos e uso</button><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>Laboratório Meta Ads</button></div></section>
+<section class="quick-access panel" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>META ADS</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>HIPÓTESES</button><button class="tool" type="button" data-open-trash="true"><span>♲</span>LIXEIRA</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>HISTÓRICO</button><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>ÚLTIMAS MISSÕES</button></div></section>
 
 <div class="mission-shortcuts" id="missionShortcuts" hidden>
  <div class="mission-shortcut-card">
@@ -459,7 +459,7 @@ button{ -webkit-tap-highlight-color:transparent }
  </div>
 </div>
 
-<section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo"><div class="daily-head"><div><div class="eyebrow">CONSUMO DE IA · HOJE</div></div><span class="daily-open-hint">VER DETALHES ↗</span></div><div class="daily-stats"><div><span>UTILIZADO</span><strong id="dailyUsed">0</strong><small id="dailyUsedMeta">tokens utilizados hoje</small></div><div><span>RESTANTE</span><strong id="dailyRemaining">—</strong><small id="dailyRemainingMeta">limite diário não definido</small></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
+<section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo" hidden><div class="daily-head"><div><div class="eyebrow">CONSUMO DE IA · HOJE</div></div><span class="daily-open-hint">VER DETALHES ↗</span></div><div class="daily-stats"><div><span>UTILIZADO</span><strong id="dailyUsed">0</strong><small id="dailyUsedMeta">tokens utilizados hoje</small></div><div><span>RESTANTE</span><strong id="dailyRemaining">—</strong><small id="dailyRemainingMeta">limite diário não definido</small></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
 <div class="office"><div class="officeglow"></div><div class="master"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · distribui e acompanha missões</p></div>
 <div class="agents">
@@ -487,8 +487,8 @@ button{ -webkit-tap-highlight-color:transparent }
   <button class="drawer-link" data-menu-action="library"><span>▧</span> Biblioteca</button>
   <button class="drawer-link" data-menu-action="assets"><span>✦</span> Ativos de imagem e vídeo</button>
   <div class="drawer-label">SISTEMA</div>
-  <button class="drawer-link active" data-menu-action="apis"><span>⚙</span> Configurações e APIs</button>
-  <button class="drawer-link" data-menu-action="usage"><span>◷</span> Custos e uso</button>
+  <button class="drawer-link active" data-menu-action="apis"><span>⚙</span> Provedores de IA</button>
+  <button class="drawer-link" data-menu-action="usage"><span>◷</span> Consumo e uso</button>
   <div class="drawer-note">Configure os provedores que alimentarão o Mestre KRYA e seus especialistas. As chaves só deverão ser armazenadas em ambiente seguro no backend.</div>
 </aside>
 <div class="config-backdrop" id="configBackdrop" role="dialog" aria-modal="true" aria-labelledby="configHeading">
