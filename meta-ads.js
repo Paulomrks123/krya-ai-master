@@ -253,7 +253,7 @@ function openMetaLab() {
       .replace(/\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|para mim|pra mim)\b/ig, "")
       .replace(/\b(no brasil|brasil|anunciados? no brasil|produtos? digitais?|low ticket|low-ticket|ticket baixo|valor máximo|preço máximo)\b/ig, "")
       .replace(/\b(cursos?|treinamentos?|pdfs?|apostilas?|e-?books?|planners?|templates?|aplicativos?|apps?|softwares?|microsites?|micro sites?|ferramentas? digitais?|kits? digitais?)\b/ig, "")
-      .replace(/\b(ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
+      .replace(/\b(por exemplo|exemplo|tipo|como|ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
     $("#metaCategory").value = "digital";
     $("#metaNiche").value = cleaned || selectedFormats[0] || "produtos digitais";
