@@ -368,6 +368,19 @@ document.addEventListener("click",ev=>{
 },true);
 
 // Entrada automática sem e-mail ou senha. Mantém a sessão anônima no dispositivo.
+// Links de planilhas abrem fora da interface, em uma nova aba/janela do navegador.
+document.addEventListener("click",ev=>{
+ const link=ev.target.closest("a[href]");
+ if(!link)return;
+ const href=link.href||"";
+ const isSpreadsheet=/docs\.google\.com\/spreadsheets|drive\.google\.com\/(?:file|open)|\.xlsx?(?:[?#]|$)|\.ods(?:[?#]|$)|\.csv(?:[?#]|$)/i.test(href);
+ if(!isSpreadsheet)return;
+ ev.preventDefault();
+ ev.stopPropagation();
+ const opened=window.open(href,"_blank","noopener,noreferrer");
+ if(!opened)notify("O navegador bloqueou a nova aba. Permita pop-ups para abrir a planilha externamente.");
+},true);
+
 (async function initializeKryaAccess(){
  try {
   const {data:{session},error:sessionError}=await sb.auth.getSession();
