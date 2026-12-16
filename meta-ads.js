@@ -131,6 +131,9 @@ function openMetaLab() {
   }
   let resultData = null;
   let smartFilters = null;
+  let preserveSmartFilters = false;
+  let visibleAds = [];
+  let visibleOpportunities = [];
   let searchBatch = 0;
   let visibleOpportunityCount = 5;
   let historyCleared = false;
@@ -181,6 +184,7 @@ function openMetaLab() {
     $("#metaCategory").value = "digital";
     $("#metaNiche").value = cleaned || selectedFormats.join(" ");
     $("#metaSmartStatus").textContent = "Busca interpretada: produtos digitais" + (selectedFormats.length ? " · formatos: " + selectedFormats.join(", ") : " · todos os formatos digitais") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
+    preserveSmartFilters = true;
     $("#metaSmartSearch").disabled = true;
     $("#metaSmartSearch").textContent = "Pesquisando...";
     $("#metaSearch").click();
@@ -192,6 +196,8 @@ function openMetaLab() {
     setTimeout(wait, 250);
   };
   $("#metaSearch").onclick = async () => {
+    if (!preserveSmartFilters) smartFilters = null;
+    preserveSmartFilters = false;
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
     const button = $("#metaSearch");
@@ -243,11 +249,13 @@ function openMetaLab() {
     const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\\$\\s?([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const raw = matches[matches.length-1][1].replace(/\\./g,"").replace(",","."); const value = Number(raw); return Number.isFinite(value) ? value : null; };
     const passesSmart = item => { if (!smartFilters) return true; const textValue=digitalText(item); if (!digitalTerms.test(textValue) || physicalTerms.test(textValue)) return false; if (smartFilters.formats.length && !smartFilters.formats.some(f => { const key=f.toLowerCase(); return textValue.includes(key.split(" ")[0]) || (key==="e-book" && /ebook|e-book/i.test(textValue)) || (key==="aplicativos" && /\\bapp\\b|aplicativo/i.test(textValue)); })) return false; if (smartFilters.maxPrice !== null) { const price=priceOf(item); if (price===null || price>smartFilters.maxPrice) return false; } return true; };
     const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
+    visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const ads = (data.ads_preview || []).filter(passesSmart);
     const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
+    visibleAds = filteredAds;
     const adsHtml = filteredAds.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
@@ -364,7 +372,7 @@ function openMetaLab() {
   }
   function visibleAdItems() {
     const minDays = Number($("#metaQuality").value) || 0;
-    return (resultData?.ads_preview || []).filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
+    return visibleAds;
   }
   overlay.addEventListener("click", async event => {
     if (event.target.closest("#metaLoadMore")) { event.preventDefault(); loadMoreProducts(); return; }
@@ -375,7 +383,7 @@ function openMetaLab() {
     const type = button.dataset.metaLibrary || button.dataset.metaStudy;
     const destination = button.hasAttribute("data-meta-library") ? "library" : "missions";
     const index = Number(button.dataset.metaIndex);
-    const item = type === "ad" ? visibleAdItems()[index] : resultData?.opportunities?.[index];
+    const item = type === "ad" ? visibleAdItems()[index] : visibleOpportunities[index];
     if (!item) { $("#metaLabStatus").textContent = "Não foi possível localizar este resultado. Faça a pesquisa novamente."; return; }
     if (button.hasAttribute("data-meta-study")) {
       try { studyMetaResult(type, item); } catch (error) { $("#metaLabStatus").textContent = "Falha ao iniciar estudo: " + error.message; }
