@@ -327,7 +327,7 @@ function openMetaLab() {
     }
   }
   function adUniqueKey(ad) {
-    const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+    const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
     const advertiser = normalize(ad.advertiser || ad.advertiser_name);
     const headline = normalize(ad.headline || ad.title);
     const body = normalize(ad.text || ad.offer_text || ad.description);
@@ -336,13 +336,33 @@ function openMetaLab() {
     return creative.length > advertiser.length + 4 ? creative : String(ad.id || ad.url || "");
   }
   function uniqueAds(items) {
+    const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
     const seen = new Set();
-    return (Array.isArray(items) ? items : []).filter(ad => {
+    const accepted = [];
+    for (const ad of (Array.isArray(items) ? items : [])) {
       const key = adUniqueKey(ad);
-      if (!key || seen.has(key)) return false;
+      if (!key || seen.has(key)) continue;
+      const advertiser = normalize(ad.advertiser || ad.advertiser_name);
+      const headline = normalize(ad.headline || ad.title);
+      const body = normalize(ad.text || ad.offer_text || ad.description);
+      const tokens = new Set(body.split(" ").filter(word => word.length > 2));
+      const duplicate = accepted.some(previous => {
+        if (normalize(previous.advertiser || previous.advertiser_name) !== advertiser) return false;
+        if (normalize(previous.headline || previous.title) !== headline) return false;
+        const previousBody = normalize(previous.text || previous.offer_text || previous.description);
+        if (!body || !previousBody) return false;
+        if (body === previousBody) return true;
+        const other = new Set(previousBody.split(" ").filter(word => word.length > 2));
+        if (!tokens.size || !other.size) return false;
+        let overlap = 0;
+        for (const word of tokens) if (other.has(word)) overlap++;
+        return overlap / Math.max(tokens.size, other.size) >= 0.94;
+      });
+      if (duplicate) continue;
       seen.add(key);
-      return true;
-    });
+      accepted.push(ad);
+    }
+    return accepted;
   }
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
@@ -353,50 +373,8 @@ function openMetaLab() {
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
     const priceOf = item => {
       const textValue = digitalText(item).replace(/\u00a0/g, " ");
-      const matches = [...textValue.matchAll(/R\$\s*([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?|[0-9]+(?:,[0-9]{1,2})?)/gi)];
-      const candidates = matches.map(match => {
-        const startAt = match.index || 0;
-        const before = textValue.slice(Math.max(0, startAt - 90), startAt);
-        const after = textValue.slice(startAt + match[0].length, startAt + match[0].length + 28);
-        if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before + " " + after)) return null;
-        if (/\b(desconto|economize)\b/i.test(before.slice(-35))) return null;
-        const cue = before.match(/(?:\bpor\s+(?:apenas|s[oó]|somente)\s*|\b(?:por|apenas|somente|custa|pre[cç]o|valor)\s*|\b(?:adquira|compre|oferta|acesso)\s+por\s*|\bde\s*)$/i);
-        if (!cue) return null;
-        const value = Number(match[1].replace(/\./g, "").replace(",", "."));
-        return Number.isFinite(value) && value >= 0 ? { value, startAt, strong: /\bpor(?:\s+(?:apenas|s[oó]|somente))?\s*$/i.test(before) } : null;
-      }).filter(Boolean);
-      const preferred = candidates.filter(x => x.strong);
-      if (preferred.length) return preferred[preferred.length - 1].value;
-      if (candidates.length) return candidates[candidates.length - 1].value;
-      if (/\b(gr[aá]tis|gratuito|gratuita|gratuitos|gratuitas|sem custo|download gratuito|acesso gratuito)\b/i.test(textValue)) return 0;
-      return null;
-    };
-    const passesSmart = item => {
-      if (!smartFilters) return true;
-      const textValue = digitalText(item);
-      if (smartFilters.requireDigital && (!digitalTerms.test(textValue) || physicalTerms.test(textValue))) return false;
-      if (smartFilters.formats.includes("aplicativos") && !/\b(apps?|aplicativos?|software|plataforma de aplicativo)\b/i.test(textValue)) return false;
-      if (smartFilters.formats.includes("softwares") && !/\b(softwares?|programas? online|sistemas? online)\b/i.test(textValue)) return false;
-      if (smartFilters.formats.length && !smartFilters.formats.some(format => {
-        const key = format.toLowerCase();
-        if (key === "curso online") return /\bcursos?\b|\btreinamentos?\b|\baulas? online\b/i.test(textValue);
-        if (key === "pdf") return /\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/i.test(textValue);
-        if (key === "e-book") return /\be-?books?\b/i.test(textValue);
-        if (key === "aplicativos") return /\bapps?\b|\baplicativos?\b/i.test(textValue);
-        return textValue.includes(key.split(" ")[0]);
-      })) return false;
-      if (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) {
-        const price = priceOf(item);
-        if (price === null || price <= 0) return false;
-        if (smartFilters.maxPrice !== null && price > smartFilters.maxPrice) return false;
-        if (smartFilters.minPrice !== null && price < smartFilters.minPrice) return false;
-      }
-      return true;
-    };
-    const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
-    visibleOpportunities = opportunities;
-    resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
-    $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
+      const matches = [...textValue.matchAll(/(?:R\$\s*)?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?|[0-9]+(?:,[0-9]{1,2})?)/gi)] $("#metaAnalyze").disabled = opportunities.length < 3;
+    $("#metaLabStatus").textContent = "Consulta concluída. " + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
