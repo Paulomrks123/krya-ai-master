@@ -77,6 +77,8 @@ function openMetaLab() {
   </section>`;
   document.body.append(overlay);
   const $ = s => overlay.querySelector(s);
+  // Vincula a busca imediatamente, antes das rotinas de restauração e voz.
+  $("#metaSearch").addEventListener("click", runMetaSearch);
   const voiceButton = $("#metaVoice");
   const voiceStatus = $("#metaVoiceStatus");
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -270,7 +272,7 @@ function openMetaLab() {
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
-  $("#metaSearch").onclick = async () => {
+  async function runMetaSearch() {
     if ($("#metaSmartPrompt").value.trim()) interpretSmartPrompt();
     if (!preserveSmartFilters) smartFilters = null;
     preserveSmartFilters = false;
@@ -314,9 +316,9 @@ function openMetaLab() {
     } catch (error) {
       $("#metaLabStatus").textContent = "Não foi possível concluir a pesquisa: " + error.message;
     } finally {
-      button.disabled = false; button.textContent = "Pesquisar anúncios";
+      button.disabled = false; button.textContent = "⌕ BUSCAR ANÚNCIOS";
     }
-  };
+  }
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
