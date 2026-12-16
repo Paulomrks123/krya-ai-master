@@ -281,8 +281,8 @@ function openMetaLab() {
     // O backend então executa o modo amplo com termos de produtos digitais.
     $("#metaNiche").value = cleaned;
     if (lowTicket) $("#metaCategory").value = "all"; else if (explicitDigital || selectedFormats.length) $("#metaCategory").value = "digital";
-    const interpretedSubject = cleaned || (lowTicket || explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
-    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
+    const interpretedSubject = cleaned || (lowTicket ? "descoberta de ofertas low ticket em vários nichos" : explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado" : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
