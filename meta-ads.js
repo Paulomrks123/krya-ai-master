@@ -240,6 +240,7 @@ function openMetaLab() {
     const priceMatch = pricePatterns.map(pattern => normalized.match(pattern)).find(Boolean);
     const parsedMinPrice = rangeMatch ? money(rangeMatch[1]) : null;
     const parsedMaxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
+    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket|tictet)\b|\bticket baixo\b|\bbaixo ticket\b/i.test(normalized);
     const formats = [
       [/\bcursos?\b|\btreinamentos?\b|\baulas? online\b/, "curso online"],
       [/\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/, "PDF"],
@@ -259,7 +260,6 @@ function openMetaLab() {
     const detectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
     const lowTicketFormats = ["planner digital", "PDF", "templates", "biblioteca de prompts", "pacote de ferramentas", "curso online", "kits digitais"];
     const selectedFormats = lowTicket ? [...new Set([...lowTicketFormats, ...detectedFormats])] : detectedFormats;
-    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket|tictet)\b|\bticket baixo\b|\bbaixo ticket\b/i.test(normalized);
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
     const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
     const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : (lowTicket ? 97 : null);
