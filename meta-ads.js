@@ -22,12 +22,12 @@ function openMetaLab() {
   #metaAdsLab .meta-search-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}
   #metaAdsLab .meta-field{min-width:0}#metaAdsLab .meta-field.keyword{grid-column:1/-1}
   #metaAdsLab label{display:block;font-size:10px;color:#b9c9dc;margin-bottom:6px;letter-spacing:.45px}
-  #metaAdsLab input,#metaAdsLab select{width:100%;min-height:44px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px;outline:none}
+  #metaAdsLab input,#metaAdsLab select,#metaAdsLab textarea{width:100%;min-height:44px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px;outline:none}
   #metaAdsLab .meta-keyword-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#metaAdsLab .meta-voice{min-width:48px;min-height:44px;border:1px solid #4b8c79;border-radius:9px;background:#123528;color:#baf0d2;font-size:18px;font-weight:800;cursor:pointer}#metaAdsLab .meta-voice.listening{background:#5b2525;border-color:#e18b82;color:#ffe2df;animation:metaVoicePulse 1.2s infinite}@keyframes metaVoicePulse{50%{box-shadow:0 0 0 5px #e18b8230}}#metaAdsLab .meta-voice-status{grid-column:1/-1;margin-top:5px;font-size:10px;color:#a9e9ef;min-height:14px}
-  #metaAdsLab input:focus,#metaAdsLab select:focus{border-color:#70d9e8;box-shadow:0 0 0 3px #70d9e81c}
+  #metaAdsLab input:focus,#metaAdsLab select:focus,#metaAdsLab textarea:focus{border-color:#70d9e8;box-shadow:0 0 0 3px #70d9e81c}
   #metaAdsLab .meta-search-action{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#metaAdsLab button.secondary{border:1px solid #526b88;border-radius:9px;min-height:44px;padding:10px 14px;background:#172b43;color:#dce9f8;font-weight:750;cursor:pointer}
   #metaAdsLab button.primary{border:1px solid #d9b875;border-radius:9px;min-height:44px;padding:11px 18px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;cursor:pointer}
-  #metaAdsLab .meta-smart-top{margin:8px 0 14px;padding:0 0 12px;border-bottom:1px solid #344b66}#metaAdsLab .meta-smart-top h3{margin:0 0 9px;color:#f0dba9;font-size:13px;letter-spacing:1.1px}#metaAdsLab .meta-smart-mic{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;border:1px solid #4b8c79;border-radius:10px;background:linear-gradient(120deg,#153b31,#102638);color:#c9f4df;font-weight:800;cursor:pointer}#metaAdsLab .meta-smart-mic.listening{background:#5b2525;border-color:#e18b82;color:#ffe2df;animation:metaVoicePulse 1.2s infinite}#metaAdsLab .meta-smart-top .meta-status{margin-top:7px;font-size:10px}
+  #metaAdsLab .meta-smart-top{margin:8px 0 14px;padding:0 0 12px;border-bottom:1px solid #344b66}#metaAdsLab .meta-smart-input{width:100%;min-height:112px;resize:vertical;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:12px;outline:none;font:inherit;font-size:13px;line-height:1.5;margin:0 0 9px}#metaAdsLab .meta-smart-actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}#metaAdsLab .meta-smart-interpret{min-height:46px;border:1px solid #d9b875;border-radius:9px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;padding:10px 15px;cursor:pointer}#metaAdsLab .meta-smart-top h3{margin:0 0 9px;color:#f0dba9;font-size:13px;letter-spacing:1.1px}#metaAdsLab .meta-smart-mic{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;border:1px solid #4b8c79;border-radius:10px;background:linear-gradient(120deg,#153b31,#102638);color:#c9f4df;font-weight:800;cursor:pointer}#metaAdsLab .meta-smart-mic.listening{background:#5b2525;border-color:#e18b82;color:#ffe2df;animation:metaVoicePulse 1.2s infinite}#metaAdsLab .meta-smart-top .meta-status{margin-top:7px;font-size:10px}
   #metaAdsLab .meta-library-label{display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#8edce7;font-size:10px;letter-spacing:1.5px}
   #metaAdsLab .meta-library-label:before{content:"";width:18px;height:2px;background:#70d9e8}
   #metaAdsLab button:disabled{opacity:.5;cursor:not-allowed}#metaAdsLab .meta-status{font-size:12px;color:#a9e9ef;white-space:pre-wrap;min-height:18px}
@@ -56,10 +56,9 @@ function openMetaLab() {
     <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. Para conferir a consulta diretamente na Biblioteca oficial da Meta, use o atalho de verificação após pesquisar. Os resultados da AdLib podem diferir dos exibidos pela Meta.</p>
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
-      <button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Pesquisar por voz" title="Falar o que deseja encontrar">🎙 <span>Falar com a busca inteligente</span></button>
-      <input id="metaSmartPrompt" type="hidden">
-      <button type="button" id="metaSmartSearch" hidden aria-hidden="true" tabindex="-1"></button>
-      <div id="metaSmartStatus" class="meta-status" aria-live="polite"></div>
+      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre produtos digitais low ticket, de diferentes nichos, entre R$ 19,90 e R$ 97, com anúncios ativos e sinais de comercialização."></textarea>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="meta-smart-interpret" id="metaSmartSearch">Interpretar busca</button></div>
+      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Digite seu pedido ou use o microfone. Confira a interpretação antes de pesquisar.</div>
     </section>
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
@@ -208,10 +207,12 @@ function openMetaLab() {
         smartRecognition.onend = () => {
           smartListening = false;
           smartMic.classList.remove("listening");
-          smartMic.innerHTML = "🎙 <span>Falar com a busca inteligente</span>";
+          smartMic.innerHTML = "🎙 <span>Falar</span>";
           if (spoken.trim()) {
-            $("#metaSmartPrompt").value = spoken.trim();
-            $("#metaSmartSearch").click();
+            const promptField = $("#metaSmartPrompt");
+            promptField.value = (promptField.value.trim() ? promptField.value.trim() + " " : "") + spoken.trim();
+            promptField.focus();
+            smartStatus.textContent = "Texto transcrito. Revise ou complemente seu pedido e toque em Interpretar busca.";
           } else if (!smartStatus.textContent.startsWith("Permita") && !smartStatus.textContent.startsWith("Não foi possível")) {
             smartStatus.textContent = "Nenhum comando foi capturado. Tente novamente.";
           }
@@ -259,15 +260,7 @@ function openMetaLab() {
     $("#metaNiche").value = cleaned || selectedFormats[0] || "produtos digitais";
     $("#metaSmartStatus").textContent = "Busca interpretada: " + (selectedFormats.length ? selectedFormats.join(", ") : "produtos digitais") + (lowTicket ? " · low ticket até R$ 97,00 (exige preço identificável)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
-    $("#metaSmartMic").disabled = true;
-    $("#metaSmartMic").textContent = "Interpretando e pesquisando...";
-    $("#metaSearch").click();
-    const wait = () => {
-      if ($("#metaSearch").disabled) { setTimeout(wait, 250); return; }
-      $("#metaSmartMic").disabled = false;
-      $("#metaSmartMic").innerHTML = "🎙 <span>Falar com a busca inteligente</span>";
-    };
-    setTimeout(wait, 250);
+    $("#metaSmartStatus").textContent += " Confira os filtros abaixo e toque em “Pesquisar anúncios” para iniciar a coleta.";
   };
   $("#metaSearch").onclick = async () => {
     if (!preserveSmartFilters) smartFilters = null;
