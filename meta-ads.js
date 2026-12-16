@@ -369,7 +369,7 @@ function openMetaLab() {
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
+    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
     const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
