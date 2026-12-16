@@ -62,13 +62,13 @@ function openMetaLab() {
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
       <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, receitas low-ticket, confeitaria"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
-      <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
+      <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button></div>
     </div>
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
       <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre produtos digitais low ticket, de diferentes nichos, entre R$ 19,90 e R$ 97, com anúncios ativos e sinais de comercialização."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="meta-smart-interpret" id="metaSmartSearch">Interpretar busca</button></div>
-      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Digite seu pedido ou use o microfone. Confira a interpretação antes de pesquisar.</div>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div>
+      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Descreva o que deseja encontrar e toque em BUSCAR ANÚNCIOS. A interpretação e a pesquisa serão automáticas.</div>
     </section>
     <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original. A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro.</div>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
@@ -214,7 +214,7 @@ function openMetaLab() {
             const promptField = $("#metaSmartPrompt");
             promptField.value = (promptField.value.trim() ? promptField.value.trim() + " " : "") + spoken.trim();
             promptField.focus();
-            smartStatus.textContent = "Texto transcrito. Revise ou complemente seu pedido e toque em Interpretar busca.";
+            smartStatus.textContent = "Texto transcrito. Revise ou complemente seu pedido e toque em BUSCAR ANÚNCIOS.";
           } else if (!smartStatus.textContent.startsWith("Permita") && !smartStatus.textContent.startsWith("Não foi possível")) {
             smartStatus.textContent = "Nenhum comando foi capturado. Tente novamente.";
           }
@@ -225,7 +225,7 @@ function openMetaLab() {
       }
     });
   }
-  $("#metaSmartSearch").onclick = () => {
+  function interpretSmartPrompt() {
     const prompt = $("#metaSmartPrompt").value.trim();
     if (!prompt) { $("#metaSmartStatus").textContent = "Descreva o nicho ou produto digital que deseja pesquisar."; return; }
     const normalized = prompt.toLowerCase();
@@ -269,10 +269,9 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent = "Busca interpretada: " + (selectedFormats.length ? selectedFormats.join(", ") : "produtos digitais") + (lowTicket ? " · low ticket até R$ 97,00 (exige preço identificável)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
-    $("#metaLabStatus").textContent = "Interpretando o pedido e iniciando a pesquisa ampliada...";
-    $("#metaSearch").click();
-  };
+  }
   $("#metaSearch").onclick = async () => {
+    if ($("#metaSmartPrompt").value.trim()) interpretSmartPrompt();
     if (!preserveSmartFilters) smartFilters = null;
     preserveSmartFilters = false;
     const sb = client();
