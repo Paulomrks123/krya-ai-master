@@ -212,6 +212,26 @@ button,input,select{max-width:100%}
 .mission-card[data-card-identity]:hover,.mission-card[data-card-identity]:focus-visible{filter:brightness(1.18);transform:translateY(-1px);border-color:hsl(var(--mission-hue) 70% 65%);outline:none}
 .mission-card[data-card-identity] .mission-title{color:hsl(var(--mission-hue) 55% 91%)}
 .mission-card[data-card-identity] .mission-description{color:hsl(var(--mission-hue) 28% 76%)}
+
+/* CORREÇÃO DEFINITIVA: atalhos e conteúdo sem corte lateral em mobile/tablet */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.app{width:100%;max-width:1440px;min-width:0;margin-inline:auto}
+.quick-access{width:100%;max-width:100%;min-width:0}
+.quick-access .tools{display:grid;width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quick-access .tool{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35}
+.quick-access .panelhead{min-width:0}
+@media(max-width:850px){
+ .app{padding-left:clamp(8px,3vw,16px)!important;padding-right:clamp(8px,3vw,16px)!important}
+ .quick-access,.quick-access .tools,.quick-access .tool{box-sizing:border-box}
+ .quick-access .tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .workspace{grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
+ .workspace>*{width:100%;min-width:0}
+}
+@media(max-width:380px){
+ .quick-access .tools{gap:6px}
+ .quick-access .tool{padding:9px 5px;font-size:9px}
+}
+
 </style>
 
 <style id="krya-cinematic-identity">
