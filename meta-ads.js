@@ -291,10 +291,10 @@ function openMetaLab() {
     if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
       catalogMode=false;
       interpretSmartPrompt();
-      if (smartFilters?.lowTicket && !$("#metaNiche").value.trim()) {
-        catalogMode=true;
+      if (smartFilters?.lowTicket) {
+        catalogMode=false;
         $("#metaCategory").value="digital";
-        $("#metaSmartStatus").textContent += " Como você pediu Low Ticket sem restringir um nicho, a pesquisa será direcionada ao catálogo das 100 ideias, em lotes de três produtos.";
+        $("#metaSmartStatus").textContent += " Modo descoberta Low Ticket ativado: a AdLib receberá consultas comerciais variadas em lotes de três termos, sem reiniciar pelo catálogo fixo.";
       }
     }
     if (!preserveSmartFilters) smartFilters = null;
@@ -317,7 +317,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -481,7 +481,7 @@ function openMetaLab() {
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
     const adSection = '<div class="meta-subtitle">'+(digitalOnly ? 'PRODUTOS DIGITAIS IDENTIFICADOS' : 'ANÚNCIOS COLETADOS')+' · '+ads.length+' prévias exibidas de '+collectedTotal+' anúncios coletados</div><div class="meta-meta" style="margin:0 0 8px">Atendem aos filtros atuais: '+filteredAds.length+' · '+(digitalOnly ? 'Anúncios sem evidência de produto digital foram excluídos desta lista.' : 'Coleta e qualificação são contagens diferentes.')+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
-      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + (searchBatch < (catalogMode ? 33 : 4) ? '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>' : '');
+      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + (searchBatch < (catalogMode ? 33 : smartFilters?.lowTicket ? 22 : 4) ? '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>' : '');
       return;
     }
     $("#metaResults").innerHTML = adSection + '<div class="meta-subtitle">OPORTUNIDADES AGRUPADAS PARA ANÁLISE</div>' + opportunities.map((o,i) => `
@@ -494,7 +494,7 @@ function openMetaLab() {
       </article>`).join("");
     if (opportunities.length >= 3) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
-    if (searchBatch < (catalogMode ? 33 : 4)) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
+    if (searchBatch < (catalogMode ? 33 : smartFilters?.lowTicket ? 22 : 4)) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
   }
   async function loadMoreProducts() {
     const button = $("#metaLoadMore"); if (!button) return; button.disabled = true; button.textContent = "Buscando mais produtos...";
@@ -503,7 +503,7 @@ function openMetaLab() {
       const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: catalogMode }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
       const data = response.data, error = response.error;
       if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
