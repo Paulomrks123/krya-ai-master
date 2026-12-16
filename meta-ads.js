@@ -378,7 +378,7 @@ function openMetaLab() {
         if (/^\s*x\b/i.test(after) || /^\s*(?:vezes|parcelas?|meses?|anos?|dias?|itens?|unidades?|hist[oó]rias|passos|dicas|t[eé]cnicas|m[oó]dulos|aulas|cap[ií]tulos|aprova[cç][oõ]es)\b/i.test(after)) return null;
         if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before + " " + after)) return null;
         if (/\b(desconto|economize)\b/i.test(before.slice(-35))) return null;
-        const cue = hasCurrency || before.match(/(?:\bpor\s+(?:apenas|s[oó]|somente)\s*|\b(?:por|apenas|somente|custa|pre[cç]o|valor)\s*|\b(?:adquira|compre|oferta|acesso)\s+por\s*|\bde\s*)$/i);
+        const cue = hasCurrency || before.match(/(?:\bpor\s+(?:apenas|s[oó]|somente)\s*|\b(?:por|apenas|somente|custa|pre[cç]o|valor)\s*|\b(?:adquira|compre|oferta|acesso)\s+por\s*)$/i);
         if (!cue) return null;
         const value = Number(match[1].replace(/\./g, "").replace(",", "."));
         return Number.isFinite(value) && value >= 0 ? { value, startAt, strong: hasCurrency || /\bpor(?:\s+(?:apenas|s[oó]|somente))?\s*$/i.test(before) } : null;
@@ -427,11 +427,11 @@ function openMetaLab() {
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
     // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
-    const eligibleAdIds = new Set(filteredAds.map(ad => String(ad.id || ad.url || "")));
+    const eligibleAds = new Set(filteredAds);
     const adsHtml = ads.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
-      const isEligible = eligibleAdIds.has(String(ad.id || ad.url || ""));
+      const isEligible = eligibleAds.has(ad);
       const missingPrice = !!(smartFilters && (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) && priceOf(ad) === null);
       const detectedPrice = priceOf(ad);
       const statusLabel = isEligible ? "Atende aos filtros atuais" : detectedPrice === 0 ? "Grátis · fora do filtro de compra" : missingPrice ? "Preço não identificado · conferir página de destino" : detectedPrice !== null && smartFilters?.maxPrice !== null && detectedPrice > smartFilters.maxPrice ? "Preço acima do teto solicitado" : "Coletado · não atende a todos os filtros";
