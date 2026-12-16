@@ -260,12 +260,11 @@ function openMetaLab() {
       [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
     const detectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    const lowTicketFormats = ["planner digital", "PDF", "templates", "biblioteca de prompts", "pacote de ferramentas", "curso online", "kits digitais"];
-    const selectedFormats = lowTicket ? [...new Set([...lowTicketFormats, ...detectedFormats])] : detectedFormats;
+    const selectedFormats = lowTicket ? [] : detectedFormats;
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
-    const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
-    const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : (lowTicket ? 97 : null);
-    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: explicitDigital || lowTicket || $("#metaCategory").value === "digital" };
+    const minPrice = parsedMinPrice !== null ? parsedMinPrice : null;
+    const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : null;
+    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: !lowTicket && (explicitDigital || $("#metaCategory").value === "digital") };
     // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
@@ -281,9 +280,9 @@ function openMetaLab() {
     // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
     // O backend então executa o modo amplo com termos de produtos digitais.
     $("#metaNiche").value = cleaned;
-    if (explicitDigital || lowTicket || selectedFormats.length) $("#metaCategory").value = "digital";
+    if (lowTicket) $("#metaCategory").value = "all"; else if (explicitDigital || selectedFormats.length) $("#metaCategory").value = "digital";
     const interpretedSubject = cleaned || (lowTicket || explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
-    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · faixa low ticket de R$ " + minPrice.toFixed(2).replace(".", ",") + " a R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
@@ -437,7 +436,7 @@ function openMetaLab() {
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
-    $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.lowTicket ? " · faixa low ticket R$ " + Number(smartFilters.minPrice ?? 9).toFixed(2).replace(".", ",") + " a R$ " + Number(smartFilters.maxPrice ?? 97).toFixed(2).replace(".", ",") : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
+    $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.lowTicket ? " · descoberta ampla de ofertas low ticket" : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
     const uniqueCollectedAds = uniqueAds(collectedAds);
