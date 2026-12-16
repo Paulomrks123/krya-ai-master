@@ -140,13 +140,13 @@ function openMetaLab() {
   let historyCleared = false;
   const saveLabState = () => {
     if (historyCleared) { localStorage.removeItem(META_STATE_KEY); return; }
-    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, resultData, searchBatch, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
+    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, smartFilters, resultData, searchBatch, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
     if (saved) {
       $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
-      resultData = saved.resultData || null; searchBatch = Number(saved.searchBatch) || 0; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
+      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
         const term = $("#metaNiche").value.trim() || resultData.searched_terms?.[0] || ""; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
@@ -257,7 +257,7 @@ function openMetaLab() {
       .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
     $("#metaCategory").value = "digital";
     $("#metaNiche").value = cleaned || selectedFormats[0] || "produtos digitais";
-    $("#metaSmartStatus").textContent = "Busca interpretada: produtos digitais" + (selectedFormats.length ? " · formatos: " + selectedFormats.join(", ") : " · todos os formatos digitais") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + (selectedFormats.length ? selectedFormats.join(", ") : "produtos digitais") + (lowTicket ? " · low ticket até R$ 97,00 (exige preço identificável)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartMic").disabled = true;
     $("#metaSmartMic").textContent = "Interpretando e pesquisando...";
@@ -320,7 +320,7 @@ function openMetaLab() {
     const digitalText = item => [item.title,item.headline,item.text,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
     const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|infoprodutos?|downloads?|acesso online)\b/i;
     const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
-    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const values = matches.map(m => Number(m[1].replace(/\./g,"").replace(",","."))).filter(Number.isFinite); return values.length ? Math.min(...values) : null; };
+    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const first = matches[0][1]; const value = Number(first.replace(/\./g,"").replace(",",".")); return Number.isFinite(value) ? value : null; };
     const passesSmart = item => {
       if (!smartFilters) return true;
       const textValue = digitalText(item);
