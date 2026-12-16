@@ -368,17 +368,20 @@ document.addEventListener("click",ev=>{
 },true);
 
 // Entrada automática sem e-mail ou senha. Mantém a sessão anônima no dispositivo.
-// Links de planilhas abrem fora da interface, em uma nova aba/janela do navegador.
+// Todos os links externos da plataforma abrem em nova aba para preservar a tela/card atual.
 document.addEventListener("click",ev=>{
  const link=ev.target.closest("a[href]");
  if(!link)return;
- const href=link.href||"";
- const isSpreadsheet=/docs\.google\.com\/spreadsheets|drive\.google\.com\/(?:file|open)|\.xlsx?(?:[?#]|$)|\.ods(?:[?#]|$)|\.csv(?:[?#]|$)/i.test(href);
- if(!isSpreadsheet)return;
+ const raw=String(link.getAttribute("href")||"").trim();
+ if(!raw||raw==="#"||raw.startsWith("#")||/^javascript:/i.test(raw))return;
+ let destination;
+ try{destination=new URL(raw,window.location.href)}catch{return}
+ if(!["http:","https:","mailto:","tel:"].includes(destination.protocol))return;
  ev.preventDefault();
  ev.stopPropagation();
- const opened=window.open(href,"_blank","noopener,noreferrer");
- if(!opened)notify("O navegador bloqueou a nova aba. Permita pop-ups para abrir a planilha externamente.");
+ ev.stopImmediatePropagation();
+ const opened=window.open(destination.href,"_blank","noopener,noreferrer");
+ if(!opened)notify("O navegador bloqueou a nova aba. Permita pop-ups para abrir o link sem fechar o card.");
 },true);
 
 (async function initializeKryaAccess(){
