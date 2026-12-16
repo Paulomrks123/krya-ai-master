@@ -263,7 +263,7 @@ function openMetaLab() {
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, " ")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
-      .replace(/\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\b/ig, " ")
+      .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
     // Nunca substitua uma consulta desconhecida por uma categoria genérica.
     $("#metaNiche").value = cleaned || prompt;
