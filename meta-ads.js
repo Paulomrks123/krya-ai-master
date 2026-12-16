@@ -67,7 +67,7 @@ function openMetaLab() {
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
       <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre infoprodutos low ticket, de diferentes nichos, entre R$ 9 e R$ 97, com anúncios ativos."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><button type="button" class="secondary" id="metaCatalogSearch" style="width:100%;margin-top:8px;border-color:#d9b875;color:#f0dba9">▦ PESQUISAR CATÁLOGO COMPLETO · 100 IDEIAS LOW TICKET</button><div style="font-size:10px;color:#aebbd0;margin-top:5px">Brasil · produtos digitais · R$ 9 a R$ 97 · pesquisa em lotes de 3 ideias para controlar o consumo da AdLib.</div>
       <div id="metaSmartStatus" class="meta-status" aria-live="polite">Descreva o que deseja encontrar e toque em BUSCAR ANÚNCIOS. A interpretação e a pesquisa serão automáticas.</div>
     </section>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
@@ -79,6 +79,7 @@ function openMetaLab() {
   const $ = s => overlay.querySelector(s);
   // Vincula a busca imediatamente, antes das rotinas de restauração e voz.
   $("#metaSearch").addEventListener("click", runMetaSearch);
+  $("#metaCatalogSearch").addEventListener("click", () => { catalogMode=true; $("#metaNiche").value=""; $("#metaCategory").value="digital"; $("#metaCountry").value="BR"; smartFilters={minPrice:9,maxPrice:97,formats:[],lowTicket:true,requireDigital:true}; preserveSmartFilters=true; $("#metaSmartPrompt").value=""; $("#metaSmartStatus").textContent="Catálogo oficial de 100 ideias selecionado. Cada etapa pesquisa três produtos, aplica filtros de produto digital e preço de R$ 9 a R$ 97 e elimina anúncios repetidos."; runMetaSearch(); });
   const voiceButton = $("#metaVoice");
   const voiceStatus = $("#metaVoiceStatus");
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -134,6 +135,7 @@ function openMetaLab() {
     });
   }
   let resultData = null;
+  let catalogMode = false;
   let smartFilters = null;
   let preserveSmartFilters = false;
   let visibleAds = [];
@@ -143,13 +145,13 @@ function openMetaLab() {
   let historyCleared = false;
   const saveLabState = () => {
     if (historyCleared) { localStorage.removeItem(META_STATE_KEY); return; }
-    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, smartFilters, resultData, searchBatch, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
+    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, smartFilters, resultData, searchBatch, catalogMode, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
     if (saved) {
       $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
-      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
+      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; catalogMode = saved.catalogMode === true; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
         const term = $("#metaNiche").value.trim() || "produtos digitais"; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
@@ -286,7 +288,7 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch() {
-    if ($("#metaSmartPrompt").value.trim()) interpretSmartPrompt();
+    if ($("#metaSmartPrompt").value.trim()) { catalogMode=false; interpretSmartPrompt(); }
     if (!preserveSmartFilters) smartFilters = null;
     if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
     preserveSmartFilters = false;
@@ -307,7 +309,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0 },
+        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -426,7 +428,7 @@ function openMetaLab() {
     const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
-    $("#metaLabStatus").textContent = "Consulta concluída. " + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
+    $("#metaLabStatus").textContent = "Consulta concluída. " + (catalogMode ? "Catálogo 100 ideias · lote " + (searchBatch + 1) + "/34. " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.lowTicket ? " · faixa low ticket R$ " + Number(smartFilters.minPrice ?? 9).toFixed(2).replace(".", ",") + " a R$ " + Number(smartFilters.maxPrice ?? 97).toFixed(2).replace(".", ",") : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
@@ -471,7 +473,7 @@ function openMetaLab() {
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
     const adSection = '<div class="meta-subtitle">'+(digitalOnly ? 'PRODUTOS DIGITAIS IDENTIFICADOS' : 'ANÚNCIOS COLETADOS')+' · '+ads.length+' prévias exibidas de '+collectedTotal+' anúncios coletados</div><div class="meta-meta" style="margin:0 0 8px">Atendem aos filtros atuais: '+filteredAds.length+' · '+(digitalOnly ? 'Anúncios sem evidência de produto digital foram excluídos desta lista.' : 'Coleta e qualificação são contagens diferentes.')+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
-      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>';
+      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote do catálogo</button></div>';
       return;
     }
     $("#metaResults").innerHTML = adSection + '<div class="meta-subtitle">OPORTUNIDADES AGRUPADAS PARA ANÁLISE</div>' + opportunities.map((o,i) => `
@@ -484,7 +486,7 @@ function openMetaLab() {
       </article>`).join("") + '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>';
     if (opportunities.length >= 3) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
-    if ((data.opportunities || []).length > opportunities.length || searchBatch < 4) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>');
+    if ((data.opportunities || []).length > opportunities.length || searchBatch < (catalogMode ? 33 : 4)) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>');
   }
   async function loadMoreProducts() {
     const button = $("#metaLoadMore"); if (!button) return; button.disabled = true; button.textContent = "Buscando mais produtos...";
@@ -493,7 +495,7 @@ function openMetaLab() {
       const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: catalogMode }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
       const data = response.data, error = response.error;
       if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
