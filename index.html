@@ -452,6 +452,14 @@ button{ -webkit-tap-highlight-color:transparent }
 @media(prefers-reduced-motion:reduce){
  .agent,.metric,.tools .tool{transition:none!important}
 }
+
+/* Responsive hardening: compact phones, tablets, desktop and short landscape screens */
+html{width:100%;overflow-x:hidden}body{width:100%;max-width:100%;overflow-x:hidden}*,*:before,*:after{box-sizing:border-box}img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;font:inherit}button,a{touch-action:manipulation}.app,.workspace,.rightcol,.panel,.office,.agents,.quick-access,.quick-access .tools,.taskbox,.drawer,.config-window{min-width:0;max-width:100%}.panel,.agent,.tool,.metric,.mission-card,.result-card,.provider-card{overflow-wrap:anywhere}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.app{width:100%;max-width:100%;padding-left:clamp(8px,2.5vw,14px);padding-right:clamp(8px,2.5vw,14px)}.workspace,.rightcol{min-width:0;width:100%}.workspace>.panel,.workspace>.rightcol>.panel{min-width:0;width:100%}.quick-access .tools,.agents{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.taskbox>*{min-width:0}.taskbox input,.taskbox textarea{font-size:16px!important}.panelhead,.panelhead>div,.event,.mission-card-top{min-width:0;max-width:100%;flex-wrap:wrap}.panelhead h2,.panelhead small{overflow-wrap:anywhere}.drawer{max-width:calc(100vw - 16px)}.config-window{width:min(100%,600px)}.config-actions{gap:8px}.config-actions button{min-width:0;white-space:normal}}
+@media(max-width:380px){.quick-access .tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.quick-access .tool{padding:8px 5px;font-size:9px}.agents{gap:6px}.agent{padding:8px 5px}.panel{padding:10px}.panelhead{gap:6px}.config-actions{grid-template-columns:1fr}.topright{gap:4px}}
+@media(max-width:320px){.app{padding-left:6px;padding-right:6px}.brand b{font-size:8px}.brand small{font-size:6px}.mark,.menu-trigger{width:30px;height:30px;flex-basis:30px}.avatar{width:27px;height:27px}.quick-access .tool{font-size:8px}.agent b{font-size:9px}}
+@media(max-height:560px) and (orientation:landscape){.app{padding-top:8px}.office{min-height:0}.config-backdrop{align-items:flex-start}.config-window{max-height:calc(100dvh - 16px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 
 </head>
@@ -560,5 +568,5 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 
 </script>
 <script type="module" src="./app.js?v=20261216-92"></script>
-<script type="module" src="./meta-ads.js?v=20261215-24"></script>
+<script type="module" src="./meta-ads.js?v=20261216-02"></script>
 </body></html>
