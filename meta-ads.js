@@ -352,20 +352,26 @@ function openMetaLab() {
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
-    const ads = data.ads_preview || [];
-    const filteredAds = ads.filter(ad => (!minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
-    visibleAds = filteredAds;
-    const adsHtml = filteredAds.map((ad, adIndex) => {
+    const ads = Array.isArray(data.ads_preview) ? data.ads_preview : [];
+    const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
+    // Preserve a coleta bruta: filtros de qualificação não devem apagar anúncios recebidos.
+    visibleAds = ads;
+    const eligibleAdIds = new Set(filteredAds.map(ad => String(ad.id || ad.url || "")));
+    const adsHtml = ads.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
+      const isEligible = eligibleAdIds.has(String(ad.id || ad.url || ""));
+      const statusLabel = isEligible ? "Atende aos filtros atuais" : "Coletado · não atende a todos os filtros";
+      const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
     }).join("");
+    const collectedTotal = Number(data.total_ads_collected || 0);
     const emptyMessage = ads.length === 0
-      ? '<p class="meta-warning">A AdLib informou o total coletado, mas não entregou prévias de anúncios para exibição nesta resposta. Verifique o retorno da fonte ou tente uma nova consulta.</p>'
-      : '<p class="meta-warning">Nenhum anúncio correspondeu ao filtro de atividade escolhido. Selecione “Todos os anúncios ativos” para ampliar a busca.</p>';
+      ? '<p class="meta-warning">'+(collectedTotal > 0 ? 'A fonte contabilizou '+collectedTotal+' anúncios, mas não retornou prévias individuais para exibição. O total coletado não será apresentado como anúncios exibidos.' : 'A fonte não retornou anúncios para exibição nesta consulta.')+'</p>'
+      : '';
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
-    const adSection = '<div class="meta-subtitle">ANÚNCIOS ENCONTRADOS · '+filteredAds.length+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
+    const adSection = '<div class="meta-subtitle">ANÚNCIOS COLETADOS · '+ads.length+' prévias exibidas de '+collectedTotal+' contabilizados</div><div class="meta-meta" style="margin:0 0 8px">Atendem aos filtros atuais: '+filteredAds.length+' · Coleta e qualificação são contagens diferentes.</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
       $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar mais produtos desta categoria</button></div>';
       return;
