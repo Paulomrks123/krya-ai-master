@@ -320,7 +320,9 @@ document.addEventListener("click",ev=>{
   else if(action==="usage"){closeDrawer();usage().catch(e=>notify("Erro ao abrir consumo: "+e.message));}
   return;
  }
- const trashShortcut=ev.target.closest("[data-open-trash]");\n if(trashShortcut){ev.preventDefault();ev.stopImmediatePropagation();openKryaTrash().catch(e=>notify("Erro ao abrir Lixeira: "+e.message));return;}\n const daily=ev.target.closest("#dailyUsage");
+ const trashShortcut=ev.target.closest("[data-open-trash]");
+ if(trashShortcut){ev.preventDefault();ev.stopImmediatePropagation();openKryaTrash().catch(e=>notify("Erro ao abrir Lixeira: "+e.message));return;}
+ const daily=ev.target.closest("#dailyUsage");
  if(daily&&!ev.target.closest("a,button,input,textarea,select")){
   ev.preventDefault();ev.stopImmediatePropagation();usage().catch(e=>notify("Erro ao abrir consumo: "+e.message));return;
  }
