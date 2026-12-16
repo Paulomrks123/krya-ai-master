@@ -256,15 +256,15 @@ function openMetaLab() {
       [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    const lowTicket = /\\blow[ -]?(?:ticket|tckt|tiket)\\b|\\bticket baixo\\b/i.test(normalized);
-    const explicitDigital = /\\b(produtos? digitais?|infoprodutos?|produto digital)\\b/i.test(normalized);
+    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket)\b|\bticket baixo\b/i.test(normalized);
+    const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
     smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket, requireDigital: explicitDigital };
     // Preserve o assunto solicitado. Remova apenas comandos e limites, nunca o nicho/termo.
     const cleaned = prompt
-      .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\\s*(?:de\\s*)?r?\\$?\\s*\\d{1,5}(?:[,.]\\d{1,2})?\\s*(?:reais)?/ig, " ")
-      .replace(/r\\$\\s*\\d{1,5}(?:[,.]\\d{1,2})?\\s*(?:reais)?\\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
-      .replace(/\\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\\b/ig, " ")
-      .replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
+      .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, " ")
+      .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
+      .replace(/\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\b/ig, " ")
+      .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
     // Nunca substitua uma consulta desconhecida por uma categoria genérica.
     $("#metaNiche").value = cleaned || prompt;
     if (explicitDigital) $("#metaCategory").value = "digital";
