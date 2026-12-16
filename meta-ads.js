@@ -58,6 +58,7 @@ function openMetaLab() {
       <h3>✦ BUSCA INTELIGENTE</h3>
       <button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Pesquisar por voz" title="Falar o que deseja encontrar">🎙 <span>Falar com a busca inteligente</span></button>
       <input id="metaSmartPrompt" type="hidden">
+      <button type="button" id="metaSmartSearch" hidden aria-hidden="true" tabindex="-1"></button>
       <div id="metaSmartStatus" class="meta-status" aria-live="polite"></div>
     </section>
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
