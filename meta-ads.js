@@ -281,6 +281,7 @@ function openMetaLab() {
   async function runMetaSearch() {
     if ($("#metaSmartPrompt").value.trim()) interpretSmartPrompt();
     if (!preserveSmartFilters) smartFilters = null;
+    if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
     preserveSmartFilters = false;
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
