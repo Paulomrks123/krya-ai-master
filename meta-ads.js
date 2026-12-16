@@ -288,7 +288,15 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch(isCatalogLaunch = false) {
-    if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) { catalogMode=false; interpretSmartPrompt(); }
+    if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
+      catalogMode=false;
+      interpretSmartPrompt();
+      if (smartFilters?.lowTicket && !$("#metaNiche").value.trim()) {
+        catalogMode=true;
+        $("#metaCategory").value="digital";
+        $("#metaSmartStatus").textContent += " Como você pediu Low Ticket sem restringir um nicho, a pesquisa será direcionada ao catálogo das 100 ideias, em lotes de três produtos.";
+      }
+    }
     if (!preserveSmartFilters) smartFilters = null;
     if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
     preserveSmartFilters = false;
@@ -319,7 +327,7 @@ function openMetaLab() {
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
       resultData = data; historyCleared = false; searchBatch = 0; visibleOpportunityCount = 5;
-      const officialTerm = $("#metaNiche").value.trim() || "produtos digitais";
+      const officialTerm = $("#metaNiche").value.trim() || (catalogMode ? (data.searched_terms || [])[0] : "produtos digitais");
       const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
       verifiedUrl.searchParams.set("active_status", "active");
       verifiedUrl.searchParams.set("ad_type", "ALL");
