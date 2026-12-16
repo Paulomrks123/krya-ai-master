@@ -79,7 +79,7 @@ function openMetaLab() {
   const $ = s => overlay.querySelector(s);
   // Vincula a busca imediatamente, antes das rotinas de restauração e voz.
   $("#metaSearch").addEventListener("click", runMetaSearch);
-  $("#metaCatalogSearch").addEventListener("click", () => { catalogMode=true; $("#metaNiche").value=""; $("#metaCategory").value="digital"; $("#metaCountry").value="BR"; smartFilters={minPrice:9,maxPrice:97,formats:[],lowTicket:true,requireDigital:true}; preserveSmartFilters=true; $("#metaSmartPrompt").value=""; $("#metaSmartStatus").textContent="Catálogo oficial de 100 ideias selecionado. Cada etapa pesquisa três produtos, aplica filtros de produto digital e preço de R$ 9 a R$ 97 e elimina anúncios repetidos."; runMetaSearch(); });
+  $("#metaCatalogSearch").addEventListener("click", () => { catalogMode=true; $("#metaNiche").value=""; $("#metaCategory").value="digital"; $("#metaCountry").value="BR"; smartFilters={minPrice:9,maxPrice:97,formats:[],lowTicket:true,requireDigital:true}; preserveSmartFilters=true; $("#metaSmartPrompt").value=""; $("#metaSmartStatus").textContent="Catálogo oficial de 100 ideias selecionado. Cada etapa pesquisa três produtos, aplica filtros de produto digital e preço de R$ 9 a R$ 97 e elimina anúncios repetidos."; runMetaSearch(true); });
   const voiceButton = $("#metaVoice");
   const voiceStatus = $("#metaVoiceStatus");
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -287,8 +287,8 @@ function openMetaLab() {
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
-  async function runMetaSearch() {
-    if ($("#metaSmartPrompt").value.trim()) { catalogMode=false; interpretSmartPrompt(); }
+  async function runMetaSearch(isCatalogLaunch = false) {
+    if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) { catalogMode=false; interpretSmartPrompt(); }
     if (!preserveSmartFilters) smartFilters = null;
     if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
     preserveSmartFilters = false;
@@ -428,7 +428,7 @@ function openMetaLab() {
     const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
-    $("#metaLabStatus").textContent = "Consulta concluída. " + (catalogMode ? "Catálogo 100 ideias · lote " + (searchBatch + 1) + "/34. " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
+    $("#metaLabStatus").textContent = "Consulta concluída. " + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.lowTicket ? " · faixa low ticket R$ " + Number(smartFilters.minPrice ?? 9).toFixed(2).replace(".", ",") + " a R$ " + Number(smartFilters.maxPrice ?? 97).toFixed(2).replace(".", ",") : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
@@ -505,7 +505,7 @@ function openMetaLab() {
       const collectedIds = new Set([...(resultData?.collected_ids || []), ...(data.collected_ids || [])].map(String));
       resultData = { ...resultData, ...data, opportunities: [...(resultData?.opportunities || []), ...additions], ads_preview: [...(resultData?.ads_preview || []), ...moreAds], searches: [...(resultData?.searches || []), ...(data.searches || [])], search_errors: [...(resultData?.search_errors || []), ...(data.search_errors || [])], collected_ids: [...collectedIds], total_ads_collected: collectedIds.size || Number(resultData?.total_ads_collected || 0) + Number(data.total_ads_collected || 0) };
       searchBatch = nextBatch; visibleOpportunityCount += 5; render(resultData, visibleOpportunityCount); saveLabState();
-      $("#metaLabStatus").textContent = additions.length ? additions.length + " novas oportunidades adicionadas. A pesquisa anterior foi mantida." : "A consulta adicional não encontrou novas oportunidades diferentes. Os resultados anteriores continuam disponíveis."; 
+      $("#metaLabStatus").textContent = (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 concluído. " : "") + (additions.length ? additions.length + " novas oportunidades adicionadas. " : "Nenhuma nova oportunidade agrupada neste lote. ") + "Prévia e anúncios dos lotes anteriores foram preservados. Termos: " + (data.searched_terms || []).join(" | "); 
     } catch (error) { $("#metaLabStatus").textContent = "Não foi possível buscar mais produtos: " + error.message; if (button) { button.disabled = false; button.textContent = "Tentar buscar mais produtos"; } }
   }
   function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
