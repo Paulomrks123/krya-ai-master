@@ -141,17 +141,18 @@ function openMetaLab() {
   let visibleAds = [];
   let visibleOpportunities = [];
   let searchBatch = 0;
+  let lowTicketSeed = 0;
   let visibleOpportunityCount = 5;
   let historyCleared = false;
   const saveLabState = () => {
     if (historyCleared) { localStorage.removeItem(META_STATE_KEY); return; }
-    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, smartFilters, resultData, searchBatch, catalogMode, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
+    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, smartFilters, resultData, searchBatch, lowTicketSeed, catalogMode, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
     if (saved) {
       $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
-      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; catalogMode = saved.catalogMode === true; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
+      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; lowTicketSeed = Number(saved.lowTicketSeed) || 0; catalogMode = saved.catalogMode === true; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
         const term = $("#metaNiche").value.trim() || "produtos digitais"; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
@@ -292,7 +293,7 @@ function openMetaLab() {
       interpretSmartPrompt();
       if (smartFilters?.lowTicket) {
         catalogMode=false;
-        $("#metaCategory").value="digital";
+        $("#metaCategory").value="";
         $("#metaSmartStatus").textContent += " Modo descoberta Low Ticket ativado: a AdLib receberá consultas comerciais variadas em lotes de três termos, sem reiniciar pelo catálogo fixo.";
       }
     }
@@ -302,6 +303,7 @@ function openMetaLab() {
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
     const button = $("#metaSearch");
+    if (smartFilters?.lowTicket) { lowTicketSeed = Math.floor(Math.random() * 1000000); searchBatch = 0; }
     button.disabled = true; button.textContent = "Pesquisando...";
     $("#metaLabStatus").textContent = "Pesquisando anúncios públicos via AdLib. Seus resultados anteriores serão preservados até a nova consulta concluir.";
     const officialUrl = new URL("https://www.facebook.com/ads/library/");
@@ -316,7 +318,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -502,7 +504,7 @@ function openMetaLab() {
       const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
       const data = response.data, error = response.error;
       if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
