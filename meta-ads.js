@@ -267,7 +267,7 @@ function openMetaLab() {
       .replace(/\b(por exemplo|exemplo|tipo|como|ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
     $("#metaCategory").value = "digital";
-    $("#metaNiche").value = cleaned.length <= 45 ? (cleaned || selectedFormats[0] || "") : "";
+    $("#metaNiche").value = cleaned.length <= 45 ? (cleaned || selectedFormats[0] || (lowTicket ? "infoproduto" : "")) : "";
     $("#metaSmartStatus").textContent = "Busca interpretada: " + (selectedFormats.length ? selectedFormats.join(", ") : "produtos digitais") + (lowTicket ? " · low ticket até R$ 97,00 (exige preço identificável)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
