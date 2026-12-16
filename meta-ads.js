@@ -27,6 +27,7 @@ function openMetaLab() {
   #metaAdsLab input:focus,#metaAdsLab select:focus{border-color:#70d9e8;box-shadow:0 0 0 3px #70d9e81c}
   #metaAdsLab .meta-search-action{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#metaAdsLab button.secondary{border:1px solid #526b88;border-radius:9px;min-height:44px;padding:10px 14px;background:#172b43;color:#dce9f8;font-weight:750;cursor:pointer}
   #metaAdsLab button.primary{border:1px solid #d9b875;border-radius:9px;min-height:44px;padding:11px 18px;background:linear-gradient(120deg,#f0dba9,#c39b57);color:#171a22;font-weight:800;cursor:pointer}
+  #metaAdsLab .meta-smart-top{margin:8px 0 14px;padding:0 0 12px;border-bottom:1px solid #344b66}#metaAdsLab .meta-smart-top h3{margin:0 0 9px;color:#f0dba9;font-size:13px;letter-spacing:1.1px}#metaAdsLab .meta-smart-mic{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;border:1px solid #4b8c79;border-radius:10px;background:linear-gradient(120deg,#153b31,#102638);color:#c9f4df;font-weight:800;cursor:pointer}#metaAdsLab .meta-smart-mic.listening{background:#5b2525;border-color:#e18b82;color:#ffe2df;animation:metaVoicePulse 1.2s infinite}#metaAdsLab .meta-smart-top .meta-status{margin-top:7px;font-size:10px}
   #metaAdsLab .meta-library-label{display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#8edce7;font-size:10px;letter-spacing:1.5px}
   #metaAdsLab .meta-library-label:before{content:"";width:18px;height:2px;background:#70d9e8}
   #metaAdsLab button:disabled{opacity:.5;cursor:not-allowed}#metaAdsLab .meta-status{font-size:12px;color:#a9e9ef;white-space:pre-wrap;min-height:18px}
@@ -53,13 +54,12 @@ function openMetaLab() {
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
     <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. Para conferir a consulta diretamente na Biblioteca oficial da Meta, use o atalho de verificação após pesquisar. Os resultados da AdLib podem diferir dos exibidos pela Meta.</p>
-    <div class="meta-library-label">✦ BUSCA COM INTELIGÊNCIA</div>
-    <div style="border:1px solid #526b88;border-radius:12px;padding:13px;background:linear-gradient(135deg,#142b40,#101a2b);margin:10px 0 14px">
-      <label for="metaSmartPrompt" style="display:block;font-size:10px;color:#b9c9dc;margin-bottom:7px;letter-spacing:.45px">DESCREVA O PRODUTO DIGITAL QUE DESEJA ENCONTRAR</label>
-      <div class="meta-keyword-wrap"><input id="metaSmartPrompt" placeholder="Ex.: encontre cursos e PDFs de Natal até R$ 147, no Brasil" style="width:100%;min-height:46px;border:1px solid #40536d;background:#07111f;color:#eef3f9;border-radius:9px;padding:11px 12px"><button type="button" class="primary" id="metaSmartSearch">Interpretar e pesquisar</button></div>
-      <p style="margin:8px 0 0;font-size:10px;color:#aebbd0">Busca focada em ofertas digitais: cursos, PDFs, kits, apps, softwares, microsites e ferramentas. A IA interpreta nicho, formato e teto de preço quando informado.</p>
+    <section class="meta-smart-top" aria-label="Busca inteligente">
+      <h3>✦ BUSCA INTELIGENTE</h3>
+      <button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Pesquisar por voz" title="Falar o que deseja encontrar">🎙 <span>Falar com a busca inteligente</span></button>
+      <input id="metaSmartPrompt" type="hidden">
       <div id="metaSmartStatus" class="meta-status" aria-live="polite"></div>
-    </div>
+    </section>
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
@@ -164,6 +164,63 @@ function openMetaLab() {
   };
   $("#metaLabClose").onclick = () => { saveLabState(); overlay.remove(); };
   overlay.addEventListener("click", e => { if (e.target === overlay) { saveLabState(); overlay.remove(); } });
+  const smartMic = $("#metaSmartMic");
+  const smartStatus = $("#metaSmartStatus");
+  const SmartSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SmartSpeechRecognition) {
+    smartMic.disabled = true;
+    smartMic.textContent = "Microfone indisponível neste navegador";
+    smartStatus.textContent = "Você pode continuar usando a pesquisa ampliada digitando normalmente.";
+  } else {
+    let smartRecognition = null;
+    let smartListening = false;
+    smartMic.addEventListener("click", () => {
+      if (smartListening && smartRecognition) { smartRecognition.stop(); return; }
+      try {
+        smartRecognition = new SmartSpeechRecognition();
+        smartRecognition.lang = "pt-BR";
+        smartRecognition.continuous = false;
+        smartRecognition.interimResults = true;
+        let spoken = "";
+        smartRecognition.onstart = () => {
+          smartListening = true;
+          smartMic.classList.add("listening");
+          smartMic.innerHTML = "■ <span>Ouvindo... toque para parar</span>";
+          smartStatus.textContent = "Diga o nicho, formato digital e limite de preço que deseja pesquisar.";
+        };
+        smartRecognition.onresult = event => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const phrase = event.results[i][0].transcript;
+            if (event.results[i].isFinal) spoken += phrase;
+            else interim += phrase;
+          }
+          const phrase = (spoken || interim).trim();
+          if (phrase) smartStatus.textContent = "Entendi: " + phrase;
+        };
+        smartRecognition.onerror = event => {
+          smartStatus.textContent = event.error === "not-allowed"
+            ? "Permita o acesso ao microfone nas configurações do navegador."
+            : event.error === "no-speech" ? "Não detectei fala. Toque no microfone e tente novamente."
+            : "Não foi possível reconhecer a fala. Use a pesquisa digitada abaixo.";
+        };
+        smartRecognition.onend = () => {
+          smartListening = false;
+          smartMic.classList.remove("listening");
+          smartMic.innerHTML = "🎙 <span>Falar com a busca inteligente</span>";
+          if (spoken.trim()) {
+            $("#metaSmartPrompt").value = spoken.trim();
+            $("#metaSmartSearch").click();
+          } else if (!smartStatus.textContent.startsWith("Permita") && !smartStatus.textContent.startsWith("Não foi possível")) {
+            smartStatus.textContent = "Nenhum comando foi capturado. Tente novamente.";
+          }
+        };
+        smartRecognition.start();
+      } catch (error) {
+        smartStatus.textContent = "Não foi possível iniciar o microfone. Verifique a permissão do navegador.";
+      }
+    });
+  }
   $("#metaSmartSearch").onclick = () => {
     const prompt = $("#metaSmartPrompt").value.trim();
     if (!prompt) { $("#metaSmartStatus").textContent = "Descreva o nicho ou produto digital que deseja pesquisar."; return; }
@@ -185,13 +242,13 @@ function openMetaLab() {
     $("#metaNiche").value = cleaned || selectedFormats.join(" ");
     $("#metaSmartStatus").textContent = "Busca interpretada: produtos digitais" + (selectedFormats.length ? " · formatos: " + selectedFormats.join(", ") : " · todos os formatos digitais") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
-    $("#metaSmartSearch").disabled = true;
-    $("#metaSmartSearch").textContent = "Pesquisando...";
+    $("#metaSmartMic").disabled = true;
+    $("#metaSmartMic").textContent = "Interpretando e pesquisando...";
     $("#metaSearch").click();
     const wait = () => {
       if ($("#metaSearch").disabled) { setTimeout(wait, 250); return; }
-      $("#metaSmartSearch").disabled = false;
-      $("#metaSmartSearch").textContent = "Interpretar e pesquisar";
+      $("#metaSmartMic").disabled = false;
+      $("#metaSmartMic").innerHTML = "🎙 <span>Falar com a busca inteligente</span>";
     };
     setTimeout(wait, 250);
   };
