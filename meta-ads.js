@@ -130,6 +130,7 @@ function openMetaLab() {
     });
   }
   let resultData = null;
+  let smartFilters = null;
   let searchBatch = 0;
   let visibleOpportunityCount = 5;
   let historyCleared = false;
@@ -172,6 +173,7 @@ function openMetaLab() {
       ["software", "softwares"], ["microsite", "microsites"], ["ferramenta", "ferramentas digitais"], ["kit digital", "kits digitais"]
     ];
     const selectedFormats = formats.filter(([key]) => normalized.includes(key)).map(([,label]) => label);
+    smartFilters = { maxPrice, formats: selectedFormats };
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\\s*(?:de\\s*)?r?\\$?\\s*\\d{1,5}(?:[,.]\\d{1,2})?/ig, "")
       .replace(/\\b(no brasil|brasil|anunciados? no brasil|produto(s)? digital(is)?)\\b/ig, "")
@@ -235,11 +237,16 @@ function openMetaLab() {
   };
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
-    const opportunities = (data.opportunities || []).filter(o => !minDays || Number(o.max_days_running || 0) >= minDays).slice(0,limit);
+    const digitalText = item => [item.title,item.headline,item.text,item.advertiser,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
+    const digitalTerms = /\\b(pdf|e-?book|ebook|curso|aula|treinamento|planner|template|apostila|guia digital|material digital|kit digital|aplicativo|app|software|microsite|plataforma|ferramenta online|infoproduto|download|acesso online)\\b/i;
+    const physicalTerms = /\\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\\b/i;
+    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\\$\\s?([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const raw = matches[matches.length-1][1].replace(/\\./g,"").replace(",","."); const value = Number(raw); return Number.isFinite(value) ? value : null; };
+    const passesSmart = item => { if (!smartFilters) return true; const textValue=digitalText(item); if (!digitalTerms.test(textValue) || physicalTerms.test(textValue)) return false; if (smartFilters.formats.length && !smartFilters.formats.some(f => { const key=f.toLowerCase(); return textValue.includes(key.split(" ")[0]) || (key==="e-book" && /ebook|e-book/i.test(textValue)) || (key==="aplicativos" && /\\bapp\\b|aplicativo/i.test(textValue)); })) return false; if (smartFilters.maxPrice !== null) { const price=priceOf(item); if (price===null || price>smartFilters.maxPrice) return false; } return true; };
+    const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
-    $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa).";
-    const ads = data.ads_preview || [];
+    $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
+    const ads = (data.ads_preview || []).filter(passesSmart);
     const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
     const adsHtml = filteredAds.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
