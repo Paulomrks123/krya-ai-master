@@ -55,12 +55,7 @@ function openMetaLab() {
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
     <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. Para conferir a consulta diretamente na Biblioteca oficial da Meta, use o atalho de verificação após pesquisar. Os resultados da AdLib podem diferir dos exibidos pela Meta.</p>
-    <section class="meta-smart-top" aria-label="Busca inteligente">
-      <h3>✦ BUSCA INTELIGENTE</h3>
-      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre produtos digitais low ticket, de diferentes nichos, entre R$ 19,90 e R$ 97, com anúncios ativos e sinais de comercialização."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="meta-smart-interpret" id="metaSmartSearch">Interpretar busca</button></div>
-      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Digite seu pedido ou use o microfone. Confira a interpretação antes de pesquisar.</div>
-    </section>
+
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
@@ -69,6 +64,12 @@ function openMetaLab() {
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
       <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button><button type="button" class="primary" id="metaSearch">Pesquisar anúncios</button></div>
     </div>
+    <section class="meta-smart-top" aria-label="Busca inteligente">
+      <h3>✦ BUSCA INTELIGENTE</h3>
+      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre produtos digitais low ticket, de diferentes nichos, entre R$ 19,90 e R$ 97, com anúncios ativos e sinais de comercialização."></textarea>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="meta-smart-interpret" id="metaSmartSearch">Interpretar busca</button></div>
+      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Digite seu pedido ou use o microfone. Confira a interpretação antes de pesquisar.</div>
+    </section>
     <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original. A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro.</div>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
