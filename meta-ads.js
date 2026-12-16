@@ -267,7 +267,7 @@ function openMetaLab() {
       .replace(/\b(por exemplo|exemplo|tipo|como|ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
     $("#metaCategory").value = "digital";
-    $("#metaNiche").value = cleaned || selectedFormats[0] || "produtos digitais";
+    $("#metaNiche").value = cleaned.length <= 45 ? (cleaned || selectedFormats[0] || "") : "";
     $("#metaSmartStatus").textContent = "Busca interpretada: " + (selectedFormats.length ? selectedFormats.join(", ") : "produtos digitais") + (lowTicket ? " · low ticket até R$ 97,00 (exige preço identificável)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
@@ -352,7 +352,7 @@ function openMetaLab() {
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
-    const ads = (data.ads_preview || []).filter(passesSmart);
+    const ads = data.ads_preview || [];
     const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
     visibleAds = filteredAds;
     const adsHtml = filteredAds.map((ad, adIndex) => {
@@ -362,7 +362,7 @@ function openMetaLab() {
       return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
     }).join("");
     const emptyMessage = ads.length === 0
-      ? '<p class="meta-warning">A pesquisa foi processada, mas a fonte não retornou anúncios para esses termos. Tente outra palavra-chave ou categoria.</p>'
+      ? '<p class="meta-warning">A AdLib informou o total coletado, mas não entregou prévias de anúncios para exibição nesta resposta. Verifique o retorno da fonte ou tente uma nova consulta.</p>'
       : '<p class="meta-warning">Nenhum anúncio correspondeu ao filtro de atividade escolhido. Selecione “Todos os anúncios ativos” para ampliar a busca.</p>';
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
     const adSection = '<div class="meta-subtitle">ANÚNCIOS ENCONTRADOS · '+filteredAds.length+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
