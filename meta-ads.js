@@ -327,10 +327,27 @@ function openMetaLab() {
   }
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
-    const digitalText = item => [item.title,item.headline,item.text,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
-    const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
-    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const first = matches[0][1]; const value = Number(first.replace(/\./g,"").replace(",",".")); return Number.isFinite(value) ? value : null; };
+    const digitalText = item => [item.title,item.headline,item.text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
+    const digitalTerms = /\\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\\b/i;
+    const physicalTerms = /\\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\\b/i;
+    // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
+    // renda extra, descontos e promessas financeiras não podem virar preço do produto.
+    const priceOf = item => {
+      const textValue = digitalText(item);
+      const matches = [...textValue.matchAll(/R\\$\\s?([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)];
+      const candidates = matches.map(match => {
+        const startAt = match.index || 0;
+        const before = textValue.slice(Math.max(0,startAt-75),startAt);
+        const after = textValue.slice(startAt+match[0].length,startAt+match[0].length+35);
+        if (/\\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|desconto|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\\b/i.test(before+" "+after)) return null;
+        const hasPurchaseCue = /\\b(por apenas|por s[oó]|apenas|pre[cç]o|valor|custa|custa apenas|adquira por|compre por|oferta por|acesso por|de)\\s*$/i.test(before);
+        if (!hasPurchaseCue) return null;
+        const value = Number(match[1].replace(/\\./g,"").replace(",","."));
+        return Number.isFinite(value) && value > 0 ? {value, startAt} : null;
+      }).filter(Boolean);
+      const finalPrice = candidates.filter(x => /\\bpor\\s*$/i.test(textValue.slice(Math.max(0,x.startAt-18),x.startAt))).pop();
+      return (finalPrice || candidates[candidates.length-1])?.value ?? null;
+    };
     const passesSmart = item => {
       if (!smartFilters) return true;
       const textValue = digitalText(item);
@@ -367,7 +384,8 @@ function openMetaLab() {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const isEligible = eligibleAdIds.has(String(ad.id || ad.url || ""));
-      const statusLabel = isEligible ? "Atende aos filtros atuais" : "Coletado · não atende a todos os filtros";
+      const missingPrice = !!(smartFilters && (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) && priceOf(ad) === null);
+      const statusLabel = isEligible ? "Atende aos filtros atuais" : missingPrice ? "Preço não identificado · conferir página de destino" : "Coletado · não atende a todos os filtros";
       const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
       return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Estudar agora ↗</button></div></div></article>';
@@ -513,8 +531,9 @@ function openMetaLab() {
     }
   });
   $("#metaAnalyze").onclick = () => {
-    if (!resultData || (resultData.opportunities || []).length < 3) return;
-    const opportunities = resultData.opportunities.slice(0,5);
+    if (!resultData || visibleOpportunities.length < 3) return;
+    // A análise recebe somente oportunidades aprovadas pelos filtros atualmente exibidos.
+    const opportunities = visibleOpportunities.slice(0,5);
     const evidence = opportunities.map((o,i) => [
       "OPORTUNIDADE "+(i+1), "Produto/oferta inferida: "+o.title,
       "Anunciante: "+o.advertiser+" (ID: "+o.advertiser_id+")",
