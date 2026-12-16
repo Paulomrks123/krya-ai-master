@@ -259,16 +259,22 @@ function openMetaLab() {
     const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket)\b|\bticket baixo\b/i.test(normalized);
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
     smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket, requireDigital: explicitDigital };
-    // Preserve o assunto solicitado. Remova apenas comandos e limites, nunca o nicho/termo.
+    // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
+    // Variações comuns de digitação/ditado também são reconhecidas como intenção.
+    const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, " ")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
+      .replace(intentOnly, " ")
+      .replace(/\b(produtos? digitais?|infoprodutos?)\b/ig, " ")
       .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
-    // Nunca substitua uma consulta desconhecida por uma categoria genérica.
-    $("#metaNiche").value = cleaned || prompt;
+    // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
+    // O backend então executa o modo amplo com termos de produtos digitais.
+    $("#metaNiche").value = cleaned;
     if (explicitDigital) $("#metaCategory").value = "digital";
-    $("#metaSmartStatus").textContent = "Busca interpretada: " + $("#metaNiche").value + (lowTicket ? " · low ticket até R$ 97,00 (preço precisa ser identificado)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". O assunto informado será pesquisado sem substituição por categoria genérica. Os filtros manuais continuam editáveis.";
+    const interpretedSubject = cleaned || (lowTicket ? "modo amplo: produtos digitais e ofertas de baixo ticket" : "modo amplo: descoberta de produtos");
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · critério low ticket até R$ 97,00" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
