@@ -151,7 +151,7 @@ function openMetaLab() {
       $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
       resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
-        const term = $("#metaNiche").value.trim() || resultData.searched_terms?.[0] || ""; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
+        const term = $("#metaNiche").value.trim() || "produtos digitais"; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
         $("#metaOfficialLink").href = u.toString(); $("#metaOfficialCheck").style.display = "block"; render(resultData, visibleOpportunityCount);
         $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus resultados continuam guardados neste dispositivo."; 
@@ -303,7 +303,7 @@ function openMetaLab() {
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
       resultData = data; historyCleared = false; searchBatch = 0; visibleOpportunityCount = 5;
-      const officialTerm = $("#metaNiche").value.trim() || data.searched_terms?.[0] || "";
+      const officialTerm = $("#metaNiche").value.trim() || "produtos digitais";
       const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
       verifiedUrl.searchParams.set("active_status", "active");
       verifiedUrl.searchParams.set("ad_type", "ALL");
