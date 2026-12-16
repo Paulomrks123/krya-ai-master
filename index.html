@@ -504,7 +504,7 @@ button{ -webkit-tap-highlight-color:transparent }
   <div class="config-fields">
    <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-3.5-flash-lite" value="gemini-3.5-flash-lite"></div>
    <div class="field"><label for="apiLabel">NOME DA CONFIGURAÇÃO</label><input id="apiLabel" placeholder="Ex.: IA principal" value="Gemini principal"></div>
-   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" placeholder="Para OpenAI, cole sua chave sk-..."><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
+   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" readonly placeholder="Para OpenAI, cole sua chave sk-..."><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
    <div class="field full" id="endpointField" hidden><label for="apiEndpoint">ENDPOINT / URL BASE</label><input id="apiEndpoint" placeholder="Ex.: http://localhost:11434"></div>
   </div>
   <div class="security-note"><strong>Proteção da chave:</strong> Gemini e Groq continuam usando os Secrets do Supabase. Para OpenAI, a chave digitada fica somente na memória desta aba e é enviada por HTTPS à Edge Function autenticada. Ela não é salva no banco, no histórico ou no código. Ao atualizar a página, será necessário digitá-la novamente.</div>
