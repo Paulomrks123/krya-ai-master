@@ -178,9 +178,9 @@ function openMetaLab() {
     const selectedFormats = formats.filter(([key]) => normalized.includes(key)).map(([,label]) => label);
     smartFilters = { maxPrice, formats: selectedFormats };
     const cleaned = prompt
-      .replace(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\\s*(?:de\\s*)?r?\\$?\\s*\\d{1,5}(?:[,.]\\d{1,2})?/ig, "")
-      .replace(/\\b(no brasil|brasil|anunciados? no brasil|produto(s)? digital(is)?)\\b/ig, "")
-      .replace(/\\s+/g, " ").replace(/[,.]$/, "").trim();
+      .replace(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, "")
+      .replace(/\b(no brasil|brasil|anunciados? no brasil|produto(s)? digital(is)?)\b/ig, "")
+      .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
     $("#metaCategory").value = "digital";
     $("#metaNiche").value = cleaned || selectedFormats.join(" ");
     $("#metaSmartStatus").textContent = "Busca interpretada: produtos digitais" + (selectedFormats.length ? " · formatos: " + selectedFormats.join(", ") : " · todos os formatos digitais") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
