@@ -256,13 +256,13 @@ function openMetaLab() {
       [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    const lowTicket = /\blow[ -]?ticket\b|\bticket baixo\b/i.test(normalized);
+    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket)\b|\bticket baixo\b/i.test(normalized);
     smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket };
     const cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, "")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, "")
       .replace(/\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|para mim|pra mim)\b/ig, "")
-      .replace(/\b(no brasil|brasil|anunciados? no brasil|produtos? digitais?|low ticket|low-ticket|ticket baixo|valor máximo|preço máximo)\b/ig, "")
+      .replace(/\b(no brasil|brasil|anunciados? no brasil|produtos? digitais?|low[ -]?(?:ticket|tckt|tiket)|ticket baixo|valor máximo|preço máximo)\b/ig, "")
       .replace(/\b(cursos?|treinamentos?|pdfs?|apostilas?|e-?books?|planners?|templates?|aplicativos?|apps?|softwares?|microsites?|micro sites?|ferramentas? digitais?|kits? digitais?)\b/ig, "")
       .replace(/\b(por exemplo|exemplo|tipo|como|ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
@@ -353,7 +353,7 @@ function openMetaLab() {
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const ads = data.ads_preview || [];
-    const filteredAds = ads.filter(ad => !minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays));
+    const filteredAds = ads.filter(ad => (!minDays || (Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
     visibleAds = filteredAds;
     const adsHtml = filteredAds.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
