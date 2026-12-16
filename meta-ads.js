@@ -168,7 +168,7 @@ function openMetaLab() {
     const prompt = $("#metaSmartPrompt").value.trim();
     if (!prompt) { $("#metaSmartStatus").textContent = "Descreva o nicho ou produto digital que deseja pesquisar."; return; }
     const normalized = prompt.toLowerCase();
-    const priceMatch = normalized.match(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\\s*(?:de\\s*)?r?\\$?\\s*(\\d{1,5})(?:[,.](\\d{1,2}))?/i);
+    const priceMatch = normalized.match(/(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo)\s*(?:de\s*)?r?\$?\s*(\d{1,5})(?:[,.](\d{1,2}))?/i);
     const maxPrice = priceMatch ? Number(priceMatch[1] + (priceMatch[2] ? "." + priceMatch[2] : "")) : null;
     const formats = [
       ["curso", "curso online"], ["treinamento", "treinamento online"], ["pdf", "PDF"], ["ebook", "e-book"], ["e-book", "e-book"],
@@ -244,10 +244,10 @@ function openMetaLab() {
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.advertiser,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\\b(pdf|e-?book|ebook|curso|aula|treinamento|planner|template|apostila|guia digital|material digital|kit digital|aplicativo|app|software|microsite|plataforma|ferramenta online|infoproduto|download|acesso online)\\b/i;
-    const physicalTerms = /\\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\\b/i;
-    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\\$\\s?([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const raw = matches[matches.length-1][1].replace(/\\./g,"").replace(",","."); const value = Number(raw); return Number.isFinite(value) ? value : null; };
-    const passesSmart = item => { if (!smartFilters) return true; const textValue=digitalText(item); if (!digitalTerms.test(textValue) || physicalTerms.test(textValue)) return false; if (smartFilters.formats.length && !smartFilters.formats.some(f => { const key=f.toLowerCase(); return textValue.includes(key.split(" ")[0]) || (key==="e-book" && /ebook|e-book/i.test(textValue)) || (key==="aplicativos" && /\\bapp\\b|aplicativo/i.test(textValue)); })) return false; if (smartFilters.maxPrice !== null) { const price=priceOf(item); if (price===null || price>smartFilters.maxPrice) return false; } return true; };
+    const digitalTerms = /\b(pdf|e-?book|ebook|curso|aula|treinamento|planner|template|apostila|guia digital|material digital|kit digital|aplicativo|app|software|microsite|plataforma|ferramenta online|infoproduto|download|acesso online)\b/i;
+    const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
+    const priceOf = item => { const textValue = digitalText(item); const matches = [...textValue.matchAll(/R\$\s?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:,[0-9]{2})?)/gi)]; if (!matches.length) return null; const raw = matches[matches.length-1][1].replace(/\./g,"").replace(",","."); const value = Number(raw); return Number.isFinite(value) ? value : null; };
+    const passesSmart = item => { if (!smartFilters) return true; const textValue=digitalText(item); if (!digitalTerms.test(textValue) || physicalTerms.test(textValue)) return false; if (smartFilters.formats.length && !smartFilters.formats.some(f => { const key=f.toLowerCase(); return textValue.includes(key.split(" ")[0]) || (key==="e-book" && /ebook|e-book/i.test(textValue)) || (key==="aplicativos" && /\bapp\b|aplicativo/i.test(textValue)); })) return false; if (smartFilters.maxPrice !== null) { const price=priceOf(item); if (price===null || price>smartFilters.maxPrice) return false; } return true; };
     const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
