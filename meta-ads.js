@@ -246,16 +246,19 @@ function openMetaLab() {
       [/\be-?books?\b/, "e-book"],
       [/\bplanners?\b/, "planner digital"],
       [/\btemplates?\b|\bmodelos? prontos?\b/, "templates"],
+      [/\bbibliotecas? de? prompts?\b|\bprompts? (?:de? )?ia\b|\bcoleção de prompts?\b/, "biblioteca de prompts"],
+      [/\bpacotes? de? ferramentas?\b|\bkits? de? ferramentas?\b|\bferramentas? de? ia\b/, "pacote de ferramentas"],
       [/\baplicativos?\b|\bapps?\b/, "aplicativos"],
       [/\bsoftwares?\b|\bsistemas?\b/, "softwares"],
       [/\bplanilhas?\b|\bspreadsheets?\b/, "planilhas"],
-      [/\bferramentas? de?\s*ia\b|\binteligência artificial\b/, "ferramentas de IA"],
       [/\bmicrosites?\b|\bmicro sites?\b/, "microsites"],
       [/\bferramentas? digitais?\b/, "ferramentas digitais"],
-      [/\bkits? digitais?\b/, "kits digitais"],
+      [/\bkits? digitais?\b|\bkits? premium\b/, "kits digitais"],
       [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
-    const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
+    const detectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
+    const lowTicketFormats = ["planner digital", "PDF", "templates", "biblioteca de prompts", "pacote de ferramentas", "curso online", "kits digitais"];
+    const selectedFormats = lowTicket ? [...new Set([...lowTicketFormats, ...detectedFormats])] : detectedFormats;
     const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket|tictet)\b|\bticket baixo\b|\bbaixo ticket\b/i.test(normalized);
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
     const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
@@ -366,7 +369,7 @@ function openMetaLab() {
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
+    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
     const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
@@ -404,6 +407,11 @@ function openMetaLab() {
         if (key === "curso online") return /\bcursos?\b|\btreinamentos?\b|\baulas? online\b/i.test(textValue);
         if (key === "pdf") return /\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/i.test(textValue);
         if (key === "e-book") return /\be-?books?\b/i.test(textValue);
+        if (key === "planner digital") return /\bplanners?\b/i.test(textValue);
+        if (key === "templates") return /\btemplates?\b|\bmodelos? prontos?\b/i.test(textValue);
+        if (key === "biblioteca de prompts") return /\bbibliotecas? de? prompts?\b|\bprompts? (?:de? )?ia\b|\bcoleção de prompts?\b/i.test(textValue);
+        if (key === "pacote de ferramentas") return /\bpacotes? de? ferramentas?\b|\bkits? de? ferramentas?\b|\bferramentas? de? ia\b/i.test(textValue);
+        if (key === "kits digitais") return /\bkits? digitais?\b|\bkits? premium\b/i.test(textValue);
         if (key === "aplicativos") return /\bapps?\b|\baplicativos?\b/i.test(textValue);
         return textValue.includes(key.split(" ")[0]);
       })) return false;
