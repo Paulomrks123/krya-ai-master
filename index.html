@@ -495,18 +495,19 @@ button{ -webkit-tap-highlight-color:transparent }
  <section class="config-window">
   <div class="config-title"><div><div class="eyebrow">CENTRAL DE INTEGRAÇÕES</div><h2 id="configHeading">Configurações de APIs</h2><p>Adicione provedores de IA e escolha qual será usado pelo escritório. Comece com opções gratuitas.</p></div><button class="close-btn" id="configClose" aria-label="Fechar configurações">×</button></div>
   <div class="config-grid">
-   <div class="provider-card selected"><label><input type="radio" name="provider" value="gemini" checked> Google Gemini</label><p>API com faixa gratuita sujeita a limites e disponibilidade do modelo.</p></div>
+   <div class="provider-card selected"><label><input type="radio" name="provider" value="gemini" checked> Google Gemini</label><p>Provedor atual. Continua funcionando como antes.</p></div>
    <div class="provider-card"><label><input type="radio" name="provider" value="groq"> Groq</label><p>Inferência rápida; plano gratuito sujeito a limites de uso.</p></div>
+   <div class="provider-card"><label><input type="radio" name="provider" value="openai"> OpenAI API</label><p>Use sua própria chave e escolha o modelo da OpenAI. Cobrança direta na sua conta OpenAI.</p></div>
    <div class="provider-card"><label><input type="radio" name="provider" value="ollama" disabled> Ollama local · em breve</label><p>Modelos executados no seu próprio computador, sem chave de API.</p></div>
    <div class="provider-card"><label><input type="radio" name="provider" value="custom" disabled> Outro provedor · em breve</label><p>Configure endpoint e modelo de uma API compatível.</p></div>
   </div>
   <div class="config-fields">
    <div class="field"><label for="apiModel">MODELO</label><input id="apiModel" placeholder="Ex.: gemini-3.5-flash-lite" value="gemini-3.5-flash-lite"></div>
    <div class="field"><label for="apiLabel">NOME DA CONFIGURAÇÃO</label><input id="apiLabel" placeholder="Ex.: IA principal" value="Gemini principal"></div>
-   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" readonly placeholder="Configure a chave somente nos Secrets do Supabase"><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
+   <div class="field full" id="keyField"><label for="apiKey">CHAVE DE API</label><div class="key-wrap"><input id="apiKey" type="password" autocomplete="off" placeholder="Para OpenAI, cole sua chave sk-..."><button class="secondary-btn" type="button" id="toggleKey">Mostrar</button></div></div>
    <div class="field full" id="endpointField" hidden><label for="apiEndpoint">ENDPOINT / URL BASE</label><input id="apiEndpoint" placeholder="Ex.: http://localhost:11434"></div>
   </div>
-  <div class="security-note"><strong>Proteção da sua chave:</strong> o navegador não armazena nem envia chaves digitadas aqui. Configure a chave no Supabase, em Edge Functions → Secrets. O executor usa esse segredo no servidor.</div>
+  <div class="security-note"><strong>Proteção da chave:</strong> Gemini e Groq continuam usando os Secrets do Supabase. Para OpenAI, a chave digitada fica somente na memória desta aba e é enviada por HTTPS à Edge Function autenticada. Ela não é salva no banco, no histórico ou no código. Ao atualizar a página, será necessário digitá-la novamente.</div>
   <div class="config-actions"><button class="secondary-btn" type="button" id="configCancel" style="padding:10px 14px">Fechar</button><button class="primary" type="button" id="prepareApi" style="padding:10px 16px">Preparar integração</button></div>
   <div class="config-status" id="configStatus" role="status">Nenhum provedor conectado. Selecione uma opção para preparar a integração.</div>
  </section>
@@ -532,10 +533,12 @@ document.getElementById('configCancel').addEventListener('click',closeConfig);
 configBackdrop.addEventListener('click',e=>{if(e.target===configBackdrop)closeConfig()});
 document.querySelectorAll('input[name="provider"]').forEach(r=>r.addEventListener('change',()=>{
  document.querySelectorAll('.provider-card').forEach(c=>c.classList.toggle('selected',c.querySelector('input').checked));
- const local=r.value==='ollama';document.getElementById('keyField').hidden=local;document.getElementById('endpointField').hidden=!local&&r.value!=='custom';
+ const local=r.value==='ollama',key=document.getElementById('apiKey');document.getElementById('keyField').hidden=local;document.getElementById('endpointField').hidden=!local&&r.value!=='custom';
+ if(key){key.readOnly=r.value!=='openai';key.placeholder=r.value==='openai'?'Cole sua chave OpenAI (sk-...)':'Chave gerenciada nos Secrets do Supabase';if(r.value!=='openai')key.value=''}
  const model=document.getElementById('apiModel'),label=document.getElementById('apiLabel');
  if(r.value==='gemini'){model.value='gemini-3.5-flash-lite';label.value='Gemini principal'}
  if(r.value==='groq'){model.value='llama-3.3-70b-versatile';label.value='Groq principal'}
+ if(r.value==='openai'){model.value='gpt-6.3-astra';label.value='OpenAI principal'}
  if(r.value==='ollama'){model.value='llama3.2';label.value='Ollama local';document.getElementById('apiEndpoint').value='http://localhost:11434'}
  if(r.value==='custom'){model.value='';label.value='Outro provedor'}
 }));
@@ -544,6 +547,6 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 
 
 </script>
-<script type="module" src="./app.js?v=20261216-86"></script>
+<script type="module" src="./app.js?v=20261216-87"></script>
 <script type="module" src="./meta-ads.js?v=20261215-24"></script>
 </body></html>
