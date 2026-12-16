@@ -256,9 +256,9 @@ function openMetaLab() {
       [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket)\b|\bticket baixo\b/i.test(normalized);
+    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket|tictet)\b|\bticket baixo\b|\bbaixo ticket\b/i.test(normalized);
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
-    smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket, requireDigital: explicitDigital };
+    smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket, requireDigital: explicitDigital || lowTicket || $("#metaCategory").value === "digital" };
     // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
@@ -267,13 +267,13 @@ function openMetaLab() {
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
       .replace(intentOnly, " ")
       .replace(/\b(produtos? digitais?|infoprodutos?)\b/ig, " ")
-      .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\b/ig, " ")
+      .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil|ofertas?|promoções?|promocoes?|produtos?)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
     // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
     // O backend então executa o modo amplo com termos de produtos digitais.
     $("#metaNiche").value = cleaned;
-    if (explicitDigital) $("#metaCategory").value = "digital";
-    const interpretedSubject = cleaned || (lowTicket ? "modo amplo: produtos digitais e ofertas de baixo ticket" : "modo amplo: descoberta de produtos");
+    if (explicitDigital || lowTicket || selectedFormats.length) $("#metaCategory").value = "digital";
+    const interpretedSubject = cleaned || (lowTicket || explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
     $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · critério low ticket até R$ 97,00" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
@@ -327,7 +327,7 @@ function openMetaLab() {
   }
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
-    const digitalText = item => [item.title,item.headline,item.text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
+    const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
     const digitalTerms = /\\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\\b/i;
     const physicalTerms = /\\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\\b/i;
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
