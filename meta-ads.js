@@ -326,6 +326,24 @@ function openMetaLab() {
       button.disabled = false; button.textContent = "⌕ BUSCAR ANÚNCIOS";
     }
   }
+  function adUniqueKey(ad) {
+    const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+    const advertiser = normalize(ad.advertiser || ad.advertiser_name);
+    const headline = normalize(ad.headline || ad.title);
+    const body = normalize(ad.text || ad.offer_text || ad.description);
+    const destination = normalize(ad.landing_url || ad.domain);
+    const creative = [advertiser, headline, body, destination].filter(Boolean).join("|");
+    return creative.length > advertiser.length + 4 ? creative : String(ad.id || ad.url || "");
+  }
+  function uniqueAds(items) {
+    const seen = new Set();
+    return (Array.isArray(items) ? items : []).filter(ad => {
+      const key = adUniqueKey(ad);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
   function render(data, limit = 5) {
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
@@ -381,11 +399,13 @@ function openMetaLab() {
     $("#metaLabStatus").textContent = "Consulta concluída. " + data.total_ads_collected + " anúncios únicos coletados em " + (data.searches || []).length + " páginas consultadas.";
     $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
+    // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
+    const uniqueCollectedAds = uniqueAds(collectedAds);
     // Na categoria Produtos digitais, as prévias também devem ser exclusivas de digitais.
     const digitalOnly = $("#metaCategory").value === "digital" || !!smartFilters?.requireDigital;
     // A Edge Function já aplica a classificação digital com os campos completos do anúncio.
     // Não repetir um segundo classificador parcial no navegador, que descartava prévias válidas.
-    const ads = collectedAds;
+    const ads = uniqueCollectedAds;
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad));
     // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
@@ -436,7 +456,7 @@ function openMetaLab() {
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
       const key = o => String(o.advertiser_id || "") + "|" + String(o.landing_url || "") + "|" + String(o.title || "").slice(0,80);
       const known = new Set((resultData?.opportunities || []).map(key)); const additions = (data.opportunities || []).filter(o => !known.has(key(o)));
-      const adIds = new Set((resultData?.ads_preview || []).map(a => String(a.id || a.url || ""))); const moreAds = (data.ads_preview || []).filter(a => !adIds.has(String(a.id || a.url || "")));
+      const adKeys = new Set((resultData?.ads_preview || []).map(adUniqueKey)); const moreAds = uniqueAds(data.ads_preview || []).filter(a => !adKeys.has(adUniqueKey(a)));
       const collectedIds = new Set([...(resultData?.collected_ids || []), ...(data.collected_ids || [])].map(String));
       resultData = { ...resultData, ...data, opportunities: [...(resultData?.opportunities || []), ...additions], ads_preview: [...(resultData?.ads_preview || []), ...moreAds], searches: [...(resultData?.searches || []), ...(data.searches || [])], search_errors: [...(resultData?.search_errors || []), ...(data.search_errors || [])], collected_ids: [...collectedIds], total_ads_collected: collectedIds.size || Number(resultData?.total_ads_collected || 0) + Number(data.total_ads_collected || 0) };
       searchBatch = nextBatch; visibleOpportunityCount += 5; render(resultData, visibleOpportunityCount); saveLabState();
