@@ -66,7 +66,7 @@ function openMetaLab() {
     </div>
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
-      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre produtos digitais low ticket, de diferentes nichos, entre R$ 19,90 e R$ 97, com anúncios ativos e sinais de comercialização."></textarea>
+      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre infoprodutos low ticket, de diferentes nichos, entre R$ 9 e R$ 97, com anúncios ativos."></textarea>
       <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div>
       <div id="metaSmartStatus" class="meta-status" aria-live="polite">Descreva o que deseja encontrar e toque em BUSCAR ANÚNCIOS. A interpretação e a pesquisa serão automáticas.</div>
     </section>
@@ -238,8 +238,8 @@ function openMetaLab() {
     const money = value => Number(String(value).replace(/\./g, "").replace(",", "."));
     const rangeMatch = normalized.match(/r\$?\s*(\d{1,5}(?:[,.]\d{1,2})?)\s*(?:a|até|ate|e|-)\s*r?\$?\s*(\d{1,5}(?:[,.]\d{1,2})?)/i);
     const priceMatch = pricePatterns.map(pattern => normalized.match(pattern)).find(Boolean);
-    const minPrice = rangeMatch ? money(rangeMatch[1]) : null;
-    const maxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
+    const parsedMinPrice = rangeMatch ? money(rangeMatch[1]) : null;
+    const parsedMaxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
     const formats = [
       [/\bcursos?\b|\btreinamentos?\b|\baulas? online\b/, "curso online"],
       [/\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/, "PDF"],
@@ -258,7 +258,9 @@ function openMetaLab() {
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
     const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket|tictet)\b|\bticket baixo\b|\bbaixo ticket\b/i.test(normalized);
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
-    smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket, requireDigital: explicitDigital || lowTicket || $("#metaCategory").value === "digital" };
+    const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
+    const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : (lowTicket ? 97 : null);
+    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: explicitDigital || lowTicket || $("#metaCategory").value === "digital" };
     // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
@@ -274,7 +276,7 @@ function openMetaLab() {
     $("#metaNiche").value = cleaned;
     if (explicitDigital || lowTicket || selectedFormats.length) $("#metaCategory").value = "digital";
     const interpretedSubject = cleaned || (lowTicket || explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
-    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · critério low ticket até R$ 97,00" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · faixa low ticket de R$ " + minPrice.toFixed(2).replace(".", ",") + " a R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
