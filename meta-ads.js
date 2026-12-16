@@ -256,19 +256,19 @@ function openMetaLab() {
       [/\bcomunidades?\b|\bmembros?\b|\bassinaturas?\b/, "comunidades"]
     ];
     const selectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
-    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket)\b|\bticket baixo\b/i.test(normalized);
-    smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket };
+    const lowTicket = /\\blow[ -]?(?:ticket|tckt|tiket)\\b|\\bticket baixo\\b/i.test(normalized);
+    const explicitDigital = /\\b(produtos? digitais?|infoprodutos?|produto digital)\\b/i.test(normalized);
+    smartFilters = { minPrice, maxPrice: maxPrice !== null ? maxPrice : (lowTicket ? 97 : null), formats: selectedFormats, lowTicket, requireDigital: explicitDigital };
+    // Preserve o assunto solicitado. Remova apenas comandos e limites, nunca o nicho/termo.
     const cleaned = prompt
-      .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, "")
-      .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, "")
-      .replace(/\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|para mim|pra mim)\b/ig, "")
-      .replace(/\b(no brasil|brasil|anunciados? no brasil|produtos? digitais?|low[ -]?(?:ticket|tckt|tiket)|ticket baixo|valor máximo|preço máximo)\b/ig, "")
-      .replace(/\b(cursos?|treinamentos?|pdfs?|apostilas?|e-?books?|planners?|templates?|aplicativos?|apps?|softwares?|microsites?|micro sites?|ferramentas? digitais?|kits? digitais?)\b/ig, "")
-      .replace(/\b(por exemplo|exemplo|tipo|como|ou|de|até|ate|com|no máximo|no maximo|por)\b/ig, " ")
-      .replace(/\s+/g, " ").replace(/[,.]$/, "").trim();
-    $("#metaCategory").value = "digital";
-    $("#metaNiche").value = cleaned.length <= 45 ? (cleaned || selectedFormats[0] || (lowTicket ? "infoproduto" : "")) : "";
-    $("#metaSmartStatus").textContent = "Busca interpretada: " + (selectedFormats.length ? selectedFormats.join(", ") : "produtos digitais") + (lowTicket ? " · low ticket até R$ 97,00 (exige preço identificável)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". Os filtros manuais continuam editáveis.";
+      .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\\s*(?:de\\s*)?r?\\$?\\s*\\d{1,5}(?:[,.]\\d{1,2})?\\s*(?:reais)?/ig, " ")
+      .replace(/r\\$\\s*\\d{1,5}(?:[,.]\\d{1,2})?\\s*(?:reais)?\\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
+      .replace(/\\b(busque|buscar|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|para mim|pra mim|anúncios? ativos?|anuncios? ativos?|no brasil|brasil)\\b/ig, " ")
+      .replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
+    // Nunca substitua uma consulta desconhecida por uma categoria genérica.
+    $("#metaNiche").value = cleaned || prompt;
+    if (explicitDigital) $("#metaCategory").value = "digital";
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + $("#metaNiche").value + (lowTicket ? " · low ticket até R$ 97,00 (preço precisa ser identificado)" : "") + (maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". O assunto informado será pesquisado sem substituição por categoria genérica. Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
@@ -328,7 +328,7 @@ function openMetaLab() {
     const passesSmart = item => {
       if (!smartFilters) return true;
       const textValue = digitalText(item);
-      if (!digitalTerms.test(textValue) || physicalTerms.test(textValue)) return false;
+      if (smartFilters.requireDigital && (!digitalTerms.test(textValue) || physicalTerms.test(textValue))) return false;
       if (smartFilters.formats.includes("aplicativos") && !/\b(apps?|aplicativos?|software|plataforma de aplicativo)\b/i.test(textValue)) return false;
       if (smartFilters.formats.includes("softwares") && !/\b(softwares?|programas? online|sistemas? online)\b/i.test(textValue)) return false;
       if (smartFilters.formats.length && !smartFilters.formats.some(format => {
