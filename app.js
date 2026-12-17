@@ -30,35 +30,23 @@ async function openAgentCardWhenReady(card){
  }
 }
 function kryaFindInteractiveCard(event){
- const path=typeof event.composedPath==="function"?event.composedPath():[];
- for(const node of path){
-  if(node instanceof Element){
-   const found=node.closest(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]");
-   if(found)return found;
-  }
- }
  const target=event.target instanceof Element?event.target:event.target?.parentElement;
- return target?.closest?.(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]")||null;
+ return target?.closest?.(".agent[data-agent-key]")||null;
 }
-function kryaActivateCard(card,source="click"){
- if(!card)return;
- if(card.matches(".agent[data-agent-key]")){openAgentCardWhenReady(card);return}
- if(card.matches(".master")){openAgent("Mestre KRYA");return}
- if(card.matches(".metric")){
-  const index=[...card.parentElement.children].indexOf(card);
-  ([()=>history(),()=>library(),()=>history(),()=>usage()][index]||(()=>{}))();
- }
+/* Um único caminho para abrir agentes. Mestre e indicadores são tratados pelo despachante global abaixo. */
+function kryaActivateCard(card){
+ if(card?.matches(".agent[data-agent-key]"))openAgentCardWhenReady(card);
 }
-/* Não cancelar o evento: controles internos e o click sintético do Android continuam funcionando. */
+/* Não cancelar o evento: preserva controles internos e o click sintético do Android. */
 document.addEventListener("click",event=>{
  const card=kryaFindInteractiveCard(event);
- if(!card||card.matches("[data-open-meta-flow]"))return;
+ if(!card)return;
  const target=event.target instanceof Element?event.target:event.target?.parentElement;
  if(target?.closest?.("button,a,input,textarea,select,[data-no-agent-open]"))return;
- kryaActivateCard(card,"click");
+ kryaActivateCard(card);
 },true);
 const kryaMobileCardStyle=document.createElement("style");
-kryaMobileCardStyle.textContent='.agent[data-agent-key],.master,.metric{cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.2)}.agent[data-agent-key]{position:relative}.agent[data-agent-key]>*{pointer-events:none}.agent[data-agent-key] button,.agent[data-agent-key] a,.agent[data-agent-key] input{pointer-events:auto}.agent[data-agent-key][aria-busy="true"]{opacity:.72;filter:saturate(.7)}';
+kryaMobileCardStyle.textContent='.agent[data-agent-key],.master,.metric{cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.2)}.agent[data-agent-key]{position:relative}.agent[data-agent-key][aria-busy="true"]{opacity:.72;filter:saturate(.7)}';
 document.head.append(kryaMobileCardStyle);
 
 function cleanAgentOpening(value){return String(value||"").replace(/^\\s*(?:ESTUDO\\s+DE\\s+MATERIAL\\s+DA\\s+BIBLIOTECA\\s+DE\\s+ANÚNCIOS\\s+META|ESTUDO\\s+ESTRATÉGICO\\s+COMPLETO\\s+DA\\s+BIBLIOTECA)\\s*(?:[—–:|\\-]\\s*)?/i,"").trimStart()}
