@@ -254,7 +254,7 @@ function openMetaLab() {
     const priceMatch = pricePatterns.map(pattern => normalized.match(pattern)).find(Boolean);
     const parsedMinPrice = rangeMatch ? money(rangeMatch[1]) : null;
     const parsedMaxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
-    const lowTicket = /\blow[ -]?(?:ticket|tckt|tiket|tictet)\b|\bticket baixo\b|\bbaixo ticket\b/i.test(normalized);
+    const lowTicket = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i.test(normalized);
     const formats = [
       [/\bcursos?\b|\btreinamentos?\b|\baulas? online\b/, "curso online"],
       [/\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/, "PDF"],
@@ -299,6 +299,16 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch(isCatalogLaunch = false) {
+    const lowTicketPattern = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i;
+    const typedKeyword = $("#metaNiche").value.trim();
+    if (!isCatalogLaunch && lowTicketPattern.test(typedKeyword)) {
+      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
+      $("#metaNiche").value = cleanedKeyword;
+      smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
+      preserveSmartFilters = true;
+      $("#metaCategory").value = "";
+      $("#metaSmartStatus").textContent = "Intenção reconhecida: descoberta de produtos low ticket no Brasil. O termo foi removido da palavra-chave e o nicho restante será preservado.";
+    }
     if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
       catalogMode=false;
       interpretSmartPrompt();
