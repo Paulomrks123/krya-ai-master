@@ -461,8 +461,8 @@ function openMetaLab() {
   }
   function maxSearchBatch() {
     if (catalogMode || resultData?.catalog_mode === true) return 33;
-    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 6) - 1);
-    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 6) - 1);
+    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 8) - 1);
+    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 8) - 1);
     return 4;
   }
   function render(data, limit = 5) {
