@@ -349,7 +349,7 @@ function openMetaLab() {
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A Biblioteca oficial da Meta será aberta para pesquisa direta.";
   }
-  function runMetaSearch() {
+  async function runMetaSearch() {
     const typedKeyword = $("#metaNiche").value.trim();
     const typedPrompt = $("#metaSmartPrompt").value.trim();
     const category = $("#metaCategory").value;
@@ -359,35 +359,72 @@ function openMetaLab() {
       return;
     }
 
-    // A busca é feita na interface oficial da Biblioteca da Meta. Não chamar
-    // provedores externos nem apresentar dados de terceiros como resultados Meta.
-    const searchTerm = typedKeyword || typedPrompt;
-    const officialUrl = new URL("https://www.facebook.com/ads/library/");
-    officialUrl.searchParams.set("active_status", "active");
-    officialUrl.searchParams.set("ad_type", "ALL");
-    officialUrl.searchParams.set("country", "BR");
-    officialUrl.searchParams.set("media_type", "all");
-    if (searchTerm) {
-      officialUrl.searchParams.set("q", searchTerm);
-      officialUrl.searchParams.set("search_type", "keyword_unordered");
+    const lowTicket = smartFilters?.lowTicket === true || /low[ -]?ticket|infoprodutos?|produto digital pago/i.test(typedPrompt);
+    const nicheMatch = typedPrompt.match(/(?:nicho|tema|segmento)(?:\\s+de)?\\s+([^,.!?;]+)/i);
+    const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : typedPrompt)).slice(0, 200);
+    const batch = Math.max(0, Number(searchBatch) || 0);
+    const sb = client();
+    const { data: sessionData } = await sb.auth.getSession();
+    if (!sessionData?.session) {
+      $("#metaLabStatus").textContent = "Entre na sua conta KRYA para executar a pesquisa inteligente.";
+      $("#metaSummary").textContent = "Pesquisa não iniciada: sessão não autenticada.";
+      return;
     }
 
-    const opened = window.open(officialUrl.toString(), "_blank", "noopener,noreferrer");
-    $("#metaOfficialLink").href = officialUrl.toString();
-    $("#metaOfficialCheck").style.display = "block";
-    resultData = null;
-    visibleAds = [];
-    visibleOpportunities = [];
-    searchBatch = 0;
-    visibleOpportunityCount = 5;
-    $("#metaResults").innerHTML = '<div class="meta-warning"><b>Biblioteca oficial da Meta aberta.</b><br>Faça a pesquisa e escolha os anúncios diretamente no Facebook. O KRYA não coleta anúncios por serviços externos nem apresenta resultados não verificados como se fossem da Meta.<br><br>A análise dentro do KRYA permanece desabilitada até que os anúncios sejam importados manualmente. Nenhum resultado será fabricado.</div>';
-    $("#metaSummary").textContent = "Pesquisa oficial encaminhada para a Biblioteca de Anúncios.";
+    const button = $("#metaSearch");
+    const previousLabel = button?.textContent || "⌕ BUSCAR ANÚNCIOS";
+    if (button) { button.disabled = true; button.textContent = "PESQUISANDO..."; }
+    $("#metaLabStatus").textContent = "A KRYA está consultando anúncios ativos, identificando produtos digitais e agrupando ofertas. Aguarde...";
+    $("#metaSummary").textContent = "Coleta e análise em andamento.";
+    $("#metaResults").innerHTML = '<div class="meta-warning">Pesquisa inteligente em execução. A Biblioteca da Meta será oferecida como fonte de conferência, não como substituta dos resultados da KRYA.</div>';
     $("#metaAnalyze").disabled = true;
-    $("#metaLabStatus").textContent = opened
-      ? "Biblioteca oficial aberta em outra aba. País: Brasil · Status: ativos · Tipo: todos."
-      : "O navegador bloqueou a nova aba. Use o link abaixo para abrir a Biblioteca oficial.";
-    $("#metaSmartStatus").textContent = "Busca preparada para a Biblioteca oficial da Meta. Os filtros de produto digital servem como orientação para sua seleção manual.";
-    saveLabState();
+
+    try {
+      const body = {
+        niche,
+        category: category || (lowTicket ? "digital" : ""),
+        country: $("#metaCountry").value || "BR",
+        quality_days: Number($("#metaQuality").value) || 0,
+        batch,
+        discovery_seed: Math.max(0, Number(lowTicketSeed) || 0),
+        low_ticket_discovery: lowTicket,
+        search_intent: lowTicket ? "" : typedPrompt,
+        require_digital: category === "digital" || lowTicket || smartFilters?.requireDigital === true
+      };
+      const { data, error } = await sb.functions.invoke("krya-meta-discover", {
+        body,
+        headers: { Authorization: "Bearer " + sessionData.session.access_token }
+      });
+      if (error || data?.error || data?.ok === false) {
+        const message = data?.error || error?.message || "A pesquisa não foi concluída.";
+        throw new Error(message);
+      }
+      resultData = data;
+      render(data, visibleOpportunityCount);
+      const officialUrl = new URL(META_LIBRARY_URL);
+      officialUrl.searchParams.set("active_status", "active");
+      officialUrl.searchParams.set("ad_type", "ALL");
+      officialUrl.searchParams.set("country", body.country);
+      officialUrl.searchParams.set("media_type", "all");
+      if (niche) {
+        officialUrl.searchParams.set("q", niche);
+        officialUrl.searchParams.set("search_type", "keyword_unordered");
+      }
+      $("#metaOfficialLink").href = officialUrl.toString();
+      $("#metaOfficialCheck").style.display = "block";
+      $("#metaSmartStatus").textContent = "Pesquisa concluída pela KRYA. Use os links da Biblioteca apenas para conferir os anúncios e suas páginas de destino.";
+      saveLabState();
+    } catch (error) {
+      resultData = null;
+      visibleAds = [];
+      visibleOpportunities = [];
+      $("#metaResults").innerHTML = '<p class="meta-warning">' + escapeHtml(error?.message || "Falha inesperada na pesquisa.") + '</p>';
+      $("#metaSummary").textContent = "A pesquisa não foi concluída.";
+      $("#metaLabStatus").textContent = "Erro na pesquisa inteligente: " + (error?.message || "falha inesperada");
+      $("#metaAnalyze").disabled = true;
+    } finally {
+      if (button) { button.disabled = false; button.textContent = previousLabel; }
+    }
   }
   function adUniqueKey(ad) {
     const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
