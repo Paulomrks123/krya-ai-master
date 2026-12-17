@@ -542,7 +542,7 @@ function runFreeMetaSearch() {
     const keyword = $("#metaNiche").value.trim();
     const prompt = $("#metaSmartPrompt").value.trim();
     const category = $("#metaCategory").value;
-    const query = [keyword, prompt].filter(Boolean).join(" ").replace(/\\s+/g, " ").trim().slice(0, 180);
+    const query = [keyword, prompt, (!keyword && !prompt ? category : "")].filter(Boolean).join(" ").replace(/\s+/g, " ").trim().slice(0, 180);
     if (!query && !category) {
       $("#metaSmartStatus").textContent = "Informe um nicho, palavra-chave ou descrição do produto que deseja pesquisar.";
       $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe o que deseja encontrar.";
