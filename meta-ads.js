@@ -332,7 +332,7 @@ function openMetaLab() {
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
     const button = $("#metaSearch");
-    if (smartFilters?.lowTicket) { lowTicketSeed = Math.floor(Math.random() * 1000000); searchBatch = 0; }
+    // Renova a semente em TODA pesquisa, não apenas em Low Ticket, para evitar repetir sempre os primeiros termos da AdLib.\n    lowTicketSeed = Math.floor(Math.random() * 1000000);\n    searchBatch = 0;
     button.disabled = true; button.textContent = "Pesquisando...";
     $("#metaLabStatus").textContent = "Pesquisando anúncios públicos via AdLib. Seus resultados anteriores serão preservados até a nova consulta concluir.";
     const officialUrl = new URL("https://www.facebook.com/ads/library/");
