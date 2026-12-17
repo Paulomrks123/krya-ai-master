@@ -380,7 +380,7 @@ function openMetaLab() {
     const button = $("#metaSearch");
     // Renova a semente em TODA pesquisa, não apenas em Low Ticket, para evitar repetir sempre os primeiros termos da AdLib.\n    lowTicketSeed = Math.floor(Math.random() * 1000000);\n    searchBatch = 0;
     button.disabled = true; button.textContent = "Pesquisando...";
-    resultData = null; visibleOpportunityCount = 5;
+    resultData = null; visibleOpportunityCount = 5; historyCleared = false; saveLabState();
     $("#metaResults").innerHTML = ""; $("#metaSummary").textContent = "";
     $("#metaAnalyze").disabled = true; $("#metaOfficialCheck").style.display = "none";
     $("#metaLabStatus").textContent = "Interpretando seu pedido e pesquisando novos anúncios na AdLib. Os resultados anteriores foram retirados desta pesquisa.";
