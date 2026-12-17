@@ -312,11 +312,19 @@ function openMetaLab() {
     if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
       catalogMode=false;
       interpretSmartPrompt();
-      if (smartFilters?.lowTicket) {
-        catalogMode=false;
-        $("#metaCategory").value="";
-        $("#metaSmartStatus").textContent += " Modo descoberta Low Ticket ativado: a AdLib receberá consultas comerciais variadas em lotes de três termos, sem reiniciar pelo catálogo fixo.";
-      }
+    }
+    // A intenção Low Ticket pode vir de qualquer um dos dois campos, inclusive do ditado.
+    // Reforça o modo depois da interpretação para impedir que um campo sobrescreva o outro.
+    const combinedSearchText = typedKeyword + " " + $("#metaSmartPrompt").value.trim();
+    const lowTicketIntent = lowTicketPattern.test(combinedSearchText);
+    if (!isCatalogLaunch && lowTicketIntent) {
+      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
+      $("#metaNiche").value = cleanedKeyword;
+      smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
+      preserveSmartFilters = true;
+      catalogMode = false;
+      $("#metaCategory").value = "";
+      $("#metaSmartStatus").textContent = "Intenção Low Ticket reconhecida nos campos de busca. Pesquisa de ofertas comerciais brasileiras entre R$ 9 e R$ 97 ativada.";
     }
     if (!preserveSmartFilters) smartFilters = null;
     if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
