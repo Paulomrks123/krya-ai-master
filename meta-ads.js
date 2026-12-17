@@ -67,7 +67,7 @@ function openMetaLab() {
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
       <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar dentro do nicho informado. Ex.: Encontre infoprodutos digitais entre R$ 9 e R$ 97 no nicho de confeitaria."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><button type="button" class="secondary" id="metaCatalogSearch" style="width:100%;margin-top:8px;border-color:#d9b875;color:#f0dba9">▦ PESQUISAR CATÁLOGO COMPLETO · 100 IDEIAS LOW TICKET</button><div style="font-size:10px;color:#aebbd0;margin-top:5px">Brasil · produtos digitais · R$ 9 a R$ 97 · pesquisa em lotes de 3 ideias para controlar o consumo da AdLib.</div>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><div style="font-size:10px;color:#aebbd0;margin-top:7px">A pesquisa será feita exclusivamente com o nicho ou palavra-chave informado. Não serão inseridas ideias genéricas de outros mercados.</div>
       <div id="metaSmartStatus" class="meta-status" aria-live="polite">Descreva o que deseja encontrar e toque em BUSCAR ANÚNCIOS. A interpretação e a pesquisa serão automáticas.</div>
     </section>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
@@ -79,7 +79,7 @@ function openMetaLab() {
   const $ = s => overlay.querySelector(s);
   // Vincula a busca imediatamente, antes das rotinas de restauração e voz.
   $("#metaSearch").addEventListener("click", runMetaSearch);
-  $("#metaCatalogSearch").addEventListener("click", () => { catalogMode=true; $("#metaNiche").value=""; $("#metaCategory").value="digital"; $("#metaCountry").value="BR"; smartFilters={minPrice:9,maxPrice:97,formats:[],lowTicket:true,requireDigital:true}; preserveSmartFilters=true; $("#metaSmartPrompt").value=""; $("#metaSmartStatus").textContent="Catálogo oficial de 100 ideias selecionado. Cada etapa pesquisa três produtos, aplica filtros de produto digital e preço de R$ 9 a R$ 97 e elimina anúncios repetidos."; runMetaSearch(true); });
+  // O modo catálogo foi retirado da busca principal: toda pesquisa depende do nicho informado.
   const voiceButton = $("#metaVoice");
   const voiceStatus = $("#metaVoiceStatus");
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -329,6 +329,11 @@ function openMetaLab() {
       interpretSmartPrompt();
       // A palavra-chave digitada no campo próprio tem prioridade sobre o texto auxiliar.
       if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
+    }
+    if (!isCatalogLaunch && !$("#metaNiche").value.trim()) {
+      $("#metaSmartStatus").textContent = "Informe uma palavra-chave ou nicho específico antes de pesquisar. Ex.: emagrecimento, confeitaria ou Bolsa Inteligente.";
+      $("#metaLabStatus").textContent = "Pesquisa não iniciada: falta informar o nicho.";
+      return;
     }
     // Qualquer consulta digitada na Busca Inteligente usa o padrão Low Ticket.
     const combinedSearchText = $("#metaNiche").value.trim() + " " + $("#metaSmartPrompt").value.trim();
