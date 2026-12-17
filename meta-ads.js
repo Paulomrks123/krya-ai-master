@@ -306,15 +306,16 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch(isCatalogLaunch = false) {
-    const lowTicketPattern = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i;
+    const lowTicketPattern = /\\blow[\\s-]*(?:ticket|tckt|tiket|tictet)\\b|\\blowtckt\\b|\\bticket[\\s-]*baixo\\b|\\bbaixo[\\s-]*ticket\\b/i;
     const typedKeyword = $("#metaNiche").value.trim();
-    if (!isCatalogLaunch && lowTicketPattern.test(typedKeyword)) {
-      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
+    if (!isCatalogLaunch && typedKeyword) {
+      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
       $("#metaNiche").value = cleanedKeyword;
-      smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
+      smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
       preserveSmartFilters = true;
+      catalogMode = false;
       $("#metaCategory").value = "";
-      $("#metaSmartStatus").textContent = "Intenção reconhecida: descoberta de produtos low ticket no Brasil. O termo foi removido da palavra-chave e o nicho restante será preservado.";
+      $("#metaSmartStatus").textContent = "Busca inteligente em modo Low Ticket: nicho preservado, somente infoprodutos digitais entre R$ 9 e R$ 97. Preço não confirmado não será aprovado.";
     }
     if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
       catalogMode=false;
@@ -323,15 +324,16 @@ function openMetaLab() {
     // A intenção Low Ticket pode vir de qualquer um dos dois campos, inclusive do ditado.
     // Reforça o modo depois da interpretação para impedir que um campo sobrescreva o outro.
     const combinedSearchText = typedKeyword + " " + $("#metaSmartPrompt").value.trim();
-    const lowTicketIntent = lowTicketPattern.test(combinedSearchText);
+    const combinedSearchText = $("#metaNiche").value.trim() + " " + $("#metaSmartPrompt").value.trim();
+    const lowTicketIntent = lowTicketPattern.test(combinedSearchText) || Boolean($("#metaNiche").value.trim()) || Boolean($("#metaSmartPrompt").value.trim());
     if (!isCatalogLaunch && lowTicketIntent) {
-      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
+      const cleanedKeyword = $("#metaNiche").value.trim().replace(lowTicketPattern, " ").replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
       $("#metaNiche").value = cleanedKeyword;
-      smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
+      smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
       preserveSmartFilters = true;
       catalogMode = false;
       $("#metaCategory").value = "";
-      $("#metaSmartStatus").textContent = "Intenção Low Ticket reconhecida nos campos de busca. Pesquisa de ofertas comerciais brasileiras entre R$ 9 e R$ 97 ativada.";
+      $("#metaSmartStatus").textContent = "Busca inteligente Low Ticket ativada automaticamente: somente infoprodutos digitais de R$ 9 a R$ 97. Nicho: " + (cleanedKeyword || "todos os nichos") + ".";
     }
     if (!preserveSmartFilters) smartFilters = null;
     if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
