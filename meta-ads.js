@@ -433,7 +433,7 @@ function openMetaLab() {
   function render(data, limit = 5) {
     // O modo Low Ticket só pode exibir resultados que a Edge Function confirmou como Low Ticket.
     // Isso também impede que respostas antigas/amplas sejam rotuladas como oportunidades qualificadas.
-    if (data?.niche && data?.niche_filter_version !== 2) {
+    if (data?.niche && data?.niche_filter_version !== 3) {
       visibleAds = [];
       visibleOpportunities = [];
       $("#metaAnalyze").disabled = true;
