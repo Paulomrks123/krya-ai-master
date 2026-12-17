@@ -375,6 +375,9 @@ document.addEventListener("click",async ev=>{
   const folderId=sendFolder.dataset.projectFolderId;
   const folder=await sb.from("krya_artifacts").select("id,title,content,metadata").eq("id",folderId).eq("owner_id",user.id).single();
   if(folder.error)throw folder.error;
+  const runningMeta={...(folder.data.metadata||{}),current_agent:agentKey,project_status:"working",last_activity_at:new Date().toISOString()};
+  const marked=await sb.from("krya_artifacts").update({metadata:runningMeta}).eq("id",folderId).eq("owner_id",user.id);
+  if(marked.error)throw marked.error;
   const all=await sb.from("krya_artifacts").select("id,title,artifact_type,content,metadata,created_at").eq("owner_id",user.id).order("created_at",{ascending:true});
   if(all.error)throw all.error;
   const children=(all.data||[]).filter(x=>x.metadata?.krya_project_id===folderId);
@@ -387,6 +390,9 @@ document.addEventListener("click",async ev=>{
   if(out.error){let detail=out.error.message;try{detail=(await out.error.context.clone().json()).error||detail}catch{}throw new Error(detail)}
   if(out.data?.error)throw new Error(out.data.error);
   await appendKryaProjectOutput(folderId,{title:folder.data.title+" · "+agent.name,agentKey,runId:inserted.data.id,text:out.data?.answer||"",source:"agent-output"});
+  const completedMeta={...runningMeta,project_status:"ready",last_completed_agent:agentKey,last_activity_at:new Date().toISOString()};
+  const completed=await sb.from("krya_artifacts").update({metadata:completedMeta}).eq("id",folderId).eq("owner_id",user.id);
+  if(completed.error)console.warn("Entrega salva, mas o status visual da pasta não foi atualizado:",completed.error.message);
   notify("O agente "+agent.name+" concluiu e adicionou a entrega à mesma pasta.");
   const open=q("[data-open-project-folder='"+folderId+"']");
   if(open)open.click();else showModal("Pasta atualizada · "+safe(folder.data.title),'<p>Nova entrega adicionada por '+safe(agent.name)+'.</p><pre style="white-space:pre-wrap;max-height:50vh;overflow:auto;color:#d9eee2">'+safe(out.data?.answer||"")+'</pre>');
