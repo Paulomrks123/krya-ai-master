@@ -2,33 +2,48 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const sb=createClient("https://sgvpkwmhvsjoiwarmzfe.supabase.co","sb_publishable_dhXoNDszYLSv7y-CAYRiZQ_ue6_YR7O");
 const $=s=>document.querySelector(s),q=$;let user=null,workspace=null,workspaceSettings={},activeProvider="gemini",activeModel="gemini-3.5-flash-lite",activeOpenAIKey="";
-/* Abertura unificada dos cards de agentes: compatível com filhos internos e telas touch. */
-document.addEventListener("click",ev=>{
- const path=typeof ev.composedPath==="function"?ev.composedPath():[];
- const card=path.find(node=>node instanceof HTMLElement&&node.matches?.(".agent[data-agent-key]"))||
-  (ev.target instanceof Element?ev.target.closest(".agent[data-agent-key]"):null);
- if(!card)return;
- if(path.some(node=>node instanceof Element&&node.matches?.("button,a,input,textarea,select,[data-no-agent-open]")))return;
- ev.preventDefault();
- if(card.dataset.agentOpening==="true")return;
+/* Abertura resiliente dos cards: delegação funciona em desktop, Android e nos filhos internos do card. */
+async function openAgentCardWhenReady(card){
+ if(!card || card.dataset.agentOpening==="true")return;
  card.dataset.agentOpening="true";
  card.setAttribute("aria-busy","true");
- Promise.resolve().then(()=>openAgentWorkspace(card.dataset.agentKey)).catch(error=>{
+ card.classList.add("is-opening");
+ try{
+  for(let attempt=0;attempt<40 && (!user || !workspace);attempt++){
+   await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  if(!user || !workspace){
+   showModal("Conexão do escritório",'<p style="color:#d8e3dc;line-height:1.6">O escritório ainda está conectando ao banco de dados. Aguarde alguns segundos e tente novamente.</p><button type="button" class="primary" id="retryAgentCard">Tentar novamente</button>');
+   q("#retryAgentCard")?.addEventListener("click",()=>openAgentCardWhenReady(card));
+   return;
+  }
+  await openAgentWorkspace(card.dataset.agentKey);
+ }catch(error){
   console.error("Falha ao abrir agente:",error);
   notify("Não foi possível abrir o agente: "+(error?.message||"erro desconhecido"));
- }).finally(()=>{
+ }finally{
   card.dataset.agentOpening="false";
   card.removeAttribute("aria-busy");
- });
+  card.classList.remove("is-opening");
+ }
+}
+document.addEventListener("click",ev=>{
+ const target=ev.target instanceof Element?ev.target:null;
+ const card=target?.closest(".agent[data-agent-key]");
+ if(!card)return;
+ if(target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
+ ev.preventDefault();
+ ev.stopPropagation();
+ openAgentCardWhenReady(card);
 },true);
 document.addEventListener("keydown",ev=>{
  if(ev.key!=="Enter"&&ev.key!==" ")return;
- const card=ev.target instanceof Element?ev.target.closest(".agent[data-agent-key]"):null;
- if(!card||ev.target.closest("button,a,input,textarea,select"))return;
+ const target=ev.target instanceof Element?ev.target:null;
+ const card=target?.closest(".agent[data-agent-key]");
+ if(!card || target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
  ev.preventDefault();
- if(card.dataset.agentOpening==="true")return;
- card.dataset.agentOpening="true";
- Promise.resolve(openAgentWorkspace(card.dataset.agentKey)).catch(error=>notify("Não foi possível abrir o agente: "+(error?.message||"erro desconhecido"))).finally(()=>{card.dataset.agentOpening="false"});
+ ev.stopPropagation();
+ openAgentCardWhenReady(card);
 },true);
 
 function cleanAgentOpening(value){return String(value||"").replace(/^\\s*(?:ESTUDO\\s+DE\\s+MATERIAL\\s+DA\\s+BIBLIOTECA\\s+DE\\s+ANÚNCIOS\\s+META|ESTUDO\\s+ESTRATÉGICO\\s+COMPLETO\\s+DA\\s+BIBLIOTECA)\\s*(?:[—–:|\\-]\\s*)?/i,"").trimStart()}
