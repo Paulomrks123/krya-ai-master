@@ -611,7 +611,7 @@ function openMetaLab() {
       ? '<p class="meta-warning">'+(smartFilters?.lowTicket && Number(data.previously_seen_products || 0) ? "Os produtos encontrados nesta consulta já apareceram em pesquisas anteriores. Avance para o próximo lote para descobrir novas ofertas." : digitalOnly && collectedAds.length ? 'A coleta retornou '+collectedAds.length+' anúncios, mas nenhum passou pela identificação de produto digital. Anúncios de outras categorias não serão misturados nesta visualização.' : collectedTotal > 0 ? 'A fonte contabilizou '+collectedTotal+' anúncios, mas não retornou prévias individuais para exibição. O total coletado não será apresentado como anúncios exibidos.' : 'A fonte não retornou anúncios para exibição nesta consulta.')+'</p>'
       : '';
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
-    const adSection = '<div class="meta-subtitle">'+(digitalOnly ? 'PRODUTOS DIGITAIS IDENTIFICADOS' : 'ANÚNCIOS COLETADOS')+' · '+ads.length+' prévias exibidas de '+collectedTotal+' anúncios coletados</div><div class="meta-meta" style="margin:0 0 8px">'+(smartFilters?.lowTicket ? "Ofertas com preço comprovado: " : "Atendem aos filtros atuais: ")+filteredAds.length+' · '+(smartFilters?.lowTicket ? "anúncios sem preço explícito ficam pendentes de conferência." : digitalOnly ? 'Anúncios sem evidência de produto digital foram excluídos desta lista.' : 'Coleta e qualificação são contagens diferentes.')+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
+    const adSection = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px"><div class="meta-subtitle" style="margin:0">'+(digitalOnly ? 'PRODUTOS DIGITAIS IDENTIFICADOS' : 'ANÚNCIOS COLETADOS')+' · '+ads.length+' prévias exibidas de '+collectedTotal+' anúncios coletados</div><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:8px 11px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios coletados</button></div><div class="meta-meta" style="margin:0 0 8px">'+(smartFilters?.lowTicket ? "Ofertas com preço comprovado: " : "Atendem aos filtros atuais: ")+filteredAds.length+' · '+(smartFilters?.lowTicket ? "anúncios sem preço explícito ficam pendentes de conferência." : digitalOnly ? 'Anúncios sem evidência de produto digital foram excluídos desta lista.' : 'Coleta e qualificação são contagens diferentes.')+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
       $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + (searchBatch < maxSearchBatch() ? '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>' : '');
       return;
@@ -721,6 +721,24 @@ function openMetaLab() {
     return visibleAds;
   }
   overlay.addEventListener("click", async event => {
+    if (event.target.closest("#metaClearCollected")) {
+      event.preventDefault();
+      if (!confirm("Limpar somente os anúncios e oportunidades desta tela? O histórico de pesquisas, as Hipóteses salvas e as missões não serão apagados.")) return;
+      resultData = null;
+      visibleAds = [];
+      visibleOpportunities = [];
+      searchBatch = 0;
+      lowTicketSeed = 0;
+      visibleOpportunityCount = 5;
+      historyCleared = false;
+      $("#metaResults").innerHTML = '<p class="meta-warning">Anúncios coletados removidos desta tela. Seus filtros foram mantidos. Faça uma nova pesquisa quando quiser.</p>';
+      $("#metaSummary").textContent = "";
+      $("#metaAnalyze").disabled = true;
+      $("#metaOfficialCheck").style.display = "none";
+      $("#metaLabStatus").textContent = "Anúncios coletados limpos. Histórico, Hipóteses salvas e missões preservados.";
+      saveLabState();
+      return;
+    }
     if (event.target.closest("#metaLoadMore")) { event.preventDefault(); loadMoreProducts(); return; }
     const button = event.target.closest("[data-meta-library],[data-meta-study]");
     if (!button) return;
