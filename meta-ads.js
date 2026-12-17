@@ -43,7 +43,7 @@ function openMetaLab() {
   #metaAdsLab .meta-ad{display:grid;grid-template-columns:88px minmax(0,1fr);gap:11px;border:1px solid #354a65;border-radius:11px;padding:10px;margin:9px 0;background:#0a1728}
   #metaAdsLab .meta-ad img{width:88px;height:88px;object-fit:cover;border-radius:7px;background:#101f33}
   #metaAdsLab .meta-ad h4{font-size:12px;margin:0 0 5px;color:#f2dfb5}
-  #metaAdsLab .meta-ad p{font-size:10px;margin:0 0 6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #metaAdsLab .meta-ad p{font-size:10px;margin:0 0 6px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   #metaAdsLab .meta-ad a{font-size:10px;color:#8ce0b4;font-weight:700}
   #metaAdsLab .meta-subtitle{font-size:10px;letter-spacing:1.2px;color:#8edce7;margin:16px 0 8px}
   @media(max-width:420px){#metaAdsLab .meta-ad{grid-template-columns:66px minmax(0,1fr)}#metaAdsLab .meta-ad img{width:66px;height:66px}}
@@ -845,6 +845,9 @@ let lastSearchFingerprint = "";
     const eligibleAds = new Set(filteredAds);
     const adsHtml = ads.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
+      const salesUrlRaw = ad.landing_url || ad.destination_url || ad.website_url || ad.target_url || "";
+      const salesUrl = safeUrl(salesUrlRaw);
+      const salesLink = salesUrl !== "#" ? '<a href="'+salesUrl+'" target="_blank" rel="noopener" style="display:inline-flex;margin:5px 8px 2px 0;padding:7px 10px;border:1px solid #8ce0b4;border-radius:7px;color:#8ce0b4;font-size:10px;font-weight:800;text-decoration:none">↗ Abrir página de vendas</a>' : '<span style="display:inline-block;margin:5px 8px 2px 0;color:#f1d99e;font-size:10px">Página de vendas não identificada pela fonte</span>';
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const isEligible = eligibleAds.has(ad);
       const missingPrice = !!((smartFilters.maxPrice != null || smartFilters.minPrice != null) && priceOf(ad) === null);
@@ -852,7 +855,7 @@ let lastSearchFingerprint = "";
       const statusLabel = smartFilters?.lowTicket ? (ad.low_ticket_status === "confirmed" ? "Preço comprovado: R$ " + Number(ad.detected_price).toFixed(2).replace(".", ",") + " · candidato low ticket" : "Preço não comprovado no anúncio · conferir destino antes de modelar") : isEligible ? "Atende aos filtros atuais" : detectedPrice === 0 ? "Grátis · fora do filtro de compra" : missingPrice ? "Preço não identificado · conferir página de destino" : detectedPrice !== null && smartFilters?.maxPrice != null && detectedPrice > Number(smartFilters.maxPrice) ? "Preço acima do teto solicitado" : detectedPrice !== null && smartFilters?.minPrice != null && detectedPrice < Number(smartFilters.minPrice) ? "Preço abaixo do mínimo solicitado" : "Coletado · não atende a todos os filtros";
       const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || ad.offer_text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div>'+salesLink+'<a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
     }).join("");
     const collectedTotal = Number(data.total_ads_collected || 0);
     const emptyMessage = ads.length === 0
