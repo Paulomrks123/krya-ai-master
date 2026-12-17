@@ -45,6 +45,9 @@ function openMetaLab() {
   #metaAdsLab .meta-ad h4{font-size:12px;margin:0 0 5px;color:#f2dfb5}
   #metaAdsLab .meta-ad p{font-size:10px;margin:0 0 6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   #metaAdsLab .meta-ad a{font-size:10px;color:#8ce0b4;font-weight:700}
+  #metaAdsLab .meta-result-links{display:flex;flex-wrap:wrap;gap:7px 12px;margin:8px 0}
+  #metaAdsLab .meta-result-links a{font-size:10px;color:#8ce0b4;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+  #metaAdsLab .meta-link-unavailable{font-size:10px;color:#8b9bb0}
   #metaAdsLab .meta-subtitle{font-size:10px;letter-spacing:1.2px;color:#8edce7;margin:16px 0 8px}
   @media(max-width:420px){#metaAdsLab .meta-ad{grid-template-columns:66px minmax(0,1fr)}#metaAdsLab .meta-ad img{width:66px;height:66px}}
   #metaAdsLab .meta-candidate h3{font-size:15px;margin:0 0 8px;color:#f2dfb5}#metaAdsLab .meta-meta{font-size:11px;color:#aebbd0;line-height:1.65}
@@ -852,7 +855,12 @@ let lastSearchFingerprint = "";
       const statusLabel = smartFilters?.lowTicket ? (ad.low_ticket_status === "confirmed" ? "Preço comprovado: R$ " + Number(ad.detected_price).toFixed(2).replace(".", ",") + " · candidato low ticket" : "Preço não comprovado no anúncio · conferir destino antes de modelar") : isEligible ? "Atende aos filtros atuais" : detectedPrice === 0 ? "Grátis · fora do filtro de compra" : missingPrice ? "Preço não identificado · conferir página de destino" : detectedPrice !== null && smartFilters?.maxPrice != null && detectedPrice > Number(smartFilters.maxPrice) ? "Preço acima do teto solicitado" : detectedPrice !== null && smartFilters?.minPrice != null && detectedPrice < Number(smartFilters.minPrice) ? "Preço abaixo do mínimo solicitado" : "Coletado · não atende a todos os filtros";
       const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
+      const links = [
+        renderExternalLink("Abrir anúncio na Biblioteca", ad.url || ad.library_url),
+        renderExternalLink("Abrir criativo", ad.media_url || ad.creative_url || ad.creative_permalink),
+        renderExternalLink("Abrir página de destino", ad.landing_url || ad.destination_url)
+      ].join("");
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><div class="meta-result-links">'+links+'</div><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
     }).join("");
     const collectedTotal = Number(data.total_ads_collected || 0);
     const emptyMessage = ads.length === 0
@@ -869,8 +877,12 @@ let lastSearchFingerprint = "";
         <h3>${i+1}. ${escapeHtml(o.title)}</h3>
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
         <b>Preço:</b> ${o.low_ticket_status === "confirmed" && Number.isFinite(Number(o.detected_price)) ? "R$ " + Number(o.detected_price).toFixed(2).replace(".", ",") + " confirmado no anúncio" : o.low_ticket_status === "price_unconfirmed" ? "Não confirmado · verificar checkout" : "Não identificado"}<br><b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Índice de sinais observáveis:</b> ${Number.isFinite(Number(o.opportunity_score)) ? Math.round(Number(o.opportunity_score)) + "/100" : "Não calculado"} · <b>Faixa:</b> ${escapeHtml(o.qualification_level || "candidato inicial")}<br><b>Atividade:</b> ${escapeHtml(o.activity_label || "Sem dados suficientes")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)}<br><span style="color:#f1d99e">Índice baseado em atividade e diversidade observadas. Não representa vendas, faturamento ou lucro.</span><br>
-        <b>Página de destino:</b> <a href="${safeUrl(o.landing_url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir página ↗</a> · <a href="${safeUrl(o.creatives?.[0]?.url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir anúncio original na Biblioteca da Meta ↗</a></div>
-        <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br><a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Abrir anúncio original ↗</a></div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Hipóteses</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Enviar para Estudo ↗</button></div>
+        <div class="meta-result-links">
+          ${renderExternalLink("Abrir anúncio na Biblioteca", o.library_url || o.url)}
+          ${renderExternalLink("Abrir criativo", o.creatives?.[0]?.media_url || o.creatives?.[0]?.url || o.creative_url)}
+          ${renderExternalLink("Abrir página de destino", o.landing_url || o.destination_url)}
+        </div></div>
+        <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br>${renderExternalLink("Abrir criativo", c.media_url || c.url)}</div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Hipóteses</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Enviar para Estudo ↗</button></div>
       </article>`).join("");
     if (opportunities.length >= 1) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
@@ -899,6 +911,11 @@ let lastSearchFingerprint = "";
 
   function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u = new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
+  function renderExternalLink(label, value) {
+    const href = safeUrl(value);
+    if (href === "#") return '<span class="meta-link-unavailable">'+escapeHtml(label)+': não disponibilizado pela fonte</span>';
+    return '<a href="'+escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(label)+' ↗</a>';
+  }
   async function getMetaWorkspace() {
     const { data: auth } = await client().auth.getSession();
     const user = auth?.session?.user;
