@@ -161,13 +161,24 @@ function openMetaLab() {
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
-  $("#metaClearHistory").onclick = () => {
-    if (!confirm("Limpar os resultados e o histórico desta pesquisa? Os filtros preenchidos serão mantidos.")) return;
-    localStorage.removeItem(META_STATE_KEY);
-    historyCleared = true; resultData = null; searchBatch = 0; visibleOpportunityCount = 5;
-    $("#metaResults").innerHTML = ""; $("#metaSummary").textContent = "";
-    $("#metaAnalyze").disabled = true; $("#metaOfficialCheck").style.display = "none";
-    $("#metaLabStatus").textContent = "Histórico limpo. Os filtros foram mantidos. Faça uma nova pesquisa.";
+  $("#metaClearHistory").onclick = async () => {
+    if (!confirm("Limpar os resultados e o histórico de descoberta desta conta? Os filtros preenchidos serão mantidos.")) return;
+    try {
+      const sb = client(), { data: sessionData } = await sb.auth.getSession();
+      if (!sessionData?.session) throw new Error("Entre novamente no KRYA para limpar o histórico.");
+      const { data, error } = await sb.functions.invoke("krya-meta-discover", {
+        body: { clear_discovery_history: true },
+        headers: { Authorization: "Bearer " + sessionData.session.access_token }
+      });
+      if (error || data?.error) throw new Error(data?.error || error.message);
+      localStorage.removeItem(META_STATE_KEY);
+      historyCleared = true; resultData = null; searchBatch = 0; visibleOpportunityCount = 5;
+      $("#metaResults").innerHTML = ""; $("#metaSummary").textContent = "";
+      $("#metaAnalyze").disabled = true; $("#metaOfficialCheck").style.display = "none";
+      $("#metaLabStatus").textContent = "Histórico de descoberta limpo no dispositivo e na conta. Faça uma nova pesquisa.";
+    } catch (error) {
+      $("#metaLabStatus").textContent = "Não foi possível limpar o histórico: " + error.message;
+    }
   };
   $("#metaLabClose").onclick = () => { saveLabState(); overlay.remove(); };
   overlay.addEventListener("click", e => { if (e.target === overlay) { saveLabState(); overlay.remove(); } });
