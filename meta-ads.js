@@ -934,6 +934,11 @@ let lastSearchFingerprint = "";
       format: item.format || "Formato não informado",
       days_running: item.days_running ?? null,
       media_url: item.media_url || null,
+      creative_url: item.creative_url || null,
+      creative_permalink: item.creative_permalink || null,
+      landing_url: item.landing_url || null,
+      destination_url: item.destination_url || null,
+      library_url: item.library_url || item.url || null,
       url: item.url || null,
       first_shown: item.first_shown || null,
       last_shown: item.last_shown || null
