@@ -290,3 +290,76 @@ a:hover{color:#fff0c7}
  .krya-readable-detail p{font-size:12px!important;line-height:1.7!important}
  .krya-readable-detail h3{font-size:15px}.krya-readable-detail h4{font-size:13px}
 }
+
+
+/* KRYA MASTER · Acessibilidade e contraste global */
+:root{
+ --text:#f8fafc;
+ --muted:#c2ccda;
+ --muted-2:#aebacc;
+ --line:#46546a;
+ --line-strong:#64748b;
+}
+body{color:#f8fafc!important}
+p,li,dd,dt,label,summary{color:#e7edf5}
+small,.hint,.date,.topright,.intro p,.panelhead small,.event small,.mission-card small,
+.agent small,.master p,.foot,.drawer-label,.provider-card p,.config-title p{
+ color:#c0cada!important;
+}
+input,textarea,select{color:#f8fafc!important}
+input::placeholder,textarea::placeholder{color:#aebbd0!important;opacity:1!important}
+button,.tool,.secondary-btn,.menu-trigger,.close-btn,.logout,.drawer-link{color:#f3f6fb}
+a{color:#f0d69a!important;text-decoration-thickness:1px;text-underline-offset:3px}
+:where(.metric span,.panelhead h2,.mission-title,.agent b,.event b,.provider-card label){color:#f7f9fc!important}
+:where(.status,.mission-status){color:#a8f0c8!important}
+:where(.eyebrow,.drawer-label){color:#f0d69a!important}
+.krya-readable-detail{color:#f0f4fa!important}
+.krya-readable-detail p,.krya-readable-detail li{color:#e8eef7!important}
+.krya-readable-detail h3,.krya-readable-detail h4{color:#ffe2a8!important}
+.krya-readable-detail strong{color:#fff!important}
+@media(max-width:760px){
+ :root{
+  --bg:#0b111d;--surface:#192437;--surface-2:#202d42;--surface-3:#293951;
+  --line:#53627a;--line-strong:#74849c;--muted:#d0d9e6;--muted-2:#bac6d7;
+ }
+ body{
+  background:
+   radial-gradient(ellipse at 50% -15%,rgba(78,99,137,.28),transparent 48%),
+   linear-gradient(155deg,#111b2b 0%,#0c1421 58%,#101827 100%)!important;
+  color:#fbfcff!important;
+ }
+ .metric,.panel,.mission-card,.agent,.provider-card,.config-window,
+ #metaAdsLab .meta-window .meta-ad,#metaAdsLab .meta-window .meta-creative{
+  background:linear-gradient(145deg,rgba(34,47,68,.98),rgba(23,34,51,.99))!important;
+  border-color:#52627a!important;
+ }
+ .office{
+  background:
+   radial-gradient(ellipse at 50% 0%,rgba(198,164,99,.18),transparent 42%),
+   linear-gradient(145deg,#202e43 0%,#152238 58%,#111c2d 100%)!important;
+  border-color:#66758c!important;
+ }
+ .master{background:linear-gradient(135deg,#51432d,#202d41 72%)!important;border-color:#d2b778!important}
+ .agent small,.master p,.hint,.event small,.mission-card small,
+ .panelhead small,.metric span,.date,.intro p,.topright,.foot{
+  color:#d0d9e6!important;
+ }
+ .agent b,.metric strong,.panelhead h2,.event b,.mission-title,
+ .config-title h2,.provider-card label{color:#fff!important}
+ .taskbox input,.field input,.field select,.config-window input,
+ #metaAdsLab .meta-window input,#metaAdsLab .meta-window select,
+ #metaAdsLab .meta-window textarea{
+  background:#111c2d!important;border-color:#66758d!important;color:#fff!important;
+ }
+ input::placeholder,textarea::placeholder{color:#c0cada!important}
+ .tool,.menu-trigger,.close-btn,.secondary-btn,.logout,.drawer-link{
+  background:#26354b!important;border-color:#63738c!important;color:#fff!important;
+ }
+ .drawer{background:linear-gradient(160deg,#202d42,#111b2b 78%)!important}
+ .drawer-link:hover,.drawer-link.active{background:#394a63!important;color:#fff!important}
+ .security-note{background:#493b22!important;border-color:#b79a60!important;color:#fff0c8!important}
+ .toast{background:#244438!important;border-color:#75c99c!important;color:#fff!important}
+ .krya-readable-detail p,.krya-readable-detail li{font-size:14px!important;line-height:1.8!important;color:#f0f4fa!important}
+ .krya-readable-detail h3{font-size:17px!important;color:#ffe4ae!important}
+ .krya-readable-detail h4{font-size:15px!important;color:#ffe4ae!important}
+}
