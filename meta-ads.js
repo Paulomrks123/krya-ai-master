@@ -80,7 +80,7 @@ function openMetaLab() {
     <div id="metaLabStatus" class="meta-status" aria-live="polite"></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar resultados para Pesquisa</button></div>
-    <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original.</div>
+    <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A pesquisa é aberta diretamente na Biblioteca oficial da Meta. A Meta não disponibiliza API pública para coleta automatizada de todos os anúncios comerciais ativos no Brasil. O KRYA não inventa resultados nem usa provedores externos nesta busca.</div>
   </section>`;
   document.body.append(overlay);
   const $ = s => overlay.querySelector(s);
@@ -179,7 +179,7 @@ function openMetaLab() {
       $("#metaCategory").value = saved.category || "";
       $("#metaCountry").value = saved.country || "BR";
       $("#metaQuality").value = saved.quality || "all";
-      resultData = saved.resultData || null;
+      resultData = null;
       smartFilters = saved.smartFilters && typeof saved.smartFilters === "object" ? saved.smartFilters : null;
       searchBatch = Math.max(0, Number(saved.searchBatch) || 0);
       lowTicketSeed = Number(saved.lowTicketSeed) || 0;
@@ -345,89 +345,49 @@ function openMetaLab() {
     $("#metaNiche").value = cleaned;
     if (lowTicket) $("#metaCategory").value = ""; else if (explicitDigital || selectedFormats.length) $("#metaCategory").value = "digital";
     const interpretedSubject = cleaned || (lowTicket ? "descoberta de ofertas low ticket em vários nichos" : explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
-    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado" : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
+    $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado" : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "A busca será aberta na Biblioteca oficial da Meta com o texto informado.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
-    $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
+    $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A Biblioteca oficial da Meta será aberta para pesquisa direta.";
   }
-  async function runMetaSearch(isCatalogLaunch = false) {
-    const lowTicketPattern = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i;
+  function runMetaSearch() {
     const typedKeyword = $("#metaNiche").value.trim();
     const typedPrompt = $("#metaSmartPrompt").value.trim();
-    const selectedCategory = $("#metaCategory").value;
-    const selectedQuality = $("#metaQuality").value;
-    // Campos manuais têm prioridade: palavra-chave, categoria e atividade são respeitados sem sobrescrita.
-    const requestedLowTicket = lowTicketPattern.test(typedKeyword + " " + typedPrompt);
-    const manualSearch = Boolean(typedKeyword || selectedCategory || selectedQuality !== "all") && !requestedLowTicket;
-    const smartSearch = (!manualSearch && Boolean(typedPrompt)) || requestedLowTicket;
-    if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
-    if (smartSearch) interpretSmartPrompt();
-    if (!manualSearch && !smartSearch) {
-      $("#metaSmartStatus").textContent = "Preencha um filtro ou descreva o que deseja encontrar na busca inteligente.";
-      $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe uma palavra-chave, categoria ou intenção de busca.";
+    const category = $("#metaCategory").value;
+    if (!typedKeyword && !typedPrompt && !category) {
+      $("#metaSmartStatus").textContent = "Informe uma palavra-chave, categoria ou descreva o produto digital que deseja pesquisar.";
+      $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe o que deseja encontrar.";
       return;
     }
-    const lowTicketMode = requestedLowTicket || (smartSearch && smartFilters?.lowTicket === true);
-    const semanticMode = smartSearch && !lowTicketMode;
-    if (requestedLowTicket && !smartFilters?.lowTicket) smartFilters = { minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
-    if (manualSearch) {
-      smartFilters = selectedCategory === "digital" ? { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true } : null;
-      preserveSmartFilters = false;
-    } else {
-      preserveSmartFilters = true;
-    }
-    if (lowTicketMode) {
-      smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
-      preserveSmartFilters = true;
-    }
-    if (!preserveSmartFilters) smartFilters = null;
-    if (!smartFilters && selectedCategory === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
-    preserveSmartFilters = false;
-    const sb = client();
-    if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
-    const button = $("#metaSearch");
-    // Renova a semente em TODA pesquisa, não apenas em Low Ticket, para evitar repetir sempre os primeiros termos da AdLib.\n    lowTicketSeed = Math.floor(Math.random() * 1000000);\n    searchBatch = 0;
-    button.disabled = true; button.textContent = "Pesquisando...";
-    resultData = null; visibleOpportunityCount = 5; historyCleared = false; saveLabState();
-    $("#metaResults").innerHTML = ""; $("#metaSummary").textContent = "";
-    $("#metaAnalyze").disabled = true; $("#metaOfficialCheck").style.display = "none";
-    $("#metaLabStatus").textContent = "Interpretando seu pedido e pesquisando novos anúncios na AdLib. Os resultados anteriores foram retirados desta pesquisa.";
+
+    // A busca é feita na interface oficial da Biblioteca da Meta. Não chamar
+    // provedores externos nem apresentar dados de terceiros como resultados Meta.
+    const searchTerm = typedKeyword || typedPrompt;
     const officialUrl = new URL("https://www.facebook.com/ads/library/");
     officialUrl.searchParams.set("active_status", "active");
     officialUrl.searchParams.set("ad_type", "ALL");
     officialUrl.searchParams.set("country", "BR");
     officialUrl.searchParams.set("media_type", "all");
-    const query = $("#metaNiche").value.trim();
-    if (query) { officialUrl.searchParams.set("q", query); officialUrl.searchParams.set("search_type", "keyword_unordered"); }
-    $("#metaOfficialLink").href = officialUrl.toString();
-    try {
-      const { data: sessionData } = await sb.auth.getSession();
-      if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
-      const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), search_intent: typedPrompt || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: lowTicketMode, semantic_search: semanticMode, require_digital: true, discovery_seed: lowTicketSeed, batch: 0 },
-        headers: { Authorization: "Bearer " + sessionData.session.access_token }
-      });
-      if (error) {
-        let message = error.message;
-        try { const detail = await error.context.json(); message = detail.error || message; } catch {}
-        throw new Error(message);
-      }
-      if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
-      resultData = data; historyCleared = false; searchBatch = 0; visibleOpportunityCount = 5;
-      const officialTerm = $("#metaNiche").value.trim();
-      const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
-      verifiedUrl.searchParams.set("active_status", "active");
-      verifiedUrl.searchParams.set("ad_type", "ALL");
-      verifiedUrl.searchParams.set("country", "BR");
-      verifiedUrl.searchParams.set("media_type", "all");
-      if (officialTerm) { verifiedUrl.searchParams.set("q", officialTerm); verifiedUrl.searchParams.set("search_type", "keyword_unordered"); }
-      $("#metaOfficialLink").href = verifiedUrl.toString();
-      $("#metaOfficialCheck").style.display = "block";
-      render(data, visibleOpportunityCount); saveLabState();
-    } catch (error) {
-      $("#metaLabStatus").textContent = "Não foi possível concluir a pesquisa: " + error.message;
-    } finally {
-      button.disabled = false; button.textContent = "⌕ BUSCAR ANÚNCIOS";
+    if (searchTerm) {
+      officialUrl.searchParams.set("q", searchTerm);
+      officialUrl.searchParams.set("search_type", "keyword_unordered");
     }
+
+    const opened = window.open(officialUrl.toString(), "_blank", "noopener,noreferrer");
+    $("#metaOfficialLink").href = officialUrl.toString();
+    $("#metaOfficialCheck").style.display = "block";
+    resultData = null;
+    visibleAds = [];
+    visibleOpportunities = [];
+    searchBatch = 0;
+    visibleOpportunityCount = 5;
+    $("#metaResults").innerHTML = '<div class="meta-warning"><b>Biblioteca oficial da Meta aberta.</b><br>Faça a pesquisa e escolha os anúncios diretamente no Facebook. O KRYA não coleta anúncios por serviços externos nem apresenta resultados não verificados como se fossem da Meta.<br><br>Depois, você poderá guardar no KRYA os dados e links dos anúncios que selecionar.</div>';
+    $("#metaSummary").textContent = "Pesquisa oficial encaminhada para a Biblioteca de Anúncios.";
+    $("#metaAnalyze").disabled = true;
+    $("#metaLabStatus").textContent = opened
+      ? "Biblioteca oficial aberta em outra aba. País: Brasil · Status: ativos · Tipo: todos."
+      : "O navegador bloqueou a nova aba. Use o link abaixo para abrir a Biblioteca oficial.";
+    $("#metaSmartStatus").textContent = "Busca preparada para a Biblioteca oficial da Meta. Os filtros de produto digital servem como orientação para sua seleção manual.";
+    saveLabState();
   }
   function adUniqueKey(ad) {
     const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
@@ -620,7 +580,7 @@ function openMetaLab() {
       <article class="meta-candidate">
         <h3>${i+1}. ${escapeHtml(o.title)}</h3>
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
-        <b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Sinais AdLib:</b> ${escapeHtml(o.stage || "Sem classificação")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)} · <b>Indicadores:</b> ${escapeHtml((o.signals || []).join(", ") || "Nenhum informado")}<br>
+        <b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Sinais observados:</b> ${escapeHtml(o.stage || "Sem classificação")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)} · <b>Indicadores:</b> ${escapeHtml((o.signals || []).join(", ") || "Nenhum informado")}<br>
         <b>Página de destino:</b> <a href="${safeUrl(o.landing_url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir página ↗</a> · <a href="${safeUrl(o.creatives?.[0]?.url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir anúncio original na Biblioteca da Meta ↗</a></div>
         <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br><a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Abrir anúncio original ↗</a></div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Hipóteses</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Enviar para Estudo ↗</button></div>
       </article>`).join("");
@@ -774,7 +734,7 @@ function openMetaLab() {
       "Anunciante: "+o.advertiser+" (ID: "+o.advertiser_id+")",
       "Anúncios ativos agrupados: "+o.active_ads_count,
       "Criativos distintos encontrados: "+o.distinct_creatives_count,
-      "Estágio derivado AdLib: "+(o.stage||"não informado"),
+      "Estágio observado: "+(o.stage||"não informado"),
       "Maior duração observada: "+(o.max_days_running==null?"não informada":o.max_days_running+" dias"),
       "Maior quantidade de variantes: "+(o.max_variant_count==null?"não informada":o.max_variant_count),
       "Sinais derivados: "+((o.signals||[]).join(", ")||"nenhum informado"),
@@ -784,7 +744,7 @@ function openMetaLab() {
     ].join("\n")).join("\n\n");
     const niche = $("#metaNiche").value.trim();
     const task = "ETAPA 1 · PESQUISA AUTOMÁTICA DE OPORTUNIDADES LOW-TICKET KRYA\n\nNicho/palavra-chave: "+(niche || "Vazio. Modo amplo com várias categorias.")+
-      "\nFonte: AdLib API, dados públicos da Biblioteca de Anúncios da Meta. País: Brasil. Status solicitado: active.\n"+
+      "\nFonte: Biblioteca de Anúncios oficial da Meta. A seleção e conferência dos anúncios são manuais. País: Brasil. Status solicitado: active.\n"+
       "Total de anúncios únicos coletados: "+resultData.total_ads_collected+"\nTermos consultados: "+(resultData.searched_terms||[]).join(", ")+
       "\n\nDADOS COLETADOS AUTOMATICAMENTE:\n"+evidence+
       "\n\nREGRAS DE ANÁLISE:\n1. Quando os registros estiverem agrupados, audite se cada grupo realmente representa a mesma oferta; não aceite contagens técnicas sem compatibilidade de anunciante, destino e produto. Quando forem anúncios individuais, não invente agrupamento nem escala.\n2. Há até cinco referências de criativos por oportunidade agrupada; para anúncios individuais, trate cada registro como uma peça isolada. Abra os links quando acessíveis e não invente detalhes.\n3. Não trate anúncios ativos como vendas, lucro, faturamento, ROAS ou prova de produto mais vendido. A Meta não publica essas métricas para anúncios comerciais comuns.\n4. Separe fatos observados, inferências e lacunas. Avalie promessa, gancho, CTA, formato, público provável, página, preço quando visível, duração e sinais de escala sem transformar sinais em certeza.\n5. Não copie produto, texto, imagem, vídeo, marca, página ou material protegido. Identifique padrões e oportunidades para criar um produto original.\n\nENTREGA DESTA ETAPA:\nAnalise todas as oportunidades válidas encontradas (até cinco), com evidências disponíveis, criativos encontrados, análise da oferta, riscos, dificuldade de produção, diferenciação e recomendação justificada. Se houver menos de três oportunidades, analise somente as existentes; nunca invente candidatos para completar a lista. Salve o relatório na Biblioteca KRYA. Se houver inconsistências, mostre-as claramente.\n\nGATE DE APROVAÇÃO: ao terminar o relatório, apresente as oportunidades numeradas e PARE. Aguarde o usuário escolher explicitamente UMA oportunidade. NÃO comece a criar produto, ebook, copy final, página de vendas, anúncios novos ou materiais de marketing antes dessa escolha. A aprovação humana é obrigatória.";
