@@ -153,7 +153,7 @@ function openMetaLab() {
     if (saved) {
       // Não restaurar buscas antigas de todas as categorias como se fossem resultados Low Ticket.
       const savedIsLowTicket = saved.resultData?.low_ticket_discovery === true || saved.smartFilters?.lowTicket === true;
-      if (saved.catalogMode === true || saved.resultData?.catalog_mode === true || !String(saved.niche || "").trim() || (saved.resultData && !savedIsLowTicket && !saved.category)) {
+      if (saved.catalogMode === true || saved.resultData?.catalog_mode === true || !String(saved.niche || "").trim() || (saved.resultData && !savedIsLowTicket)) {
         localStorage.removeItem(META_STATE_KEY);
         historyCleared = true;
       } else {
