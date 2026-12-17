@@ -821,6 +821,28 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 <style id="krya-library-project-cards">
 .krya-agent-subfolder-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;width:100%;padding:14px;margin:8px 0;border:1px solid #315a45;border-radius:13px;background:linear-gradient(145deg,#0d2118,#07140e);color:#d9eee2;cursor:pointer}.krya-agent-subfolder-card .agent-work-title{font-size:14px;white-space:normal}.krya-agent-subfolder-card .agent-work-description{font-size:10px!important;white-space:normal}.krya-agent-subfolder-card .agent-work-hint{font-size:9px;color:#91ac9d}
 </style>
+
+<style id="krya-unified-folder-cards">
+/* Cartões de projeto e de trabalho: mesma linguagem visual em toda a plataforma */
+.agent-work-card,.krya-project-drive-card{display:block!important;min-width:0;margin:12px 0!important;padding:18px!important;border:2px solid #315b48!important;border-radius:22px!important;background:linear-gradient(145deg,#0d2118 0%,#07140e 100%)!important;box-shadow:0 10px 28px #0003!important;overflow:hidden}
+.agent-work-summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:12px 10px!important;align-items:center!important;padding:0!important;list-style:none!important}
+.agent-work-summary::-webkit-details-marker{display:none}
+.agent-work-title{font-size:clamp(16px,2.2vw,21px)!important;line-height:1.35!important;color:#e5f5e9!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.agent-work-description{display:block!important;font-size:11px!important;line-height:1.4!important;color:#91ac9d!important;white-space:normal!important;margin-top:5px!important}
+.agent-work-status{font-size:clamp(13px,1.8vw,17px)!important;font-weight:800!important;white-space:nowrap!important}
+.agent-work-actions{display:flex!important;grid-column:1/-1!important;gap:10px!important;flex-wrap:wrap!important;margin:12px 0 8px!important}
+.agent-work-action{min-height:48px!important;padding:10px 16px!important;border:1px solid #315b48!important;border-radius:14px!important;background:#10291e!important;color:#d9eee2!important;font-size:clamp(13px,1.8vw,16px)!important}
+.agent-work-action.danger{border-color:#75413c!important;background:#291713!important;color:#ffc1b8!important}
+.agent-forward-carousel{display:flex!important;grid-column:1/-1!important;gap:9px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;scroll-snap-type:x mandatory!important;padding:5px 0 9px!important;margin:4px 0 5px!important;scrollbar-width:thin!important}
+.agent-forward-chip{flex:0 0 auto!important;scroll-snap-align:start!important;min-height:52px!important;padding:10px 20px!important;border:2px solid #355f80!important;border-radius:18px!important;background:#12283d!important;color:#d4eaff!important;font-size:clamp(14px,1.9vw,18px)!important;white-space:nowrap!important}
+.agent-work-hint{display:block!important;grid-column:1/-1!important;color:#b0c4b8!important;font-size:clamp(12px,1.7vw,15px)!important;line-height:1.45!important;margin-top:8px!important}
+.krya-project-card-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;align-items:center!important}
+.krya-project-open{display:block!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;text-align:left!important;color:inherit!important;cursor:pointer!important}
+.krya-project-open .agent-work-title{font-size:clamp(20px,2.6vw,26px)!important}
+.krya-project-drive-card .agent-work-actions{margin:18px 0 12px!important}
+.krya-project-drive-card .agent-work-hint{font-size:clamp(13px,1.8vw,16px)!important}
+@media(max-width:560px){.agent-work-card,.krya-project-drive-card{padding:14px!important;border-radius:18px!important;margin:10px 0!important}.agent-work-action{min-height:46px!important;padding:9px 12px!important}.agent-forward-chip{min-height:48px!important;padding:9px 16px!important}.krya-drive-grid{grid-template-columns:1fr!important;gap:8px!important}}
+</style>
 </body></html>
 <style id="agent-work-cards-compact">
 .agent-work-card{display:block;margin:6px 0;padding:8px 9px;border:1px solid #294b3b;border-radius:9px;background:linear-gradient(135deg,#0e2118,#08140f);max-width:100%;overflow:hidden}
