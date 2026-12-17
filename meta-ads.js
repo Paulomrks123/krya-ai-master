@@ -60,15 +60,15 @@ function openMetaLab() {
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
-      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OBRIGATÓRIO)</label><div class="meta-keyword-wrap"><input id="metaNiche" required aria-required="true" placeholder="Ex.: emagrecimento, confeitaria, receitas"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
+      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL PARA DESCOBERTA AMPLA)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, confeitaria, receitas (opcional na descoberta ampla)"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
       <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button></div>
     </div>
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
       <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar dentro do nicho informado. Ex.: Encontre infoprodutos digitais entre R$ 9 e R$ 97 no nicho de confeitaria."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><div style="font-size:10px;color:#aebbd0;margin-top:7px">A pesquisa será feita exclusivamente com o nicho ou palavra-chave informado. Não serão inseridas ideias genéricas de outros mercados.</div>
-      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Descreva o que deseja encontrar e toque em BUSCAR ANÚNCIOS. A interpretação e a pesquisa serão automáticas.</div>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><div style="font-size:10px;color:#aebbd0;margin-top:7px">Com um nicho informado, a pesquisa fica restrita a ele. Sem nicho, descreva a descoberta desejada para pesquisar candidatos Low Ticket em vários segmentos brasileiros.</div>
+      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Informe um nicho acima ou descreva a descoberta desejada. A pesquisa ampla usa uma taxonomia de segmentos brasileiros; a pesquisa com nicho preserva o assunto informado.</div>
     </section>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
@@ -330,9 +330,9 @@ function openMetaLab() {
       // A palavra-chave digitada no campo próprio tem prioridade sobre o texto auxiliar.
       if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
     }
-    if (!isCatalogLaunch && !$("#metaNiche").value.trim()) {
-      $("#metaSmartStatus").textContent = "Informe uma palavra-chave ou nicho específico antes de pesquisar. Ex.: emagrecimento, confeitaria ou Bolsa Inteligente.";
-      $("#metaLabStatus").textContent = "Pesquisa não iniciada: falta informar o nicho.";
+    if (!isCatalogLaunch && !$("#metaNiche").value.trim() && !$("#metaSmartPrompt").value.trim()) {
+      $("#metaSmartStatus").textContent = "Informe um nicho no campo de palavra-chave ou descreva a descoberta desejada. Para descoberta ampla, descreva a intenção no campo abaixo.";
+      $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe um nicho ou uma intenção de pesquisa.";
       return;
     }
     // Qualquer consulta digitada na Busca Inteligente usa o padrão Low Ticket.
