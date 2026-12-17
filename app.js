@@ -45,6 +45,29 @@ document.addEventListener("click",event=>{
  if(target?.closest?.("button,a,input,textarea,select,[data-no-agent-open]"))return;
  kryaActivateCard(card);
 },true);
+/* Fallback direto: cada cartão recebe seu próprio listener, além da delegação global.
+   Isso mantém a abertura independente de outros componentes que interrompam bubbling. */
+function bindKryaAgentCards(){
+ document.querySelectorAll(".agent[data-agent-key]").forEach(card=>{
+  if(card.dataset.kryaDirectBound==="true")return;
+  card.dataset.kryaDirectBound="true";
+  card.addEventListener("click",event=>{
+   const target=event.target instanceof Element?event.target:event.target?.parentElement;
+   if(target?.closest?.("button,a,input,textarea,select,[data-no-agent-open]"))return;
+   event.preventDefault();
+   openAgentCardWhenReady(card);
+  });
+  card.addEventListener("keydown",event=>{
+   if(event.key!=="Enter"&&event.key!==" ")return;
+   event.preventDefault();
+   openAgentCardWhenReady(card);
+  });
+ });
+}
+bindKryaAgentCards();
+const kryaCardInteractionStyle=document.createElement("style");
+kryaCardInteractionStyle.textContent='.office .agents{position:relative;z-index:20;pointer-events:auto}.office .agents>.agent[data-agent-key]{position:relative;z-index:21;pointer-events:auto;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.office .agents>.agent[data-agent-key]>*{pointer-events:none}.office .agents>.agent[data-agent-key] button,.office .agents>.agent[data-agent-key] a,.office .agents>.agent[data-agent-key] input,.office .agents>.agent[data-agent-key] select{pointer-events:auto}';
+document.head.append(kryaCardInteractionStyle);
 const kryaMobileCardStyle=document.createElement("style");
 kryaMobileCardStyle.textContent='.agent[data-agent-key],.master,.metric{cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.2)}.agent[data-agent-key]{position:relative}.agent[data-agent-key][aria-busy="true"]{opacity:.72;filter:saturate(.7)}';
 document.head.append(kryaMobileCardStyle);
