@@ -251,3 +251,42 @@ a:hover{color:#fff0c7}
 
 /* KRYA · Layout Designer destination */
 .agent.layout-designer-agent{border-color:#d7b56d88;background:linear-gradient(145deg,#17243a,#0b1423);box-shadow:inset 0 1px 0 #ffffff12,0 12px 34px #0003}.agent.layout-designer-agent .ico{color:#e8c77f;text-shadow:0 0 18px #d7b56d88}.agent.layout-designer-agent b{color:#f0d9a5}.agent.layout-designer-agent:hover{border-color:#e6c77e;box-shadow:0 16px 38px #0006,0 0 24px #d7b56d22;transform:translateY(-3px)}
+
+
+/* KRYA MASTER · Desktop workspace refinement */
+@media (min-width:1101px){
+ .app{max-width:1760px;padding-left:clamp(28px,3vw,54px);padding-right:clamp(28px,3vw,54px)}
+ .workspace{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(360px,.72fr)!important;align-items:start;gap:22px!important}
+ .workspace>.rightcol{display:flex!important;flex-direction:column!important;gap:18px!important;min-width:0}
+ .office{min-height:520px;padding:30px 28px 26px}
+ .agents{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+ .agent{min-height:132px;padding:17px 13px}
+ .agent b{font-size:12px}.agent small{font-size:10px;line-height:1.55}
+ .panel,.rightcol>.panel{padding:22px}
+}
+@media (min-width:1500px){.workspace{grid-template-columns:minmax(0,1.7fr) minmax(390px,.7fr)!important;gap:26px!important}.office{min-height:560px}.agents{gap:15px}.agent{min-height:140px}}
+.auth-layer{padding:clamp(18px,3vw,48px)!important;align-items:center!important}
+.auth-layer .auth-box{width:min(1180px,calc(100vw - 56px))!important;max-width:1180px!important;max-height:90vh!important;padding:clamp(18px,2.2vw,30px)!important;overflow:auto!important}
+.auth-layer .auth-box h2{font-size:clamp(20px,2vw,28px)!important;line-height:1.2!important;margin:8px 0 14px!important}
+.auth-layer .agent-work-card{padding:15px 17px;margin:10px 0;border-radius:14px}
+.auth-layer .agent-work-title{font-size:14px;line-height:1.45;white-space:normal}
+.auth-layer .agent-work-description{font-size:12px!important;line-height:1.55;white-space:normal}
+.auth-layer .agent-work-status{font-size:11px}
+.auth-layer .agent-work-action,.auth-layer .agent-forward-chip{font-size:11px;padding:8px 12px}
+.auth-layer .agent-work-hint{font-size:10px}
+.krya-readable-detail{max-width:100%;font-size:14px;line-height:1.8;color:#e6ebf2}
+.krya-readable-detail p{font-size:14px!important;line-height:1.85!important;margin:12px 0!important;max-width:100%;overflow-wrap:anywhere}
+.krya-readable-detail h3,.krya-readable-detail h4{color:#f1d9a6;line-height:1.35;margin:24px 0 10px}
+.krya-readable-detail h3{font-size:18px}.krya-readable-detail h4{font-size:15px}
+.krya-readable-detail ul{padding-left:22px;margin:8px 0 16px;color:#dce5ef}
+.krya-readable-detail li{margin:7px 0;line-height:1.7}
+.krya-readable-detail strong{color:#fff;font-weight:750}
+@media(max-width:760px){
+ .auth-layer{padding:10px!important;align-items:flex-start!important}
+ .auth-layer .auth-box{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 20px)!important;padding:14px!important}
+ .auth-layer .agent-work-card{padding:9px}
+ .auth-layer .agent-work-title{font-size:11px}
+ .auth-layer .agent-work-description{font-size:9px!important}
+ .krya-readable-detail p{font-size:12px!important;line-height:1.7!important}
+ .krya-readable-detail h3{font-size:15px}.krya-readable-detail h4{font-size:13px}
+}
