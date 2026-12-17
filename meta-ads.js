@@ -218,7 +218,7 @@ let lastSearchFingerprint = "";
         const count=Number(data.opportunities?.length||data.ads_preview?.length||0);
         const niche=state.niche||row.query_text||"Pesquisa sem título";
         const prompt=state.smartPrompt||"",category=state.category||"Todos os produtos digitais";
-        return '<button type="button" data-restore-meta-search="'+escapeHtml(row.id)+'" style="display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;padding:11px;border:1px solid #344b67;border-radius:9px;background:#101f32;color:#e7edf6;cursor:pointer"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:12px;color:#f0dba9;overflow-wrap:anywhere">'+(index+1)+'. '+escapeHtml(niche)+'</b><small style="color:#9eb1c8;white-space:nowrap">'+escapeHtml(date)+'</small></span>'+(prompt?'<span style="font-size:10px;color:#c2ccda;line-height:1.4">'+escapeHtml(prompt.slice(0,150))+(prompt.length>150?"…":"")+'</span>':'')+'<span style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:10px;color:#9eb1c8"><span>'+escapeHtml(category)+' · '+count+' resultado(s)</span><b style="color:#8ce0b4;white-space:nowrap">Restaurar pesquisa ↗</b></span></button>';
+        return '<article style="display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:11px;border:1px solid #344b67;border-radius:9px;background:#101f32;color:#e7edf6"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:12px;color:#f0dba9;overflow-wrap:anywhere">'+(index+1)+'. '+escapeHtml(niche)+'</b><small style="color:#9eb1c8;white-space:nowrap">'+escapeHtml(date)+'</small></div>'+(prompt?'<span style="font-size:10px;color:#c2ccda;line-height:1.4">'+escapeHtml(prompt.slice(0,150))+(prompt.length>150?"…":"")+'</span>':'')+'<span style="font-size:10px;color:#9eb1c8">'+escapeHtml(category)+' · '+count+' resultado(s)</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-restore-meta-search="'+escapeHtml(row.id)+'" style="flex:1;min-height:36px;border:1px solid #527c70;border-radius:7px;background:#123528;color:#9ce8b4;font-size:10px;font-weight:800;cursor:pointer">Restaurar pesquisa ↗</button><button type="button" data-delete-meta-search="'+escapeHtml(row.id)+'" style="min-height:36px;padding:0 12px;border:1px solid #8d4c4c;border-radius:7px;background:#351b24;color:#ffb5b5;font-size:10px;font-weight:800;cursor:pointer">Excluir</button></div></article>';
       }).join("");
     }catch(error){
       console.warn("Não foi possível carregar pesquisas salvas:",error);
@@ -964,6 +964,26 @@ let lastSearchFingerprint = "";
     return visibleAds;
   }
   overlay.addEventListener("click", async event => {
+    const deleteButton=event.target.closest("[data-delete-meta-search]");
+    if(deleteButton){
+      event.preventDefault();
+      event.stopPropagation();
+      const id=deleteButton.dataset.deleteMetaSearch;
+      if(!confirm("Excluir definitivamente esta pesquisa salva da sua conta? Esta ação não pode ser desfeita."))return;
+      deleteButton.disabled=true;
+      deleteButton.textContent="Excluindo...";
+      try{
+        const {error}=await client().from("meta_discovery_sessions").delete().eq("id",id);
+        if(error)throw error;
+        await loadSavedSearches(false);
+        $("#metaLabStatus").textContent="Pesquisa excluída da sua conta. As demais pesquisas foram preservadas.";
+      }catch(error){
+        deleteButton.disabled=false;
+        deleteButton.textContent="Excluir";
+        $("#metaLabStatus").textContent="Não foi possível excluir esta pesquisa: "+(error.message||"erro de conexão");
+      }
+      return;
+    }
     const restoreButton=event.target.closest("[data-restore-meta-search]");
     if(restoreButton){
       event.preventDefault();
