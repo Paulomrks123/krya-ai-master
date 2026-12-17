@@ -282,12 +282,13 @@ function openMetaLab() {
     });
   }
   function interpretSmartPrompt() {
-    const prompt = $("#metaSmartPrompt").value.trim();
+    const prompt = $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim();
     if (!prompt) { $("#metaSmartStatus").textContent = "Descreva o nicho ou produto digital que deseja pesquisar."; return; }
     const normalized = prompt.toLowerCase();
     const pricePatterns = [
       /(?:até|ate|máximo|maximo|no máximo|valor máximo|preço máximo|por no máximo)\s*(?:de\s*)?r?\$?\s*(\d{1,5})(?:[,.](\d{1,2}))?/i,
-      /r\$\s*(\d{1,5})(?:[,.](\d{1,2}))?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/i
+      /r\$\s*(\d{1,5})(?:[,.](\d{1,2}))?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/i,
+      /\b(\d{1,3}(?:[,.]\d{1,2})?)\s*reais?\b/i
     ];
     const money = value => Number(String(value).replace(/\./g, "").replace(",", "."));
     const rangeMatch = normalized.match(/r\$?\s*(\d{1,5}(?:[,.]\d{1,2})?)\s*(?:a|até|ate|e|-)\s*r?\$?\s*(\d{1,5}(?:[,.]\d{1,2})?)/i);
@@ -296,7 +297,8 @@ function openMetaLab() {
     const parsedMaxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
     // Pedidos por ofertas comerciais reais para modelagem acionam o padrão rigoroso de Low Ticket.
     const lowTicket = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i.test(normalized)
-      || /ofertas?\s+comerciais?\s+reais?|produtos?\s+comerciais?\s+para\s+modelar|\bmodelagem\b|\bmodelar\b/i.test(normalized);
+      || /ofertas?\s+comerciais?\s+reais?|produtos?\s+comerciais?\s+para\s+modelar|\bmodelagem\b|\bmodelar\b/i.test(normalized)
+      || (parsedMaxPrice !== null && parsedMaxPrice <= 97);
     const formats = [
       [/\bcursos?\b|\btreinamentos?\b|\baulas? online\b/, "curso online"],
       [/\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/, "PDF"],
@@ -320,7 +322,7 @@ function openMetaLab() {
     // A classificação digital é obrigatória: produto físico nunca entra nesta busca.
     const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
     const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : (lowTicket ? 97 : null);
-    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: lowTicket || explicitDigital || $("#metaCategory").value === "digital" };
+    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: true };
     // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
@@ -339,7 +341,7 @@ function openMetaLab() {
     // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
     // O backend então executa o modo amplo com termos de produtos digitais.
     $("#metaNiche").value = cleaned;
-    if (lowTicket) $("#metaCategory").value = "all"; else if (explicitDigital || selectedFormats.length) $("#metaCategory").value = "digital";
+    if (lowTicket) $("#metaCategory").value = ""; else if (explicitDigital || selectedFormats.length) $("#metaCategory").value = "digital";
     const interpretedSubject = cleaned || (lowTicket ? "descoberta de ofertas low ticket em vários nichos" : explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
     $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado" : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "Nenhuma palavra-chave literal será enviada; a AdLib receberá termos amplos de descoberta.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
@@ -352,8 +354,9 @@ function openMetaLab() {
     const selectedCategory = $("#metaCategory").value;
     const selectedQuality = $("#metaQuality").value;
     // Campos manuais têm prioridade: palavra-chave, categoria e atividade são respeitados sem sobrescrita.
-    const manualSearch = Boolean(typedKeyword || selectedCategory || selectedQuality !== "all");
-    const smartSearch = !manualSearch && Boolean(typedPrompt);
+    const requestedLowTicket = lowTicketPattern.test(typedKeyword + " " + typedPrompt);
+    const manualSearch = Boolean(typedKeyword || selectedCategory || selectedQuality !== "all") && !requestedLowTicket;
+    const smartSearch = (!manualSearch && Boolean(typedPrompt)) || requestedLowTicket;
     if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
     if (smartSearch) interpretSmartPrompt();
     if (!manualSearch && !smartSearch) {
@@ -361,8 +364,9 @@ function openMetaLab() {
       $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe uma palavra-chave, categoria ou intenção de busca.";
       return;
     }
-    const lowTicketMode = smartSearch && smartFilters?.lowTicket === true;
+    const lowTicketMode = requestedLowTicket || (smartSearch && smartFilters?.lowTicket === true);
     const semanticMode = smartSearch && !lowTicketMode;
+    if (requestedLowTicket && !smartFilters?.lowTicket) smartFilters = { minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
     if (manualSearch) {
       smartFilters = selectedCategory === "digital" ? { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true } : null;
       preserveSmartFilters = false;
@@ -397,7 +401,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), search_intent: typedPrompt || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: lowTicketMode, semantic_search: semanticMode, discovery_seed: lowTicketSeed, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), search_intent: typedPrompt || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: lowTicketMode, semantic_search: semanticMode, require_digital: true, discovery_seed: lowTicketSeed, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -490,8 +494,8 @@ function openMetaLab() {
     smartFilters = smartFilters && typeof smartFilters === "object" && !Array.isArray(smartFilters) ? smartFilters : {};
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
-    const physicalTerms = /\b(frete|entrega em casa|retirada|estoque físico|produto físico|camiseta|roupa|vestido|sapato|tênis|brinquedo|utensílio|decoração|garrafa|caneca|colchão|móvel|eletrônico)\b/i;
+    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|saas|micro[- ]?saas|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online|dashboard|curso on line|curso online|treinamento completo|m[eé]todo|t[eé]cnica|apostila digital)\b/i;
+    const physicalTerms = /\b(frete|entrega em casa|retirada na loja|envio pelos correios|pronta entrega|pipoqueira|trocador(?:es)? de calor|arma[cç][aã]o|[oó]culos de grau|carro usado|ve[ií]culo|m[aá]quina industrial|equipamento industrial|produto f[ií]sico|camiseta|roupa|vestido|sapato|t[eê]nis|brinquedo|garrafa|caneca|colch[aã]o|m[oó]vel|eletrodom[eé]stico)\b/i;
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
     const priceOf = item => {
