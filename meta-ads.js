@@ -162,8 +162,9 @@ let lastSearchFingerprint = "";
         country: $("#metaCountry").value,
         quality: $("#metaQuality").value,
         smartFilters: smartFilters && typeof smartFilters === "object" ? smartFilters : null,
-        resultData, searchBatch, lowTicketSeed, catalogMode,
-        visibleOpportunityCount, savedAt: new Date().toISOString()
+        resultData: resultData && typeof resultData === "object" ? resultData : null,
+        searchBatch, lowTicketSeed, catalogMode,
+        visibleOpportunityCount, stateVersion: 2, savedAt: new Date().toISOString()
       }));
     } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
@@ -171,7 +172,11 @@ let lastSearchFingerprint = "";
   ["input", "change"].forEach(eventName => overlay.addEventListener(eventName, event => {
     if (event.target.matches("#metaNiche,#metaSmartPrompt,#metaCategory,#metaCountry,#metaQuality")) saveLabState();
   }));
-  window.addEventListener("pagehide", saveLabState, { once: true });
+  // Persiste também em mudanças de visibilidade e antes de sair/recarregar.
+  window.addEventListener("pagehide", saveLabState);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveLabState();
+  });
   try {
     const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
     if (saved) {
@@ -180,7 +185,9 @@ let lastSearchFingerprint = "";
       $("#metaCategory").value = saved.category || "";
       $("#metaCountry").value = saved.country || "BR";
       $("#metaQuality").value = saved.quality || "all";
-      resultData = null;
+      // Restaura a resposta completa da última pesquisa. Antes, o código
+      // carregava os filtros, mas zerava resultData, fazendo os anúncios sumirem ao recarregar.
+      resultData = saved.resultData && typeof saved.resultData === "object" ? saved.resultData : null;
       smartFilters = saved.smartFilters && typeof saved.smartFilters === "object" ? saved.smartFilters : null;
       searchBatch = Math.max(0, Number(saved.searchBatch) || 0);
       lowTicketSeed = Number(saved.lowTicketSeed) || 0;
@@ -195,7 +202,8 @@ let lastSearchFingerprint = "";
         $("#metaOfficialLink").href = u.toString();
         $("#metaOfficialCheck").style.display = "block";
         render(resultData, visibleOpportunityCount);
-        $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus filtros e resultados continuam guardados neste dispositivo.";
+        $("#metaLabStatus").textContent = "Pesquisa restaurada integralmente. Anúncios, oportunidades, filtros e progresso dos lotes continuam guardados neste dispositivo.";
+        saveLabState();
       } else if (saved.niche || saved.smartPrompt) {
         $("#metaLabStatus").textContent = "Sua pesquisa anterior foi preservada. Toque em Buscar anúncios para continuar.";
       }
