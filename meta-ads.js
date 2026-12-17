@@ -334,7 +334,10 @@ function openMetaLab() {
     const button = $("#metaSearch");
     // Renova a semente em TODA pesquisa, não apenas em Low Ticket, para evitar repetir sempre os primeiros termos da AdLib.\n    lowTicketSeed = Math.floor(Math.random() * 1000000);\n    searchBatch = 0;
     button.disabled = true; button.textContent = "Pesquisando...";
-    $("#metaLabStatus").textContent = "Pesquisando anúncios públicos via AdLib. Seus resultados anteriores serão preservados até a nova consulta concluir.";
+    resultData = null; visibleOpportunityCount = 5;
+    $("#metaResults").innerHTML = ""; $("#metaSummary").textContent = "";
+    $("#metaAnalyze").disabled = true; $("#metaOfficialCheck").style.display = "none";
+    $("#metaLabStatus").textContent = "Interpretando seu pedido e pesquisando novos anúncios na AdLib. Os resultados anteriores foram retirados desta pesquisa.";
     const officialUrl = new URL("https://www.facebook.com/ads/library/");
     officialUrl.searchParams.set("active_status", "active");
     officialUrl.searchParams.set("ad_type", "ALL");
@@ -347,7 +350,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
