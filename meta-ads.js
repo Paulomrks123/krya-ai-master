@@ -669,7 +669,7 @@ function openMetaLab() {
     form.scrollIntoView({ behavior: "smooth", block: "center" });
     form.requestSubmit();
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Agente Estudar iniciado. Acompanhe o resultado no trabalho do agente Estudar."; toast.classList.add("show"); }
+    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe os resultados no trabalho do agente Pesquisa."; toast.classList.add("show"); }
   }
   function visibleAdItems() {
     const minDays = Number($("#metaQuality").value) || 0;
