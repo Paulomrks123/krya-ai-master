@@ -496,7 +496,7 @@ function openMetaLab() {
     smartFilters = smartFilters && typeof smartFilters === "object" && !Array.isArray(smartFilters) ? smartFilters : {};
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
-    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|saas|micro[- ]?saas|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online|dashboard|curso on line|curso online|treinamento completo|m[eé]todo|t[eé]cnica|apostila digital)\b/i;
+    const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|saas|micro[- ]?saas|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online|dashboard|curso on line|curso online|treinamento completo|kit custa|mecanismos de defesa|intensivo|preparat[oó]rio|mentoria|forma[cç][aã]o|m[eé]todo|t[eé]cnica|apostila digital)\b/i;
     const physicalTerms = /\b(frete|entrega em casa|retirada na loja|envio pelos correios|pronta entrega|pipoqueira|trocador(?:es)? de calor|arma[cç][aã]o|[oó]culos de grau|carro usado|ve[ií]culo|m[aá]quina industrial|equipamento industrial|produto f[ií]sico|camiseta|roupa|vestido|sapato|t[eê]nis|brinquedo|garrafa|caneca|colch[aã]o|m[oó]vel|eletrodom[eé]stico)\b/i;
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
@@ -514,7 +514,7 @@ function openMetaLab() {
         if (/^\s*x\b/i.test(after) || /^\s*(?:vezes|parcelas?|meses?|anos?|dias?|itens?|unidades?|hist[oó]rias|passos|dicas|t[eé]cnicas|m[oó]dulos|aulas|cap[ií]tulos|aprova[cç][oõ]es)\b/i.test(after)) return null;
         if (/\b(fature|faturamento|ganhe|ganhos?|renda|lucro|economize|economia|comiss[aã]o|por dia|por m[eê]s|ao m[eê]s)\b/i.test(before + " " + after)) return null;
         if (/\b(desconto|economize)\b/i.test(before.slice(-35))) return null;
-        const cue = hasCurrency || before.match(/(?:\bpor\s+(?:apenas|s[oó]|somente)\s*|\b(?:por|apenas|somente|custa|pre[cç]o|valor)\s*|\b(?:adquira|compre|oferta|acesso)\s+por\s*)$/i);
+        const cue = hasCurrency || before.match(/(?:\bpor\s+(?:apenas|s[oó]|somente)\s*|\b(?:por|apenas|somente|custa|pre[cç]o|valor)\s*|\b(?:adquira|compre|oferta|acesso)\s+por\s*)$/i) || /\b(oferta|somente hoje|s[oó] hoje)\b/i.test(before.slice(-60));
         if (!cue) return null;
         const value = Number(match[1].replace(/\./g, "").replace(",", "."));
         return Number.isFinite(value) && value >= 0 ? { value, startAt, strong: hasCurrency || /\bpor(?:\s+(?:apenas|s[oó]|somente))?\s*$/i.test(before) } : null;
