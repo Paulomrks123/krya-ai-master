@@ -45,6 +45,12 @@ function openMetaLab() {
   #metaAdsLab .meta-ad h4{font-size:12px;margin:0 0 5px;color:#f2dfb5}
   #metaAdsLab .meta-ad p{font-size:10px;margin:0 0 6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   #metaAdsLab .meta-ad a{font-size:10px;color:#8ce0b4;font-weight:700}
+  #metaAdsLab .meta-standard-fields{display:grid;gap:5px;margin:7px 0 9px;padding:8px;border:1px solid #344b67;border-radius:8px;background:#081321}
+  #metaAdsLab .meta-standard-link{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+  #metaAdsLab .meta-standard-link b{color:#d9b875;flex:0 0 auto}
+  #metaAdsLab .meta-standard-link span{color:#c4d0df}
+  #metaAdsLab .meta-standard-link a{color:#8ce0b4;font-weight:800;text-decoration:underline}
+
   #metaAdsLab .meta-subtitle{font-size:10px;letter-spacing:1.2px;color:#8edce7;margin:16px 0 8px}
   @media(max-width:420px){#metaAdsLab .meta-ad{grid-template-columns:66px minmax(0,1fr)}#metaAdsLab .meta-ad img{width:66px;height:66px}}
   #metaAdsLab .meta-candidate h3{font-size:15px;margin:0 0 8px;color:#f2dfb5}#metaAdsLab .meta-meta{font-size:11px;color:#aebbd0;line-height:1.65}
@@ -843,8 +849,18 @@ let lastSearchFingerprint = "";
     visibleAds = ads;
     $("#metaAnalyze").disabled = opportunities.length === 0 && ads.length === 0;
     const eligibleAds = new Set(filteredAds);
+    const searchedKeyword = (Array.isArray(data.searched_terms) ? data.searched_terms.find(Boolean) : "") || data.niche || data.search_intent || $("#metaNiche").value.trim() || "Palavra-chave não informada";
+    const firstValidUrl = (...values) => values.map(value => safeUrl(value)).find(value => value !== "#") || "";
+    const standardCardLinks = item => ({
+      facebookPage: firstValidUrl(item.facebook_page_url, item.page_url, item.advertiser_url, item.page_link, item.advertiser?.url),
+      destination: firstValidUrl(item.landing_url, item.destination_url, item.website_url, item.target_url),
+      creative: firstValidUrl(item.creative_url, item.creative_permalink, item.permalink, item.url, item.creatives?.[0]?.url, item.creatives?.[0]?.permalink)
+    });
+    const linkField = (label, url) => url
+      ? '<div class="meta-standard-link"><b>'+label+':</b> <a href="'+url+'" target="_blank" rel="noopener noreferrer">Abrir link ↗</a></div>'
+      : '<div class="meta-standard-link"><b>'+label+':</b> <span>Não disponibilizado pela fonte</span></div>';
     const adsHtml = ads.map((ad, adIndex) => {
-      const url = safeUrl(ad.url);
+      const links = standardCardLinks(ad);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const isEligible = eligibleAds.has(ad);
       const missingPrice = !!((smartFilters.maxPrice != null || smartFilters.minPrice != null) && priceOf(ad) === null);
@@ -852,7 +868,7 @@ let lastSearchFingerprint = "";
       const statusLabel = smartFilters?.lowTicket ? (ad.low_ticket_status === "confirmed" ? "Preço comprovado: R$ " + Number(ad.detected_price).toFixed(2).replace(".", ",") + " · candidato low ticket" : "Preço não comprovado no anúncio · conferir destino antes de modelar") : isEligible ? "Atende aos filtros atuais" : detectedPrice === 0 ? "Grátis · fora do filtro de compra" : missingPrice ? "Preço não identificado · conferir página de destino" : detectedPrice !== null && smartFilters?.maxPrice != null && detectedPrice > Number(smartFilters.maxPrice) ? "Preço acima do teto solicitado" : detectedPrice !== null && smartFilters?.minPrice != null && detectedPrice < Number(smartFilters.minPrice) ? "Preço abaixo do mínimo solicitado" : "Coletado · não atende a todos os filtros";
       const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
       const media = ad.media_url ? '<img src="'+safeUrl(ad.media_url)+'" loading="lazy" alt="Prévia do anúncio">' : '<div style="width:88px;height:88px;border-radius:7px;background:#14243a;display:grid;place-items:center;color:#d9b875">META</div>';
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><a href="'+url+'" target="_blank" rel="noopener">Abrir anúncio original na Meta ↗</a><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><div class="meta-standard-fields"><div class="meta-standard-link"><b>Nome / palavra-chave:</b> <span>'+escapeHtml(searchedKeyword)+'</span></div>'+linkField("Página do Facebook",links.facebookPage)+linkField("Página de destino",links.destination)+linkField("Criativo",links.creative)+'</div><p><b>'+escapeHtml(ad.advertiser || "Anunciante não identificado")+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
     }).join("");
     const collectedTotal = Number(data.total_ads_collected || 0);
     const emptyMessage = ads.length === 0
@@ -867,6 +883,12 @@ let lastSearchFingerprint = "";
     $("#metaResults").innerHTML = adSection + '<div class="meta-subtitle">OPORTUNIDADES AGRUPADAS PARA ANÁLISE</div>' + opportunities.map((o,i) => `
       <article class="meta-candidate">
         <h3>${i+1}. ${escapeHtml(o.title)}</h3>
+        <div class="meta-standard-fields">
+          <div class="meta-standard-link"><b>Nome / palavra-chave:</b> <span>${escapeHtml(searchedKeyword)}</span></div>
+          ${linkField("Página do Facebook", standardCardLinks(o).facebookPage)}
+          ${linkField("Página de destino", standardCardLinks(o).destination)}
+          ${linkField("Criativo", standardCardLinks(o).creative)}
+        </div>
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
         <b>Preço:</b> ${o.low_ticket_status === "confirmed" && Number.isFinite(Number(o.detected_price)) ? "R$ " + Number(o.detected_price).toFixed(2).replace(".", ",") + " confirmado no anúncio" : o.low_ticket_status === "price_unconfirmed" ? "Não confirmado · verificar checkout" : "Não identificado"}<br><b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Índice de sinais observáveis:</b> ${Number.isFinite(Number(o.opportunity_score)) ? Math.round(Number(o.opportunity_score)) + "/100" : "Não calculado"} · <b>Faixa:</b> ${escapeHtml(o.qualification_level || "candidato inicial")}<br><b>Atividade:</b> ${escapeHtml(o.activity_label || "Sem dados suficientes")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)}<br><span style="color:#f1d99e">Índice baseado em atividade e diversidade observadas. Não representa vendas, faturamento ou lucro.</span><br>
         <b>Página de destino:</b> <a href="${safeUrl(o.landing_url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir página ↗</a> · <a href="${safeUrl(o.creatives?.[0]?.url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir anúncio original na Biblioteca da Meta ↗</a></div>
