@@ -850,6 +850,9 @@ let lastSearchFingerprint = "";
     $("#metaAnalyze").disabled = opportunities.length === 0 && ads.length === 0;
     const eligibleAds = new Set(filteredAds);
     const searchedKeyword = (Array.isArray(data.searched_terms) ? data.searched_terms.find(Boolean) : "") || data.niche || data.search_intent || $("#metaNiche").value.trim() || "Palavra-chave não informada";
+    ads.forEach(ad => { if (!ad.search_keyword) ad.search_keyword = searchedKeyword; });
+    opportunities.forEach(item => { if (!item.search_keyword) item.search_keyword = searchedKeyword; });
+
     const firstValidUrl = (...values) => values.map(value => safeUrl(value)).find(value => value !== "#") || "";
     const standardCardLinks = item => ({
       facebookPage: firstValidUrl(item.facebook_page_url, item.page_url, item.advertiser_url, item.page_link, item.advertiser?.url),
@@ -933,8 +936,12 @@ let lastSearchFingerprint = "";
   function metaRecord(type, item) {
     if (type === "ad") return {
       title: item.headline || item.advertiser || "Anúncio Meta Ads",
+      search_keyword: item.search_keyword || null,
       advertiser: item.advertiser || "Não identificado",
       advertiser_id: item.advertiser_id || null,
+      facebook_page_url: item.facebook_page_url || item.page_url || item.advertiser_url || item.page_link || null,
+      landing_url: item.landing_url || item.destination_url || item.website_url || item.target_url || null,
+      creative_url: item.creative_url || item.creative_permalink || item.permalink || item.url || null,
       text: item.text || "Texto não disponibilizado",
       format: item.format || "Formato não informado",
       days_running: item.days_running ?? null,
