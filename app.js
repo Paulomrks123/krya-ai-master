@@ -2,6 +2,35 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const sb=createClient("https://sgvpkwmhvsjoiwarmzfe.supabase.co","sb_publishable_dhXoNDszYLSv7y-CAYRiZQ_ue6_YR7O");
 const $=s=>document.querySelector(s),q=$;let user=null,workspace=null,workspaceSettings={},activeProvider="gemini",activeModel="gemini-3.5-flash-lite",activeOpenAIKey="";
+/* Abertura unificada dos cards de agentes: compatível com filhos internos e telas touch. */
+document.addEventListener("click",ev=>{
+ const path=typeof ev.composedPath==="function"?ev.composedPath():[];
+ const card=path.find(node=>node instanceof HTMLElement&&node.matches?.(".agent[data-agent-key]"))||
+  (ev.target instanceof Element?ev.target.closest(".agent[data-agent-key]"):null);
+ if(!card)return;
+ if(path.some(node=>node instanceof Element&&node.matches?.("button,a,input,textarea,select,[data-no-agent-open]")))return;
+ ev.preventDefault();
+ if(card.dataset.agentOpening==="true")return;
+ card.dataset.agentOpening="true";
+ card.setAttribute("aria-busy","true");
+ Promise.resolve().then(()=>openAgentWorkspace(card.dataset.agentKey)).catch(error=>{
+  console.error("Falha ao abrir agente:",error);
+  notify("Não foi possível abrir o agente: "+(error?.message||"erro desconhecido"));
+ }).finally(()=>{
+  card.dataset.agentOpening="false";
+  card.removeAttribute("aria-busy");
+ });
+},true);
+document.addEventListener("keydown",ev=>{
+ if(ev.key!=="Enter"&&ev.key!==" ")return;
+ const card=ev.target instanceof Element?ev.target.closest(".agent[data-agent-key]"):null;
+ if(!card||ev.target.closest("button,a,input,textarea,select"))return;
+ ev.preventDefault();
+ if(card.dataset.agentOpening==="true")return;
+ card.dataset.agentOpening="true";
+ Promise.resolve(openAgentWorkspace(card.dataset.agentKey)).catch(error=>notify("Não foi possível abrir o agente: "+(error?.message||"erro desconhecido"))).finally(()=>{card.dataset.agentOpening="false"});
+},true);
+
 function cleanAgentOpening(value){return String(value||"").replace(/^\\s*(?:ESTUDO\\s+DE\\s+MATERIAL\\s+DA\\s+BIBLIOTECA\\s+DE\\s+ANÚNCIOS\\s+META|ESTUDO\\s+ESTRATÉGICO\\s+COMPLETO\\s+DA\\s+BIBLIOTECA)\\s*(?:[—–:|\\-]\\s*)?/i,"").trimStart()}\nfunction invokeKryaAgentRun(options={}){if(activeProvider==="openai"&&!activeOpenAIKey)return Promise.reject(new Error("A chave da OpenAI não está disponível nesta aba. Abra Configurações de APIs e informe sua chave novamente."));const original=options.body||{};const body={...original,...(typeof original.task==="string"?{task:cleanAgentOpening(original.task)}:{}),provider:activeProvider,model:activeModel,...(activeProvider==="openai"?{openai_api_key:activeOpenAIKey}:{})};return sb.functions.invoke("krya-agent-run",{...options,body});}
 const css=document.createElement("style");css.textContent=".auth-layer{position:fixed;inset:0;z-index:99;background:#020806ed;display:grid;place-items:center;padding:18px}.auth-box{width:min(420px,100%);background:#10271f;border:1px solid #3b7657;border-radius:18px;padding:24px}.auth-box p,.authmsg{color:#9bb5a6;font-size:12px;line-height:1.5}.auth-box label{display:block;color:#a8c2b3;font-size:11px;margin:12px 0 6px}.auth-box input{width:100%;padding:12px;border:1px solid #315a45;background:#06130e;color:#fff;border-radius:9px}.auth-box button{margin-top:14px;padding:11px 16px;border-radius:9px}.authmsg{color:#9dddb8;min-height:18px}.logout{border:1px solid #315746;background:#10271e;color:#baf0d2;border-radius:9px;padding:8px;font-size:11px}.result-card{margin:12px 0 0 40px;padding:13px;border:1px solid #315a45;border-radius:11px;background:#081710;color:#d9eee2;font-size:12px;line-height:1.6;white-space:pre-wrap;max-height:300px;overflow:auto}";css.textContent+="#missionProgress.global-progress{position:fixed!important;left:50%!important;bottom:16px!important;top:auto!important;transform:translateX(-50%);width:min(520px,calc(100vw - 28px));z-index:220!important;box-shadow:0 12px 36px #0009;backdrop-filter:blur(12px)}@media(max-width:600px){#missionProgress.global-progress{bottom:12px!important}}";document.head.append(css);
 function buildExecutionTask(task,agentKey){
@@ -434,7 +463,7 @@ async function copyMissionResult(content,button){
  finally{button.disabled=false;button.textContent=original}
 }
 document.addEventListener("click",async ev=>{const copy=ev.target.closest("[data-copy-mission]");if(copy){ev.preventDefault();ev.stopPropagation();await copyMissionResult(copy.dataset.copyContent||'',copy)}},true);
-document.addEventListener("click",ev=>{const card=ev.target instanceof Element?ev.target.closest(".agent[data-agent-key]"):null;if(!card)return;if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();ev.stopImmediatePropagation();if(card.dataset.agentOpening==="true")return;card.dataset.agentOpening="true";Promise.resolve(openAgentWorkspace(card.dataset.agentKey)).catch(error=>{console.error("Falha ao abrir agente:",error);notify("Erro ao abrir agente: "+(error?.message||"erro desconhecido"))}).finally(()=>{card.dataset.agentOpening="false"})},true);
+
 document.addEventListener("keydown",ev=>{const card=ev.target.closest(".agent[data-agent-key]");if(!card||(ev.key!=="Enter"&&ev.key!==" "))return;ev.preventDefault();openAgentWorkspace(card.dataset.agentKey).catch(error=>notify("Erro ao abrir agente: "+error.message))},true);
 function renderStudyDossier(x,raw){
  const value=typeof raw==="string"?raw:JSON.stringify(raw,null,2),lines=value.split(/\r?\n/),sections=[];let section=null;
@@ -469,8 +498,6 @@ document.addEventListener("click",async ev=>{
 
 // Delegação global: os cards continuam interativos mesmo se a primeira atualização do banco falhar.
 document.addEventListener("click",ev=>{
- const agent=ev.target.closest(".agent[data-agent-key]");
- if(agent){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();ev.stopImmediatePropagation();openAgentWorkspace(agent.dataset.agentKey).catch(error=>{console.error("Falha ao abrir agente:",error);notify("Erro ao abrir agente: "+(error?.message||"erro desconhecido"))});return;}
  const master=ev.target.closest(".master");
  if(master){if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();ev.stopImmediatePropagation();openAgent("Mestre KRYA");return;}
  const metric=ev.target.closest(".metric");
