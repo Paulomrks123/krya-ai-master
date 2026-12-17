@@ -369,3 +369,67 @@ a{color:#f0d69a!important;text-decoration-thickness:1px;text-underline-offset:3p
 .agent[data-agent-key]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.18);pointer-events:auto}
 .agent[data-agent-key]>*{pointer-events:auto}
 @media(max-width:760px){.agents{position:relative;z-index:2}.agent[data-agent-key]{min-width:0;min-height:112px;user-select:none;-webkit-user-select:none}.office:after{pointer-events:none!important}.agent[data-agent-key]:active{transform:scale(.985);border-color:rgba(232,199,130,.8)!important}}
+
+
+/* KRYA AI MASTER · camada visual inspirada no projeto krya-ia
+   Somente apresentação: não altera IDs, eventos, consultas ou integrações. */
+:root{
+  --bg:#060911;--surface:#101828;--surface-2:#162236;--surface-3:#1e2d46;
+  --line:#546987;--line-strong:#738bae;--gold:#e6c278;--gold-bright:#fae3a7;
+  --text:#f8fafc;--muted:#cbd7e6;--muted-2:#b9c8dc;
+  --success:#86efac;--radius:18px;--shadow:0 20px 54px rgba(0,0,0,.52);
+}
+html{background:#060911!important;color-scheme:dark;scroll-behavior:smooth}
+body{
+ background:
+ radial-gradient(ellipse at 14% 4%,rgba(74,98,148,.24),transparent 36%),
+ radial-gradient(ellipse at 86% 18%,rgba(166,130,62,.16),transparent 32%),
+ radial-gradient(ellipse at 50% 100%,rgba(36,62,102,.22),transparent 48%),
+ linear-gradient(150deg,#0b1224 0%,#060911 54%,#090f1d 100%)!important;
+ color:#f8fafc!important;
+ font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+.app{max-width:1540px!important;padding:clamp(14px,2.5vw,34px)!important;padding-bottom:max(32px,env(safe-area-inset-bottom))!important}
+.top{border-bottom:1px solid rgba(230,194,120,.24)!important}
+.top:after{content:"";position:absolute;bottom:-1px;left:0;width:130px;height:1px;background:linear-gradient(90deg,#fae3a7,transparent)}
+.brand .mark{border:1px solid #e6c27888!important;background:linear-gradient(145deg,#3a3020,#111521)!important;color:#fae3a7!important;box-shadow:0 0 28px #d7b56d22!important}
+.brand b{color:#fff!important;letter-spacing:2.2px!important}
+.brand small{color:#b9c8dc!important;letter-spacing:2.5px!important}
+.intro h1{color:#fff!important;letter-spacing:-1.4px!important}
+.intro p,.date,.topright{color:#cbd7e6!important}
+.eyebrow,.drawer-label{color:#e6c278!important;letter-spacing:2.5px!important}
+.metric,.panel,.mission-card{
+ background:linear-gradient(150deg,rgba(21,29,42,.96),rgba(12,19,32,.97))!important;
+ border:1px solid rgba(115,139,174,.38)!important;border-radius:18px!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.42)!important;
+}
+.metric{padding:17px 19px!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+.metric:hover,.mission-card:hover{transform:translateY(-2px);border-color:rgba(230,194,120,.7)!important;box-shadow:0 22px 52px #0008,0 0 24px #e6c27812!important}
+.metric span,.panelhead small{color:#cbd7e6!important}
+.metric strong,.panelhead h2{color:#fff!important}
+.metric em{color:#fae3a7!important}
+.panel{padding:clamp(15px,1.8vw,22px)!important}
+.panelhead h2{letter-spacing:1px!important}
+.office{
+ background:radial-gradient(ellipse at 50% 42%,#29364d 0%,#171f30 39%,#0d1320 78%)!important;
+ border:1px solid rgba(230,194,120,.28)!important;border-radius:17px!important;
+ box-shadow:inset 0 0 80px #0006!important;
+}
+.office:before{background:linear-gradient(transparent 96%,#d7b56d12 97%),linear-gradient(90deg,transparent 96%,#d7b56d12 97%)!important;background-size:36px 36px!important}
+.officeglow{background:rgba(230,194,120,.10)!important}
+.master{background:linear-gradient(145deg,#302a20,#151b27)!important;border:1px solid #c4a66a88!important;box-shadow:0 0 38px #d7b56d20,0 16px 28px #0007!important}
+button,.tool,.menu-trigger,.secondary-btn,.drawer-link{transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #fae3a7!important;outline-offset:3px}
+input,textarea,select{background:#101a2a!important;border-color:#657995!important;color:#fff!important}
+input::placeholder,textarea::placeholder{color:#b9c8dc!important}
+.drawer{background:linear-gradient(160deg,#1a2639,#0c1422 78%)!important;border-color:#546987!important}
+.drawer-link:hover,.drawer-link.active{background:#293951!important;color:#fae3a7!important;border-color:#e6c27855!important}
+.toast{background:#142b27!important;border-color:#73d7ad!important;color:#fff!important}
+.krya-readable-detail p,.krya-readable-detail li{color:#f0f4fa!important}
+.krya-readable-detail h3,.krya-readable-detail h4{color:#fae3a7!important}
+@media(max-width:760px){
+ .app{padding:14px 12px max(28px,env(safe-area-inset-bottom))!important}
+ .top{gap:10px}
+ .metric,.panel{border-radius:15px!important}
+ .office{border-radius:14px!important}
+}
