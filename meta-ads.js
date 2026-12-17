@@ -589,25 +589,13 @@ function openMetaLab() {
     if (searchBatch < maxSearchBatch()) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
   }
   async function loadMoreProducts() {
-    const button = $("#metaLoadMore"); if (!button) return; button.disabled = true; button.textContent = "Buscando mais produtos...";
-    $("#metaLabStatus").textContent = "Buscando o próximo lote do catálogo. Os resultados anteriores serão mantidos."; 
-    try {
-      const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
-      if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
-      const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: resultData?.search_intent || $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: resultData?.category || $("#metaCategory").value, country: resultData?.country || $("#metaCountry").value, quality_days: Number(resultData?.quality_days ?? $("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: resultData?.catalog_mode === true || catalogMode === true, low_ticket_discovery: resultData?.low_ticket_discovery === true, semantic_search: resultData?.semantic_search === true, discovery_seed: resultData?.discovery_seed ?? lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
-      const data = response.data, error = response.error;
-      if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
-      if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
-      const key = o => String(o.advertiser_id || "") + "|" + String(o.landing_url || "") + "|" + String(o.title || "").slice(0,80);
-      const known = new Set((resultData?.opportunities || []).map(key)); const additions = (data.opportunities || []).filter(o => !known.has(key(o)));
-      const adKeys = new Set((resultData?.ads_preview || []).map(adUniqueKey)); const moreAds = uniqueAds(data.ads_preview || []).filter(a => !adKeys.has(adUniqueKey(a)));
-      const collectedIds = new Set([...(resultData?.collected_ids || []), ...(data.collected_ids || [])].map(String));
-      resultData = { ...resultData, ...data, opportunities: [...(resultData?.opportunities || []), ...additions], ads_preview: [...(resultData?.ads_preview || []), ...moreAds], searches: [...(resultData?.searches || []), ...(data.searches || [])], search_errors: [...(resultData?.search_errors || []), ...(data.search_errors || [])], collected_ids: [...collectedIds], total_ads_collected: collectedIds.size || Number(resultData?.total_ads_collected || 0) + Number(data.total_ads_collected || 0) };
-      searchBatch = nextBatch; visibleOpportunityCount += 5; render(resultData, visibleOpportunityCount); saveLabState();
-      $("#metaLabStatus").textContent = (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 concluído. " : "") + (additions.length ? additions.length + " novas oportunidades adicionadas. " : "Nenhuma nova oportunidade agrupada neste lote. ") + "Prévia e anúncios dos lotes anteriores foram preservados. Termos: " + (data.searched_terms || []).join(" | "); 
-    } catch (error) { $("#metaLabStatus").textContent = "Não foi possível buscar mais produtos: " + error.message; if (button) { button.disabled = false; button.textContent = "Tentar buscar mais produtos"; } }
+    // A pesquisa comercial do Brasil deve continuar exclusivamente na
+    // interface oficial da Biblioteca da Meta. Não consultar AdLib nem
+    // qualquer endpoint de descoberta terceirizado para lotes adicionais.
+    $("#metaLabStatus").textContent = "Para ver mais anúncios, continue a pesquisa diretamente na Biblioteca oficial da Meta.";
+    runMetaSearch();
   }
+
   function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u = new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
   async function getMetaWorkspace() {
