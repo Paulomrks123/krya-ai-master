@@ -327,8 +327,7 @@ async function copyMissionResult(content,button){
  finally{button.disabled=false;button.textContent=original}
 }
 document.addEventListener("click",async ev=>{const copy=ev.target.closest("[data-copy-mission]");if(copy){ev.preventDefault();ev.stopPropagation();await copyMissionResult(copy.dataset.copyContent||'',copy)}},true);
-document.addEventListener("click",ev=>{const card=ev.target.closest(".agent[data-agent-key]");if(!card)return;ev.preventDefault();ev.stopPropagation();openAgentWorkspace(card.dataset.agentKey).catch(error=>notify("Erro ao abrir agente: "+error.message))},true);
-document.addEventListener("keydown",ev=>{const card=ev.target.closest(".agent[data-agent-key]");if(!card||(ev.key!=="Enter"&&ev.key!==" "))return;ev.preventDefault();openAgentWorkspace(card.dataset.agentKey).catch(error=>notify("Erro ao abrir agente: "+error.message))},true);
+/* Eventos dos cards centralizados na delegação global única ao final do arquivo. */
 function renderStudyDossier(x,raw){
  const value=typeof raw==="string"?raw:JSON.stringify(raw,null,2),lines=value.split(/\r?\n/),sections=[];let section=null;
  for(const line of lines){const h=line.match(/^\s*(?:#{1,3}\s+|(?:\d{1,2}[.)]\s+))(.{3,100})\s*$/);if(h){if(section)sections.push(section);section={title:h[1].replace(/[*_]/g,"").trim(),body:[]};}else if(section)section.body.push(line);}
