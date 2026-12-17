@@ -629,11 +629,17 @@ function openMetaLab() {
     if (searchBatch < maxSearchBatch()) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
   }
   async function loadMoreProducts() {
-    // A pesquisa comercial do Brasil deve continuar exclusivamente na
-    // interface oficial da Biblioteca da Meta. Não consultar AdLib nem
-    // qualquer endpoint de descoberta terceirizado para lotes adicionais.
-    $("#metaLabStatus").textContent = "Para ver mais anúncios, continue a pesquisa diretamente na Biblioteca oficial da Meta.";
-    runMetaSearch();
+    // Avança de verdade para o próximo lote do plano de descoberta.
+    // A Edge Function consulta até oito novos termos por chamada.
+    const nextBatch = Math.max(0, Number(searchBatch) || 0) + 1;
+    if (nextBatch > maxSearchBatch()) {
+      $("#metaLabStatus").textContent = "Todos os lotes disponíveis deste plano já foram consultados.";
+      return;
+    }
+    searchBatch = nextBatch;
+    saveLabState();
+    $("#metaLabStatus").textContent = "Avançando para o lote " + (searchBatch + 1) + " de " + (maxSearchBatch() + 1) + ".";
+    await runMetaSearch();
   }
 
   function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
