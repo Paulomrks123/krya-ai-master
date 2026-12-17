@@ -492,12 +492,14 @@ function openMetaLab() {
       return null;
     };
     const passesSmart = item => {
-      if (!smartFilters) return true;
+      // Busca ampla/manual pode não possuir filtros de preço; normalize antes de acessar propriedades.
+      const filters = smartFilters && typeof smartFilters === "object" ? smartFilters : {};
+      const formats = Array.isArray(filters.formats) ? filters.formats : [];
       const textValue = digitalText(item);
-      if (smartFilters.requireDigital && (!digitalTerms.test(textValue) || physicalTerms.test(textValue))) return false;
-      if (smartFilters.formats.includes("aplicativos") && !/\b(apps?|aplicativos?|software|plataforma de aplicativo)\b/i.test(textValue)) return false;
-      if (smartFilters.formats.includes("softwares") && !/\b(softwares?|programas? online|sistemas? online)\b/i.test(textValue)) return false;
-      if (smartFilters.formats.length && !smartFilters.formats.some(format => {
+      if (filters.requireDigital && (!digitalTerms.test(textValue) || physicalTerms.test(textValue))) return false;
+      if (formats.includes("aplicativos") && !/\b(apps?|aplicativos?|software|plataforma de aplicativo)\b/i.test(textValue)) return false;
+      if (formats.includes("softwares") && !/\b(softwares?|programas? online|sistemas? online)\b/i.test(textValue)) return false;
+      if (formats.length && !formats.some(format => {
         const key = format.toLowerCase();
         if (key === "curso online") return /\bcursos?\b|\btreinamentos?\b|\baulas? online\b/i.test(textValue);
         if (key === "pdf") return /\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/i.test(textValue);
@@ -510,11 +512,11 @@ function openMetaLab() {
         if (key === "aplicativos") return /\bapps?\b|\baplicativos?\b/i.test(textValue);
         return textValue.includes(key.split(" ")[0]);
       })) return false;
-      if (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) {
+      if (filters.maxPrice != null || filters.minPrice != null) {
         const price = priceOf(item);
         if (price === null || price <= 0) return false;
-        if (smartFilters.maxPrice !== null && price > smartFilters.maxPrice) return false;
-        if (smartFilters.minPrice !== null && price < smartFilters.minPrice) return false;
+        if (filters.maxPrice != null && price > Number(filters.maxPrice)) return false;
+        if (filters.minPrice != null && price < Number(filters.minPrice)) return false;
       }
       return true;
     };
