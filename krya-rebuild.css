@@ -433,3 +433,167 @@ input::placeholder,textarea::placeholder{color:#b9c8dc!important}
  .metric,.panel{border-radius:15px!important}
  .office{border-radius:14px!important}
 }
+
+
+
+/* KRYA · acabamento transversal de todas as áreas e janelas */
+:root{
+ --krya-line-soft:rgba(157,177,211,.19);
+ --krya-surface:rgba(17,25,40,.94);
+ --krya-surface-raised:rgba(25,36,55,.96);
+ --krya-gold-soft:#e7ca8c;
+ --krya-copy:#e9edf5;
+ --krya-muted:#aab6c8;
+}
+.auth-layer{
+ background:rgba(3,7,15,.82)!important;
+ backdrop-filter:blur(15px) saturate(125%)!important;
+ padding:clamp(10px,3vw,28px)!important;
+}
+.auth-box{
+ width:min(960px,100%)!important;
+ max-height:min(92dvh,980px)!important;
+ overflow:hidden!important;
+ color:var(--krya-copy)!important;
+ background:
+  radial-gradient(ellipse at 95% 0%,rgba(191,157,91,.10),transparent 32%),
+  linear-gradient(150deg,#1a2639 0%,#101827 55%,#0b111d 100%)!important;
+ border:1px solid rgba(208,180,122,.34)!important;
+ border-radius:22px!important;
+ box-shadow:0 32px 110px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.055)!important;
+}
+.auth-modal-header{
+ position:sticky!important;top:0!important;z-index:3!important;
+ display:grid!important;grid-template-columns:1fr auto 1fr!important;
+ align-items:center!important;gap:12px!important;
+ padding:17px 20px!important;
+ background:linear-gradient(100deg,rgba(31,43,63,.98),rgba(17,25,39,.98))!important;
+ border-bottom:1px solid rgba(214,185,126,.22)!important;
+}
+.auth-modal-header h2{
+ margin:0!important;color:#fff!important;text-align:center!important;
+ font-size:clamp(16px,2.2vw,21px)!important;font-weight:750!important;
+ letter-spacing:-.025em!important;
+}
+.auth-modal-spacer{display:block!important;min-width:1px}
+.auth-close-btn{
+ justify-self:end!important;border:1px solid #53627b!important;
+ border-radius:10px!important;padding:8px 13px!important;
+ background:#202c40!important;color:#f1dfb9!important;
+}
+.auth-modal-body{
+ max-height:calc(92dvh - 68px)!important;overflow:auto!important;
+ padding:clamp(14px,2.5vw,24px)!important;
+ scrollbar-color:#657795 #101827!important;
+}
+.auth-modal-body p,.auth-modal-body label,.auth-modal-body small{color:var(--krya-muted)}
+.auth-modal-body h3,.auth-modal-body h4{color:#f4e3bd}
+.auth-modal-body input,.auth-modal-body textarea,.auth-modal-body select{
+ width:100%;max-width:100%;min-width:0;
+ background:#0b1422!important;border:1px solid #465875!important;
+ color:#f5f7fb!important;border-radius:11px!important;
+}
+.auth-modal-body input:focus,.auth-modal-body textarea:focus,.auth-modal-body select:focus{
+ border-color:var(--krya-gold)!important;box-shadow:0 0 0 3px rgba(217,185,120,.14)!important;outline:none!important;
+}
+.auth-modal-body button:not(.primary){
+ border-radius:10px;transition:transform .18s,border-color .18s,background .18s;
+}
+.auth-modal-body .primary{
+ min-height:42px;padding:10px 16px;
+}
+.result-card,.agent-work-card,.krya-agent-subfolder-card,.krya-project-drive-card{
+ position:relative!important;overflow:hidden!important;
+ color:var(--krya-copy)!important;
+ background:linear-gradient(145deg,rgba(28,40,60,.96),rgba(13,21,34,.98))!important;
+ border:1px solid var(--krya-line-soft)!important;border-radius:15px!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)!important;
+ transition:transform .2s,border-color .2s,box-shadow .2s!important;
+}
+.result-card:hover,.agent-work-card:hover,.krya-agent-subfolder-card:hover,.krya-project-drive-card:hover{
+ transform:translateY(-2px)!important;border-color:rgba(220,190,126,.48)!important;
+ box-shadow:0 17px 38px rgba(0,0,0,.32)!important;
+}
+.agent-work-summary{color:#f2f4f8!important}
+.agent-work-title{color:#f4e5c5!important;font-weight:750!important}
+.agent-work-description,.agent-work-hint{color:#aebbd0!important;line-height:1.55!important}
+.agent-work-status{color:#9bdcba!important}
+.agent-work-actions{gap:8px!important;flex-wrap:wrap!important}
+.agent-work-action,.agent-forward-chip{
+ border:1px solid #485873!important;background:#1a273a!important;
+ color:#e8edf6!important;border-radius:9px!important;
+}
+.agent-work-action:hover,.agent-forward-chip:hover{
+ border-color:#d7b56d!important;color:#f4dfb1!important;background:#293348!important;
+}
+.agent-work-action.danger{border-color:#81514f!important;color:#ffc1b8!important}
+.krya-drive-toolbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;flex-wrap:wrap!important;margin-bottom:16px!important;
+}
+.krya-drive-section-title{color:#e9d3a5!important;font-weight:750!important;letter-spacing:.04em!important}
+.krya-drive-grid{gap:12px!important}
+.krya-drive-folder{
+ min-width:0!important;background:linear-gradient(145deg,#1c2a40,#101a2a)!important;
+ border:1px solid #3c4d67!important;border-radius:14px!important;color:#edf2fa!important;
+ box-shadow:0 9px 24px #0003!important;
+}
+.krya-drive-folder:hover{border-color:#c5a76c!important;background:linear-gradient(145deg,#28364c,#151f30)!important}
+.krya-drive-folder-icon{color:#e4c582!important}
+.krya-drive-folder-name{color:#f4e6c8!important;font-weight:700!important}
+.krya-drive-folder-meta{color:#aab8cc!important}
+.krya-drive-folder-chevron{color:#d6bb83!important}
+.krya-drive-detail-panel,.krya-drive-links-box{
+ background:rgba(10,17,29,.72)!important;border:1px solid #35465f!important;
+ border-radius:14px!important;color:#e8edf5!important;
+}
+.krya-drive-link-row,.krya-agent-folder-item{
+ border-color:#35445b!important;color:#e4eaf3!important;
+}
+.krya-drive-link-row:hover,.krya-agent-folder-item:hover{background:#202d42!important}
+.krya-drive-empty{color:#aab8cc!important;border:1px dashed #53647e!important;border-radius:13px!important;padding:20px!important}
+.krya-readable-detail{
+ color:#e9edf5!important;background:rgba(7,13,23,.48)!important;
+ border:1px solid rgba(140,160,190,.17)!important;border-radius:13px!important;
+ padding:clamp(13px,2vw,20px)!important;line-height:1.7!important;
+}
+.krya-readable-detail p,.krya-readable-detail li{color:#d7dfeb!important;line-height:1.72!important}
+.krya-readable-detail h3,.krya-readable-detail h4{color:#f0d79f!important}
+.krya-readable-detail strong{color:#fff!important}
+.quota-provider,.failed-row{
+ background:linear-gradient(135deg,#1a2739,#101a29)!important;
+ border:1px solid #3b4b63!important;border-radius:13px!important;color:#e8edf5!important;
+}
+.quota-provider b,.quota-provider strong{color:#f1dfb9!important}
+.quota-provider span,.quota-provider small{color:#afbdd0!important}
+.quota-links a,.auth-modal-body a{color:#e5c783!important}
+.auth-modal-body details,.auth-modal-body pre{
+ background:rgba(7,13,23,.55)!important;border:1px solid #35445b!important;
+ border-radius:11px!important;color:#dce4ef!important;
+}
+.auth-modal-body pre{max-width:100%;overflow:auto;padding:13px!important}
+.auth-modal-body img{max-width:100%;height:auto;object-fit:contain;border-radius:10px}
+#metaAdsLab .meta-window{
+ max-width:min(1120px,calc(100vw - 24px))!important;
+ max-height:calc(100dvh - 20px)!important;overflow:auto!important;
+}
+#metaAdsLab .meta-head{position:sticky;top:-1px;z-index:4;background:inherit}
+#metaAdsLab .meta-ad,#metaAdsLab .meta-creative{
+ box-shadow:0 10px 28px rgba(0,0,0,.22)!important;
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){
+ .auth-layer{align-items:flex-end!important;padding:7px!important}
+ .auth-box{width:100%!important;max-height:94dvh!important;border-radius:19px 19px 12px 12px!important}
+ .auth-modal-header{padding:13px 14px!important;grid-template-columns:1fr auto 1fr!important}
+ .auth-modal-body{max-height:calc(94dvh - 60px)!important;padding:13px!important}
+ .krya-drive-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .krya-drive-toolbar{align-items:stretch!important}
+ .agent-work-actions>*{flex:1 1 auto}
+}
+@media(max-width:420px){
+ .auth-modal-header h2{font-size:15px!important}
+ .auth-close-btn{padding:7px 9px!important;font-size:11px!important}
+ .krya-drive-grid{grid-template-columns:minmax(0,1fr)!important}
+ .result-card,.agent-work-card,.krya-agent-subfolder-card{border-radius:12px!important}
+}
