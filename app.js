@@ -146,6 +146,15 @@ if(blocks.length){const all=blocks.map(v=>v.code).join("\n\n");q("#artifactCopyC
 if(htmlBlock)q("#artifactPreview").onclick=()=>{const blob=new Blob([htmlBlock.code],{type:"text/html;charset=utf-8"});const previewUrl=URL.createObjectURL(blob);const opened=window.open(previewUrl,"_blank");if(opened){q("#artifactPreview").textContent="Página completa aberta";notify("Página completa aberta em nova aba. O card original foi preservado.");}else{const frame=document.createElement("iframe");frame.title="Página completa gerada";frame.setAttribute("sandbox","allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");frame.style.cssText="display:block;width:100%;height:85vh;min-height:620px;border:1px solid #315a45;border-radius:10px;background:white;margin-top:12px;overflow:auto";frame.srcdoc=htmlBlock.code;const modal=q("#dbModal .auth-box");modal.append(frame);frame.scrollIntoView({behavior:"smooth",block:"start"});q("#artifactPreview").textContent="Página completa aberta aqui";notify("Prévia completa aberta dentro do card. Role a página para visualizar todo o conteúdo.");}};})}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name.replace(/[^a-z0-9._-]+/gi,"-");document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
+function openMetaResearchWorkspace(){
+ const html='<p style="color:#aebbd0;font-size:12px;line-height:1.6">Configure a busca na Biblioteca de Anúncios da Meta. A pesquisa será enviada diretamente ao agente Pesquisa e ficará registrada no histórico.</p>'+
+ '<form id="metaResearchForm" style="display:grid;gap:11px;margin-top:14px">'+
+ '<label style="display:grid;gap:6px;color:#dce8f6;font-size:11px">NICHO, PRODUTO OU PALAVRA-CHAVE<input id="metaResearchTerm" required maxlength="180" placeholder="Ex.: receitas low ticket, emagrecimento, confeitaria" style="width:100%;padding:12px;border-radius:9px;border:1px solid #40536d;background:#07111f;color:#fff"></label>'+
+ '<label style="display:grid;gap:6px;color:#dce8f6;font-size:11px">MERCADO<select id="metaResearchMarket" style="width:100%;padding:12px;border-radius:9px;border:1px solid #40536d;background:#07111f;color:#fff"><option value="Brasil">Brasil</option><option value="Portugal">Portugal</option><option value="Estados Unidos">Estados Unidos</option><option value="Global">Global</option></select></label>'+
+ '<label style="display:grid;gap:6px;color:#dce8f6;font-size:11px">FOCO DA PESQUISA<select id="metaResearchFocus" style="width:100%;padding:12px;border-radius:9px;border:1px solid #40536d;background:#07111f;color:#fff"><option value="Encontrar produtos low-ticket e ofertas validadas por sinais observáveis">Produtos low-ticket e ofertas</option><option value="Mapear anúncios ativos, criativos e páginas de vendas">Anúncios ativos, criativos e páginas de vendas</option><option value="Analisar concorrentes, posicionamento e argumentos de venda">Concorrentes e posicionamento</option></select></label>'+
+ '<button class="primary" type="submit" style="width:100%;padding:13px">⌕ Iniciar pesquisa na Meta Ads</button></form>';
+ showModal("Pesquisa · Biblioteca Meta Ads",html);
+}
 async function showMetaNextStep(latestOutput){
  const context=window.KRYA_FLOW_CONTEXT;
  if(!context||context.source!=="meta-ads")return;
@@ -501,4 +510,27 @@ document.addEventListener("click",ev=>{
 })();
 
 
+document.addEventListener("click",ev=>{
+ const trigger=ev.target.closest("[data-open-meta-flow]");
+ if(!trigger)return;
+ ev.preventDefault();ev.stopPropagation();
+ openMetaResearchWorkspace();
+},true);
+document.addEventListener("submit",ev=>{
+ const form=ev.target.closest("#metaResearchForm");
+ if(!form)return;
+ ev.preventDefault();
+ const term=q("#metaResearchTerm")?.value.trim()||"";
+ if(!term){notify("Informe um nicho, produto ou palavra-chave para pesquisar.");q("#metaResearchTerm")?.focus();return}
+ const market=q("#metaResearchMarket")?.value||"Brasil";
+ const focus=q("#metaResearchFocus")?.value||"";
+ const task="PESQUISA NA BIBLIOTECA DE ANÚNCIOS DA META\n\nTERMO/NICHO: "+term+"\nMERCADO: "+market+"\nOBJETIVO: "+focus+"\n\nExecute a pesquisa com profundidade. Priorize anúncios ativos e reúna pelo menos 20 referências quando a fonte permitir. Para cada oportunidade, apresente anunciante, produto, oferta, texto do anúncio, formato, sinais observáveis, URL da Biblioteca de Anúncios e URL da página de vendas/destino. Preserve os links individualmente e diferencie fatos verificados de hipóteses. Não invente métricas, vendas, preços, páginas ou URLs. Se não houver 20 resultados verificáveis, informe quantos foram encontrados e por quê. Organize os melhores achados primeiro e salve a pesquisa completa na Biblioteca KRYA.";
+ const field=q("#task"),taskForm=q("#taskForm");
+ if(!field||!taskForm){notify("O campo central de missão não está disponível.");return}
+ window.KRYA_NEXT_AGENT_KEY="pesquisa";
+ field.value=task;
+ q("#dbModal")?.remove();
+ field.focus();
+ taskForm.requestSubmit();
+},true);
 document.addEventListener("click",ev=>{const button=ev.target.closest("[data-open-hypotheses]");if(!button)return;ev.preventDefault();ev.stopPropagation();library().catch(error=>notify("Não foi possível abrir Hipóteses: "+error.message));},true);
