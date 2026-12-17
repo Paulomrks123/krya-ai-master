@@ -282,7 +282,7 @@ function openMetaLab() {
     // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
-    const cleaned = prompt
+    let cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, " ")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
       .replace(/\b(?:entre|de)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
@@ -291,6 +291,9 @@ function openMetaLab() {
       .replace(/\b(produtos? digitais?|infoprodutos?|comerciais?|reais?|variadas?|variados?|interessantes?|modelagem|modelar|simplesmente|encher|tela|simples|apenas|somente|nao|não)\b/ig, " ")
       .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios?|anuncios?|ativos?|no brasil|brasil|ofertas?|promoções?|promocoes?|produtos?)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
+    // Instruções genéricas de descoberta não podem virar um nicho literal como "e-books".
+    if (lowTicket && /ofertas?\s+comerciais?\s+reais?|modelagem|modelar/i.test(normalized)
+      && !/\b(planilhas?|receitas|confeitaria|emagrecimento|emagrecer|financas|financeiras?|croche|artesanato|ingles|concursos?|nutricao|fitness|beleza|marketing|vendas|autonomos?)\b/i.test(normalized)) cleaned = "";
     // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
     // O backend então executa o modo amplo com termos de produtos digitais.
     $("#metaNiche").value = cleaned;
