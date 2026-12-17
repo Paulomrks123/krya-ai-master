@@ -74,19 +74,19 @@ function openMetaLab() {
     <section class="meta-smart-top" aria-label="Busca inteligente">
       
       <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar dentro do nicho informado. Ex.: Encontre infoprodutos digitais entre R$ 9 e R$ 97 no nicho de confeitaria."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><div id="metaSmartStatus" class="meta-status meta-sr-only" aria-live="polite"></div>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ PESQUISAR GRATUITAMENTE NA META</button></div><div id="metaSmartStatus" class="meta-status meta-sr-only" aria-live="polite"></div>
       
     </section>
     <div id="metaLabStatus" class="meta-status" aria-live="polite"></div>
     <div id="metaSavedSearches" style="display:none;margin:10px 0 14px;padding:11px;border:1px solid #40536d;border-radius:11px;background:#0a1524"><div style="font-size:10px;font-weight:800;letter-spacing:.6px;color:#d9b875;margin-bottom:8px">PESQUISAS ANTERIORES · SALVAS NA CONTA</div><div id="metaSavedSearchList" style="display:grid;gap:6px"></div></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar resultados para Pesquisa</button></div>
-    <div class="meta-warning">A KRYA coleta anúncios pela integração de pesquisa configurada no servidor e usa a Biblioteca oficial da Meta como fonte complementar de conferência. A quantidade de anúncios e o tempo no ar são sinais de atividade, não comprovam vendas ou lucro. Resultados sem evidência suficiente de produto digital são excluídos.</div>
+    <div class="meta-warning">MODO GRATUITO: a pesquisa abre diretamente a Biblioteca oficial da Meta. Não exige API paga, mas também não permite coleta ou importação automática neste modo. A quantidade de anúncios e o tempo no ar não comprovam vendas ou lucro.</div>
   </section>`;
   document.body.append(overlay);
   const $ = s => overlay.querySelector(s);
   // Vincula a busca imediatamente, antes das rotinas de restauração e voz.
-  $("#metaSearch").addEventListener("click", runMetaSearch);
+  $("#metaSearch").addEventListener("click", runFreeMetaSearch);
   // O modo catálogo foi retirado da busca principal: toda pesquisa depende do nicho informado.
   const voiceButton = $("#metaVoice");
   const voiceStatus = $("#metaVoiceStatus");
@@ -538,7 +538,37 @@ let lastSearchFingerprint = "";
     };
   }
 
-  async function runMetaSearch() {
+function runFreeMetaSearch() {
+    const keyword = $("#metaNiche").value.trim();
+    const prompt = $("#metaSmartPrompt").value.trim();
+    const category = $("#metaCategory").value;
+    const query = [keyword, prompt].filter(Boolean).join(" ").replace(/\\s+/g, " ").trim().slice(0, 180);
+    if (!query && !category) {
+      $("#metaSmartStatus").textContent = "Informe um nicho, palavra-chave ou descrição do produto que deseja pesquisar.";
+      $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe o que deseja encontrar.";
+      return;
+    }
+    const officialUrl = new URL(META_LIBRARY_URL);
+    officialUrl.searchParams.set("active_status", "active");
+    officialUrl.searchParams.set("ad_type", "ALL");
+    officialUrl.searchParams.set("country", $("#metaCountry").value || "BR");
+    officialUrl.searchParams.set("media_type", "all");
+    if (query) {
+      officialUrl.searchParams.set("q", query);
+      officialUrl.searchParams.set("search_type", "keyword_unordered");
+    }
+    $("#metaOfficialLink").href = officialUrl.toString();
+    $("#metaOfficialLink").textContent = "↗ Pesquisar gratuitamente na Biblioteca oficial da Meta";
+    $("#metaOfficialCheck").style.display = "block";
+    $("#metaLabStatus").textContent = "Busca gratuita preparada. A pesquisa será realizada diretamente no site oficial da Meta; a KRYA não coleta anúncios automaticamente neste modo.";
+    $("#metaSmartStatus").textContent = "Sem API paga e sem chave adicional. Revise os resultados diretamente na Biblioteca oficial.";
+    $("#metaSummary").textContent = "Modo gratuito · pesquisa manual na Meta · nenhum anúncio foi importado automaticamente.";
+    $("#metaResults").innerHTML = '<div class="meta-warning"><strong>Pesquisa gratuita liberada.</strong><br>O link abaixo abre a Biblioteca oficial da Meta com Brasil e anúncios ativos. Consulte os anúncios no próprio site. A KRYA não afirma ter coletado, verificado ou analisado anúncios que não foram importados.</div>';
+    $("#metaAnalyze").disabled = true;
+    window.open(officialUrl.toString(), "_blank", "noopener,noreferrer");
+  }
+
+    async function runMetaSearch() {
     const typedKeyword = $("#metaNiche").value.trim();
     const typedPrompt = $("#metaSmartPrompt").value.trim();
     const category = $("#metaCategory").value;
