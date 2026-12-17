@@ -382,6 +382,45 @@ document.addEventListener("keydown",ev=>{
 document.addEventListener("click",ev=>{const shortcut=ev.target.closest("[data-open-recent-missions]");if(shortcut){const area=document.getElementById("missionShortcuts");if(area){area.hidden=!area.hidden;if(!area.hidden)area.scrollIntoView({behavior:"smooth",block:"nearest"})}return}const trigger=ev.target.closest("#toggleAllMissions,#toggleFailedMissions");if(trigger){const list=document.getElementById(trigger.getAttribute("aria-controls"));const open=trigger.getAttribute("aria-expanded")==="true";trigger.setAttribute("aria-expanded",String(!open));if(list)list.hidden=open}});
 
 
+// Correção central de navegação: os controles do menu e das configurações não tinham handlers próprios.
+function kryaSetDrawer(open){
+ const drawer=document.getElementById("drawer");
+ const backdrop=document.getElementById("drawerBackdrop");
+ const trigger=document.getElementById("menuOpen");
+ drawer?.classList.toggle("open",!!open);
+ backdrop?.classList.toggle("open",!!open);
+ trigger?.setAttribute("aria-expanded",String(!!open));
+}
+function kryaSetConfig(open){
+ const backdrop=document.getElementById("configBackdrop");
+ backdrop?.classList.toggle("open",!!open);
+ if(open) backdrop?.querySelector("input,button,select,textarea")?.focus({preventScroll:true});
+}
+function closeDrawer(){kryaSetDrawer(false)}
+document.addEventListener("click",ev=>{
+ const target=ev.target;
+ if(target.closest("#menuOpen")){ev.preventDefault();ev.stopImmediatePropagation();kryaSetDrawer(true);return;}
+ if(target.closest("#menuClose")||target.id==="drawerBackdrop"){ev.preventDefault();ev.stopImmediatePropagation();kryaSetDrawer(false);return;}
+ if(target.closest("#configClose,#configCancel")||target.id==="configBackdrop"){if(target.id==="configBackdrop"&&!target.classList.contains("open"))return;ev.preventDefault();ev.stopImmediatePropagation();kryaSetConfig(false);return;}
+ const menu=target.closest("[data-menu-action]");
+ if(menu){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const action=menu.dataset.menuAction;
+  document.querySelectorAll(".drawer-link").forEach(item=>item.classList.toggle("active",item===menu));
+  closeDrawer();
+  if(action==="home"){window.scrollTo({top:0,behavior:"smooth"});}
+  else if(action==="apis"){kryaSetConfig(true);}
+  else if(action==="history"){history().catch(error=>notify("Erro ao abrir histórico: "+error.message));}
+  else if(action==="library"){library().catch(error=>notify("Erro ao abrir Biblioteca: "+error.message));}
+  else if(action==="assets"){library("creative_asset").catch(error=>notify("Erro ao abrir arquivos: "+error.message));}
+  else if(action==="usage"){usage().catch(error=>notify("Erro ao abrir consumo: "+error.message));}
+  return;
+ }
+},true);
+document.addEventListener("keydown",ev=>{
+ if(ev.key==="Escape"){kryaSetDrawer(false);kryaSetConfig(false);}
+});
+
 // Despachante único de interação: garante que atalhos e cards respondam mesmo quando
 // a inicialização de uma tela ou a associação individual de eventos falhar.
 document.addEventListener("click",ev=>{
