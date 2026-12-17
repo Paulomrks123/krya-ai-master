@@ -676,6 +676,8 @@ body{background-image:none!important}
 @media(max-width:560px){.master{width:100%!important;padding:15px 10px!important;margin-bottom:16px!important}.master-quick-access{padding:10px!important;margin-top:13px!important}.master-quick-access .tools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.master-quick-access .tool{min-height:54px!important;font-size:8px!important}.master-quick-access .tool:last-child{grid-column:auto!important}}
 @media(max-width:350px){.master-quick-access .tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}.master-quick-access .tool{min-height:48px!important}}
 </style>
+
+
 </head>
 <body>
 <div class="app">
@@ -695,7 +697,7 @@ body{background-image:none!important}
 
 <section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo" hidden><div class="daily-head"><div><div class="eyebrow">CONSUMO DE IA · HOJE</div></div><span class="daily-open-hint">VER DETALHES ↗</span></div><div class="daily-stats"><div><span>UTILIZADO</span><strong id="dailyUsed">0</strong><small id="dailyUsedMeta">tokens utilizados hoje</small></div><div><span>RESTANTE</span><strong id="dailyRemaining">—</strong><small id="dailyRemainingMeta">limite diário não definido</small></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
-<div class="office"><div class="officeglow"></div><div class="master"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · distribui e acompanha missões</p><section class="quick-access master-quick-access" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>META ADS</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>HIPÓTESES</button><button class="tool" type="button" data-open-trash="true"><span>♲</span>LIXEIRA</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>HISTÓRICO</button><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>ÚLTIMAS MISSÕES</button></div></section></div>
+<div class="office"><div class="officeglow"></div><div class="master" id="masterCard"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação das missões e distribuição do trabalho entre os especialistas.</p><small class="master-library-note">As entregas deste especialista ficam registradas na Biblioteca quando o executor as salva como artefatos.</small><div class="master-actions"><button type="button" class="master-library-button" data-open-library="true">Abrir Biblioteca</button><button type="button" class="master-mission-button" id="masterCreateMission">Criar missão com este agente</button></div></div>
 <div class="agents">
 <div class="agent research-agent" data-agent-key="pesquisa" role="button" tabindex="0" aria-label="Abrir agente Pesquisa"><div class="ico">⌕</div><b>Pesquisa</b><small>Busca produtos e anúncios no Meta Ads por palavra-chave</small><div class="status"><i></i> Disponível</div></div>
 <div class="agent study-agent" data-agent-key="estudar" role="button" tabindex="0" aria-label="Abrir agente Estudar"><div class="ico">▤</div><b>Estudar</b><small>Analisa profundamente as pesquisas e ofertas selecionadas</small><div class="status"><i></i> Disponível</div></div>
@@ -752,6 +754,8 @@ body{background-image:none!important}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const toast=document.getElementById('toast');let timer;
+document.getElementById("masterCreateMission").addEventListener("click",()=>{window.KRYA_NEXT_AGENT_KEY="";const field=document.getElementById("task");if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}notify("Descreva a missão para o Mestre KRYA.");});
+
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),3000)}
 
 
@@ -799,4 +803,7 @@ document.getElementById('toggleKey').addEventListener('click',()=>{const k=docum
 .agent-forward-chip{flex:0 0 auto;scroll-snap-align:start;border:1px solid #365c7a;border-radius:20px;background:#102538;color:#c8e7f7;padding:6px 10px;font-size:9px;white-space:nowrap}
 .agent-work-hint{grid-column:1/-1;color:#6f8c7c;font-size:8px}.agent-work-card[open] .agent-work-summary{padding-bottom:8px;border-bottom:1px solid #284637}
 @media(max-width:480px){.agent-work-card{padding:7px}.agent-work-title{font-size:10px}.agent-work-description{font-size:8px!important}.agent-work-action{padding:5px 7px;font-size:8px}.agent-forward-chip{padding:6px 9px;font-size:8px}}
+</style>
+<style id="master-card-actions">
+.master{cursor:default!important;user-select:text}.master-library-note{display:block;max-width:390px;margin:9px auto 0;color:#9bb4a7;font-size:10px;line-height:1.55}.master-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}.master-actions button{border:1px solid rgba(217,184,117,.48);border-radius:22px;padding:10px 15px;background:linear-gradient(135deg,#183027,#091814);color:#ead7ad;font-size:10px;font-weight:800;cursor:pointer}.master-actions .master-mission-button{background:linear-gradient(135deg,#b89557,#73552c);color:#fff;border-color:#d9b875}@media(max-width:560px){.master-actions{gap:7px}.master-actions button{min-height:40px;padding:9px 12px;font-size:9px}}
 </style>
