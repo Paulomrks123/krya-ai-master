@@ -162,9 +162,10 @@ let lastSearchFingerprint = "";
   function compactSearchState() {
     if (!resultData || typeof resultData !== "object") return null;
     const data = { ...resultData };
-    data.ads_preview = (Array.isArray(resultData.ads_preview) ? resultData.ads_preview : []).slice(0,80);
-    data.opportunities = (Array.isArray(resultData.opportunities) ? resultData.opportunities : []).slice(0,30).map(o=>({...o,creatives:(Array.isArray(o.creatives)?o.creatives:[]).slice(0,5)}));
-    data.searches = (Array.isArray(resultData.searches) ? resultData.searches : []).slice(0,160);
+    // Mantém o histórico leve o bastante para persistência confiável no PostgREST.
+    data.ads_preview = (Array.isArray(resultData.ads_preview) ? resultData.ads_preview : []).slice(0,40);
+    data.opportunities = (Array.isArray(resultData.opportunities) ? resultData.opportunities : []).slice(0,20).map(o=>({...o,creatives:(Array.isArray(o.creatives)?o.creatives:[]).slice(0,3)}));
+    data.searches = (Array.isArray(resultData.searches) ? resultData.searches : []).slice(0,80);
     return {
       niche: $("#metaNiche").value.trim(), smartPrompt: $("#metaSmartPrompt").value.trim(),
       category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value,
@@ -206,6 +207,10 @@ let lastSearchFingerprint = "";
         .order("updated_at",{ascending:false}).limit(15);
       if(error)throw error;
       const rows=data||[];
+      panel.style.display="block";
+      if(!rows.length){
+        list.innerHTML='<div style="font-size:11px;color:#aebbd0;padding:5px 2px">Nenhuma pesquisa sincronizada ainda. As próximas pesquisas serão guardadas automaticamente na sua conta.</div>';
+      }
       if(restoreLatest&&resultData){
         activeSearchKey=activeSearchKey||buildSearchKey();
         if(!rows.some(row=>row.search_key===activeSearchKey)){
@@ -223,7 +228,11 @@ let lastSearchFingerprint = "";
       if(restoreLatest&&!resultData&&rows[0]?.search_state){
         restoreSavedSearch(rows[0]);
       }
-    }catch(error){console.warn("Não foi possível carregar pesquisas salvas:",error);}
+    }catch(error){
+      console.warn("Não foi possível carregar pesquisas salvas:",error);
+      panel.style.display="block";
+      list.innerHTML='<div style="font-size:11px;color:#ffb5b5;padding:5px 2px">Falha ao sincronizar o histórico: '+escapeHtml(error.message||"erro de conexão")+'. Os resultados locais continuam preservados.</div>';
+    }
   }
   function restoreSavedSearch(row){
     const saved=row?.search_state;
@@ -607,6 +616,9 @@ let lastSearchFingerprint = "";
         searchBatch = batch;
         completedBatches++;
         render(aggregate, Math.max(visibleOpportunityCount, 30));
+        saveLabState();
+        // Salva cada lote assim que chega, inclusive quando o provedor limita ou interrompe a próxima consulta.
+        await persistSearchToAccount();
         if (data.rate_limited) {
           $("#metaLabStatus").textContent = "Pesquisa pausada pelo limite da AdLib. Resultados parciais preservados. Aguarde " + Number(data.retry_after_seconds || 60) + " segundos e toque em Retomar lote.";
           break;
