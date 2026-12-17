@@ -60,7 +60,7 @@ function openMetaLab() {
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
-      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, receitas low-ticket, confeitaria"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
+      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OBRIGATÓRIO)</label><div class="meta-keyword-wrap"><input id="metaNiche" required aria-required="true" placeholder="Ex.: emagrecimento, confeitaria, receitas"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
       <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button></div>
     </div>
@@ -153,14 +153,14 @@ function openMetaLab() {
     if (saved) {
       // Não restaurar buscas antigas de todas as categorias como se fossem resultados Low Ticket.
       const savedIsLowTicket = saved.resultData?.low_ticket_discovery === true || saved.smartFilters?.lowTicket === true;
-      if (saved.resultData && !savedIsLowTicket && !saved.category) {
+      if (saved.catalogMode === true || saved.resultData?.catalog_mode === true || !String(saved.niche || "").trim() || (saved.resultData && !savedIsLowTicket && !saved.category)) {
         localStorage.removeItem(META_STATE_KEY);
         historyCleared = true;
       } else {
       $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
-      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; lowTicketSeed = Number(saved.lowTicketSeed) || 0; catalogMode = saved.catalogMode === true; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
+      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; lowTicketSeed = Number(saved.lowTicketSeed) || 0; catalogMode = false; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
-        const term = $("#metaNiche").value.trim() || "produtos digitais"; const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
+        const term = $("#metaNiche").value.trim(); const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
         $("#metaOfficialLink").href = u.toString(); $("#metaOfficialCheck").style.display = "block"; render(resultData, visibleOpportunityCount);
         $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus resultados continuam guardados neste dispositivo."; 
@@ -371,7 +371,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -381,7 +381,7 @@ function openMetaLab() {
       }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A pesquisa não foi concluída.");
       resultData = data; historyCleared = false; searchBatch = 0; visibleOpportunityCount = 5;
-      const officialTerm = $("#metaNiche").value.trim() || (catalogMode ? (data.searched_terms || [])[0] : "produtos digitais");
+      const officialTerm = $("#metaNiche").value.trim();
       const verifiedUrl = new URL("https://www.facebook.com/ads/library/");
       verifiedUrl.searchParams.set("active_status", "active");
       verifiedUrl.searchParams.set("ad_type", "ALL");
@@ -590,7 +590,7 @@ function openMetaLab() {
       const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: catalogMode, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: false, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
       const data = response.data, error = response.error;
       if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
