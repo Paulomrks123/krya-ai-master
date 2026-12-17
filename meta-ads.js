@@ -927,14 +927,35 @@ let lastSearchFingerprint = "";
   }
   function metaRecord(type, item) {
     if (type === "ad") return {
-      title: item.headline || item.advertiser || "Anúncio Meta Ads",
+      title: item.headline || item.product_name || item.advertiser || "Anúncio Meta Ads",
+      product_name: item.product_name || item.headline || null,
       advertiser: item.advertiser || "Não identificado",
       advertiser_id: item.advertiser_id || null,
-      text: item.text || "Texto não disponibilizado",
-      format: item.format || "Formato não informado",
+      text: item.text || item.description || item.offer_text || "Texto não disponibilizado",
+      description: item.description || item.text || item.offer_text || null,
+      offer_text: item.offer_text || item.text || null,
+      promise: item.promise || item.main_promise || null,
+      audience: item.audience || item.target_audience || null,
+      format: item.format || item.media_kind || "Formato não informado",
       days_running: item.days_running ?? null,
+      detected_price: item.detected_price ?? null,
+      low_ticket_status: item.low_ticket_status || "price_unconfirmed",
+      price_evidence: item.price_evidence || null,
+      media_kind: item.media_kind || item.format || null,
       media_url: item.media_url || null,
+      video_url: item.video_url || null,
+      media_preview_url: item.media_preview_url || null,
       url: item.url || null,
+      landing_url: item.landing_url || item.destination_url || item.website_url || item.target_url || null,
+      destination_url: item.destination_url || item.landing_url || item.website_url || item.target_url || null,
+      creatives: [{
+        media_kind: item.media_kind || item.format || null,
+        format: item.format || item.media_kind || null,
+        media_url: item.media_url || null,
+        video_url: item.video_url || null,
+        media_preview_url: item.media_preview_url || null,
+        url: item.url || null
+      }],
       first_shown: item.first_shown || null,
       last_shown: item.last_shown || null
     };
