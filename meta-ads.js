@@ -54,7 +54,7 @@ function openMetaLab() {
   </style>
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
-    <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. No modo Low Ticket, busca somente infoprodutos digitais entre R$ 9 e R$ 97, exclui produtos físicos e prioriza ofertas com mais anúncios, criativos e tempo ativo. Esses sinais indicam escala publicitária, não comprovam vendas. Confira os anúncios na Biblioteca oficial da Meta.</p>
+    <p>A pesquisa usa a AdLib para localizar anúncios relacionados à palavra-chave. Exibe candidatos que aparentam vender produtos digitais; somente ofertas com preço explícito entre R$ 9 e R$ 97 são validadas como Low Ticket. Candidatos sem preço comprovado ficam identificados como pendentes, nunca como aprovados. Produtos físicos, serviços, ofertas grátis e anúncios sem intenção comercial são excluídos. Quantidade de anúncios e tempo ativo não comprovam vendas.</p>
 
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
