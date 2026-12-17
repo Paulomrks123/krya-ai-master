@@ -27,6 +27,28 @@ async function openAgentCardWhenReady(card){
   card.classList.remove("is-opening");
  }
 }
+const kryaAgentTouchStart=new WeakMap();
+document.addEventListener("pointerdown",ev=>{
+ if(ev.pointerType!=="touch")return;
+ const target=ev.target instanceof Element?ev.target:null;
+ const card=target?.closest(".agent[data-agent-key]");
+ if(!card||target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
+ kryaAgentTouchStart.set(card,{x:ev.clientX,y:ev.clientY});
+},{capture:true,passive:true});
+document.addEventListener("pointerup",ev=>{
+ if(ev.pointerType!=="touch")return;
+ const target=ev.target instanceof Element?ev.target:null;
+ const card=target?.closest(".agent[data-agent-key]");
+ if(!card||target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
+ const start=kryaAgentTouchStart.get(card);
+ kryaAgentTouchStart.delete(card);
+ if(!start||Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>14)return;
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ openAgentCardWhenReady(card);
+},true);
+const kryaMobileAgentStyle=document.createElement("style");
+kryaMobileAgentStyle.textContent='.agent[data-agent-key]{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(120,220,180,.18)}';
+document.head.append(kryaMobileAgentStyle);
 document.addEventListener("click",ev=>{
  const target=ev.target instanceof Element?ev.target:null;
  const card=target?.closest(".agent[data-agent-key]");
@@ -44,6 +66,7 @@ document.addEventListener("keydown",ev=>{
  if(!card || target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
  ev.preventDefault();
  ev.stopPropagation();
+ ev.stopImmediatePropagation();
  openAgentCardWhenReady(card);
 },true);
 
