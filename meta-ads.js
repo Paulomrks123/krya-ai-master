@@ -1114,13 +1114,16 @@ function launchMetaLab(event) {
   try { openMetaLab(); }
   catch(error) { showMetaOpenError(error); }
 }
-// O botão recebe o evento diretamente, sem depender de delegação global.
-document.querySelectorAll("[data-open-meta-flow]").forEach(trigger => {
-  trigger.setAttribute("type","button");
-  trigger.setAttribute("role","button");
-  trigger.style.cursor="pointer";
-  trigger.addEventListener("click",launchMetaLab);
-  trigger.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){event.preventDefault();launchMetaLab(event);}
-  });
-});
+// Ponto único de abertura: função global + captura no documento.
+ // A captura funciona mesmo quando o card recebe elementos internos ou handlers de outros módulos.
+window.KRYA_OPEN_META_LAB = launchMetaLab;
+document.addEventListener("click", event => {
+  const trigger = event.target instanceof Element ? event.target.closest("[data-open-meta-flow]") : null;
+  if (!trigger) return;
+  launchMetaLab(event);
+}, true);
+document.addEventListener("keydown", event => {
+  const trigger = event.target instanceof Element ? event.target.closest("[data-open-meta-flow]") : null;
+  if (!trigger || (event.key !== "Enter" && event.key !== " ")) return;
+  launchMetaLab(event);
+}, true);
