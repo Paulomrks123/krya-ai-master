@@ -951,13 +951,21 @@ let lastSearchFingerprint = "";
     const title = (detail.title || detail.advertiser || "Resultado Meta Ads").slice(0, 180);
     const body = "ORIGEM: BIBLIOTECA DE ANÚNCIOS META\nTIPO: " + (type === "ad" ? "ANÚNCIO INDIVIDUAL" : "OPORTUNIDADE AGRUPADA") + "\n\n" + JSON.stringify(detail, null, 2);
     if (destination === "library") {
+      const folder = await client().from("krya_artifacts").insert({
+        workspace_id: workspaceId, owner_id: user.id, title: ("Pasta · " + title).slice(0,180),
+        artifact_type: "project_folder",
+        content: { text: "Projeto iniciado na Biblioteca de Anúncios Meta Ads.", saved_item: detail },
+        metadata: { krya_project_folder: true, source: "meta-ads-library", saved_item: detail, created_at: new Date().toISOString() }
+      }).select("id").single();
+      if (folder.error) throw folder.error;
       const { error } = await client().from("krya_artifacts").insert({
         workspace_id: workspaceId, owner_id: user.id,
-        title: "Meta Ads · " + title, artifact_type: "meta_ads_research",
+        title: "Anúncio original · " + title, artifact_type: "meta_ads_research",
         content: { text: body, source: "meta-ads-library", saved_item: detail },
-        metadata: { source: "meta-ads-library", saved_item_type: type, saved_at: new Date().toISOString() }
+        metadata: { source: "meta-ads-library", saved_item_type: type, saved_at: new Date().toISOString(), krya_project_id: folder.data.id }
       });
       if (error) throw error;
+      window.dispatchEvent(new Event("krya:missions-updated"));
       return;
     }
     const { error } = await client().from("krya_agent_runs").insert({
@@ -970,15 +978,30 @@ let lastSearchFingerprint = "";
     if (error) throw error;
     window.dispatchEvent(new Event("krya:missions-updated"));
   }
-  function studyMetaResult(type, item) {
+  async function studyMetaResult(type, item) {
     const detail = metaRecord(type, item);
     const title = detail.title || detail.advertiser || "Anúncio Meta Ads";
     const task = "ESTUDO DE MATERIAL DA BIBLIOTECA DE ANÚNCIOS META\n\nTÍTULO: " + title + "\n\nDADOS OBSERVADOS:\n" + JSON.stringify(detail, null, 2) + "\n\nVocê é o agente Estudar. Faça um estudo estratégico profundo do anúncio e de toda a página de destino. Abra e examine a página de destino (landing_url), os links dos anúncios e cada criativo acessível; percorra as seções da página, títulos, subtítulos, textos, imagens, vídeos, oferta, preço, checkout quando publicamente acessível, provas, depoimentos, garantias, bônus, FAQ, CTAs, estrutura e experiência mobile. Analise copy, ganchos, promessa, mecanismo, público provável, dores, desejos, objeções, benefícios, diferenciais, posicionamento, funil e estratégia de persuasão. Registre fatos observados, inferências e lacunas. Não diga que leu páginas ou vídeos que não conseguiu abrir. Não invente métricas, vendas, preços ou informações privadas e não copie materiais protegidos. Entregue um dossiê completo com evidências, análise crítica, padrões, oportunidades, riscos e lacunas. Ao concluir, aguarde a escolha manual do usuário. Não acione nem encaminhe para nenhum agente automaticamente.";
     const field = document.getElementById("task");
     const form = document.getElementById("taskForm");
     if (!field || !form) throw new Error("O formulário de missões não está disponível.");
+    const { user, workspaceId } = await getMetaWorkspace();
+    const folder = await client().from("krya_artifacts").insert({
+      workspace_id: workspaceId, owner_id: user.id, title: ("Pasta · " + title).slice(0,180),
+      artifact_type: "project_folder",
+      content: { text: "Projeto iniciado pelo agente Estudar a partir de um anúncio Meta Ads.", saved_item: detail },
+      metadata: { krya_project_folder: true, source: "meta-ads-library", saved_item: detail, created_at: new Date().toISOString() }
+    }).select("id").single();
+    if (folder.error) throw folder.error;
+    const sourceBody = "ANÚNCIO ORIGINAL · BIBLIOTECA META ADS\\n\\n" + JSON.stringify(detail, null, 2);
+    const source = await client().from("krya_artifacts").insert({
+      workspace_id: workspaceId, owner_id: user.id, title: ("Anúncio original · " + title).slice(0,180),
+      artifact_type: "meta_ads_research", content: { text: sourceBody, source: "meta-ads-library", saved_item: detail },
+      metadata: { source: "meta-ads-library", krya_project_id: folder.data.id, saved_item_type: type }
+    });
+    if (source.error) throw source.error;
     window.KRYA_NEXT_AGENT_KEY = "estudar";
-    window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "", studiedItem: detail };
+    window.KRYA_FLOW_CONTEXT = { source: "meta-ads", projectId: folder.data.id, researchInput: task, researchOutput: "", lastOutput: "", studiedItem: detail };
     field.value = task;
     saveLabState();
     form.requestSubmit();
@@ -1031,7 +1054,7 @@ let lastSearchFingerprint = "";
     const item = type === "ad" ? visibleAdItems()[index] : visibleOpportunities[index];
     if (!item) { $("#metaLabStatus").textContent = "Não foi possível localizar este resultado. Faça a pesquisa novamente."; return; }
     if (button.hasAttribute("data-meta-study")) {
-      try { studyMetaResult(type, item); } catch (error) { $("#metaLabStatus").textContent = "Falha ao iniciar estudo: " + error.message; }
+      try { await studyMetaResult(type, item); } catch (error) { $("#metaLabStatus").textContent = "Falha ao iniciar estudo: " + error.message; }
       return;
     }
     const original = button.textContent;
