@@ -676,6 +676,17 @@ body{background-image:none!important}
 @media(max-width:560px){.master{width:100%!important;padding:15px 10px!important;margin-bottom:16px!important}.master-quick-access{padding:10px!important;margin-top:13px!important}.master-quick-access .tools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.master-quick-access .tool{min-height:54px!important;font-size:8px!important}.master-quick-access .tool:last-child{grid-column:auto!important}}
 @media(max-width:350px){.master-quick-access .tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}.master-quick-access .tool{min-height:48px!important}}
 </style>
+
+<style id="master-quick-access-toggle">
+.master{cursor:pointer;position:relative;user-select:none}
+.master-quick-access[hidden]{display:none!important}
+.master-quick-trigger{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;padding:9px 16px;border:1px solid rgba(217,184,117,.48);border-radius:22px;background:linear-gradient(135deg,rgba(24,48,39,.96),rgba(9,24,20,.96));color:#ead7ad;font-size:10px;font-weight:800;letter-spacing:1.1px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.master-quick-trigger span{font-size:15px;transition:transform .2s}
+.master-quick-trigger[aria-expanded="true"] span{transform:rotate(180deg)}
+.master-quick-trigger:active{transform:scale(.97)}
+.master-quick-access{cursor:default;user-select:auto}
+@media(max-width:560px){.master-quick-trigger{min-height:38px;width:min(100%,230px);font-size:9px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -695,7 +706,7 @@ body{background-image:none!important}
 
 <section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo" hidden><div class="daily-head"><div><div class="eyebrow">CONSUMO DE IA · HOJE</div></div><span class="daily-open-hint">VER DETALHES ↗</span></div><div class="daily-stats"><div><span>UTILIZADO</span><strong id="dailyUsed">0</strong><small id="dailyUsedMeta">tokens utilizados hoje</small></div><div><span>RESTANTE</span><strong id="dailyRemaining">—</strong><small id="dailyRemainingMeta">limite diário não definido</small></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
-<div class="office"><div class="officeglow"></div><div class="master"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · distribui e acompanha missões</p><section class="quick-access master-quick-access" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>META ADS</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>HIPÓTESES</button><button class="tool" type="button" data-open-trash="true"><span>♲</span>LIXEIRA</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>HISTÓRICO</button><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>ÚLTIMAS MISSÕES</button></div></section></div>
+<div class="office"><div class="officeglow"></div><div class="master" id="masterQuickToggle" role="group" aria-label="Mestre KRYA — toque para abrir o acesso rápido"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · distribui e acompanha missões</p><button class="master-quick-trigger" id="masterQuickTrigger" type="button" aria-expanded="false" aria-controls="masterQuickAccess">☰ ACESSO RÁPIDO <span aria-hidden="true">⌄</span></button><section class="quick-access master-quick-access" id="masterQuickAccess" aria-label="Acesso rápido" hidden><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>META ADS</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>HIPÓTESES</button><button class="tool" type="button" data-open-trash="true"><span>♲</span>LIXEIRA</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>HISTÓRICO</button><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>ÚLTIMAS MISSÕES</button></div></section></div>
 <div class="agents">
 <div class="agent research-agent" data-agent-key="pesquisa" role="button" tabindex="0" aria-label="Abrir agente Pesquisa"><div class="ico">⌕</div><b>Pesquisa</b><small>Busca produtos e anúncios no Meta Ads por palavra-chave</small><div class="status"><i></i> Disponível</div></div>
 <div class="agent study-agent" data-agent-key="estudar" role="button" tabindex="0" aria-label="Abrir agente Estudar"><div class="ico">▤</div><b>Estudar</b><small>Analisa profundamente as pesquisas e ofertas selecionadas</small><div class="status"><i></i> Disponível</div></div>
@@ -752,6 +763,13 @@ body{background-image:none!important}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const toast=document.getElementById('toast');let timer;
+const masterQuickCard=document.getElementById('masterQuickToggle');
+const masterQuickTrigger=document.getElementById('masterQuickTrigger');
+const masterQuickAccess=document.getElementById('masterQuickAccess');
+function toggleMasterQuickAccess(){const open=masterQuickAccess.hidden;masterQuickAccess.hidden=!open;masterQuickTrigger.setAttribute('aria-expanded',String(open));masterQuickTrigger.querySelector('span').textContent=open?'⌃':'⌄';}
+masterQuickTrigger.addEventListener('click',e=>{e.stopPropagation();toggleMasterQuickAccess()});
+masterQuickCard.addEventListener('click',e=>{if(e.target.closest('.master-quick-access .tool'))return;if(e.target.closest('button')&&e.target!==masterQuickTrigger&&!e.target.closest('#masterQuickTrigger'))return;toggleMasterQuickAccess()});
+
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),3000)}
 
 
