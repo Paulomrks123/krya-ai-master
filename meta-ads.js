@@ -200,7 +200,8 @@ function openMetaLab() {
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
-  $("#metaClearHistory").onclick = async () => {
+  const clearHistoryButton = $("#metaClearHistory");
+  if (clearHistoryButton) clearHistoryButton.onclick = async () => {
     if (!confirm("Limpar os resultados e o histórico de descoberta desta conta? Os filtros preenchidos serão mantidos.")) return;
     try {
       const sb = client(), { data: sessionData } = await sb.auth.getSession();
