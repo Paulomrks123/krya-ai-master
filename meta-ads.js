@@ -16,6 +16,12 @@ function openMetaLab() {
   overlay.style.cssText = "position:fixed;inset:0;z-index:300;background:#020711ed;backdrop-filter:blur(9px);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain";
   overlay.innerHTML = `
   <style>
+
+  #metaAdsLab .meta-head>div{display:none}
+  #metaAdsLab .meta-field>label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+  #metaAdsLab .meta-search-row{margin:10px 0 14px}
+  #metaAdsLab .meta-smart-top{margin:8px 0 12px;padding:0;border:0}
+  #metaAdsLab .meta-smart-input{margin:0 0 9px}
   #metaAdsLab *{box-sizing:border-box}#metaAdsLab .meta-window{width:min(900px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#14243a,#080f1c);border:1px solid #d9b87566;border-radius:17px;padding:18px;color:#e8edf6;box-shadow:0 24px 90px #000b}
   #metaAdsLab .meta-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#metaAdsLab h2{font-size:20px;margin:4px 0 8px}#metaAdsLab p{font-size:12px;line-height:1.55;color:#aebbd0}
   #metaAdsLab .meta-close{background:#15263b;color:#e8edf6;border:1px solid #435b76;border-radius:8px;padding:7px 11px;cursor:pointer}
@@ -53,22 +59,22 @@ function openMetaLab() {
   @media(max-width:620px){#metaAdsLab .meta-window{padding:13px}#metaAdsLab .meta-search-row{grid-template-columns:1fr}#metaAdsLab .meta-field.keyword,#metaAdsLab .meta-search-action{grid-column:auto}#metaAdsLab .meta-search-action button{width:100%}#metaAdsLab .meta-creatives{grid-template-columns:repeat(2,minmax(0,1fr))}#metaAdsLab h2{font-size:18px}}
   </style>
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
-    <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
-    <p>A pesquisa usa a AdLib para localizar anúncios relacionados à palavra-chave. Exibe candidatos que aparentam vender produtos digitais; somente ofertas com preço explícito entre R$ 9 e R$ 97 são validadas como Low Ticket. Candidatos sem preço comprovado ficam identificados como pendentes, nunca como aprovados. Produtos físicos, serviços, ofertas grátis e anúncios sem intenção comercial são excluídos. Quantidade de anúncios e tempo ativo não comprovam vendas.</p>
+    <div class="meta-head"><div></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
+    
 
-    <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
+    
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
       <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL PARA DESCOBERTA AMPLA)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, confeitaria, receitas (opcional na descoberta ampla)"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
-      <div class="meta-search-action"><button type="button" class="secondary" id="metaClearHistory">Limpar histórico</button></div>
+      
     </div>
     <section class="meta-smart-top" aria-label="Busca inteligente">
-      <h3>✦ BUSCA INTELIGENTE</h3>
+      
       <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar dentro do nicho informado. Ex.: Encontre infoprodutos digitais entre R$ 9 e R$ 97 no nicho de confeitaria."></textarea>
-      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><div style="font-size:10px;color:#aebbd0;margin-top:7px">Com um nicho informado, a pesquisa fica restrita a ele. Sem nicho, descreva a descoberta desejada para pesquisar candidatos Low Ticket em vários segmentos brasileiros.</div>
-      <div id="metaSmartStatus" class="meta-status" aria-live="polite">Informe um nicho acima ou descreva a descoberta desejada. A pesquisa ampla usa uma taxonomia de segmentos brasileiros; a pesquisa com nicho preserva o assunto informado.</div>
+      <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div>
+      
     </section>
     <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
