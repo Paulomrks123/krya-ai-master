@@ -320,7 +320,7 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch(isCatalogLaunch = false) {
-    const lowTicketPattern = /\\blow[\\s-]*(?:ticket|tckt|tiket|tictet)\\b|\\blowtckt\\b|\\bticket[\\s-]*baixo\\b|\\bbaixo[\\s-]*ticket\\b/i;
+    const lowTicketPattern = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i;
     const typedKeyword = $("#metaNiche").value.trim();
     const typedPrompt = $("#metaSmartPrompt").value.trim();
     const selectedCategory = $("#metaCategory").value;
@@ -328,7 +328,7 @@ function openMetaLab() {
     // Campos manuais têm prioridade: palavra-chave, categoria e atividade são respeitados sem sobrescrita.
     const manualSearch = Boolean(typedKeyword || selectedCategory || selectedQuality !== "all");
     const smartSearch = !manualSearch && Boolean(typedPrompt);
-    if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\\s+/g, " ").trim();
+    if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
     if (smartSearch) interpretSmartPrompt();
     if (!manualSearch && !smartSearch) {
       $("#metaSmartStatus").textContent = "Preencha um filtro ou descreva o que deseja encontrar na busca inteligente.";
