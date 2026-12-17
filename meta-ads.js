@@ -77,7 +77,8 @@ function openMetaLab() {
       <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><div id="metaSmartStatus" class="meta-status meta-sr-only" aria-live="polite"></div>
       
     </section>
-    <div id="metaLabStatus" class="meta-status" aria-live="polite"></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
+    <div id="metaLabStatus" class="meta-status" aria-live="polite"></div>
+    <div id="metaSavedSearches" style="display:none;margin:10px 0 14px;padding:11px;border:1px solid #40536d;border-radius:11px;background:#0a1524"><div style="font-size:10px;font-weight:800;letter-spacing:.6px;color:#d9b875;margin-bottom:8px">PESQUISAS ANTERIORES · SALVAS NA CONTA</div><div id="metaSavedSearchList" style="display:grid;gap:6px"></div></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar resultados para Pesquisa</button></div>
     <div class="meta-warning">A KRYA coleta anúncios pela integração de pesquisa configurada no servidor e usa a Biblioteca oficial da Meta como fonte complementar de conferência. A quantidade de anúncios e o tempo no ar são sinais de atividade, não comprovam vendas ou lucro. Resultados sem evidência suficiente de produto digital são excluídos.</div>
@@ -152,6 +153,95 @@ let lastSearchFingerprint = "";
   let lowTicketSeed = 0;
   let visibleOpportunityCount = 5;
   let historyCleared = false;
+  let activeSearchKey = "";
+  function buildSearchKey() {
+    return [$("#metaNiche").value.trim(),$("#metaSmartPrompt").value.trim(),$("#metaCategory").value,$("#metaCountry").value,$("#metaQuality").value].join(" | ").slice(0,700) || "pesquisa-geral";
+  }
+  function compactSearchState() {
+    if (!resultData || typeof resultData !== "object") return null;
+    const data = { ...resultData };
+    data.ads_preview = (Array.isArray(resultData.ads_preview) ? resultData.ads_preview : []).slice(0,80);
+    data.opportunities = (Array.isArray(resultData.opportunities) ? resultData.opportunities : []).slice(0,30).map(o=>({...o,creatives:(Array.isArray(o.creatives)?o.creatives:[]).slice(0,5)}));
+    data.searches = (Array.isArray(resultData.searches) ? resultData.searches : []).slice(0,160);
+    return {
+      niche: $("#metaNiche").value.trim(), smartPrompt: $("#metaSmartPrompt").value.trim(),
+      category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value,
+      smartFilters, resultData: data, searchBatch, lowTicketSeed, catalogMode,
+      visibleOpportunityCount, stateVersion: 3, savedAt: new Date().toISOString()
+    };
+  }
+  async function persistSearchToAccount() {
+    if (historyCleared || !resultData) return;
+    try {
+      const sb=client();
+      const {data:auth}=await sb.auth.getSession();
+      if(!auth?.session?.user) return;
+      const state=compactSearchState();
+      if(!state) return;
+      const row={
+        owner_id:auth.session.user.id,
+        search_key:activeSearchKey||buildSearchKey(),
+        query_text:($("#metaNiche").value.trim()||$("#metaSmartPrompt").value.trim()||"Pesquisa sem palavra-chave").slice(0,700),
+        search_state:state,
+        updated_at:new Date().toISOString()
+      };
+      const {error}=await sb.from("meta_discovery_sessions").upsert(row,{onConflict:"owner_id,search_key"});
+      if(error) throw error;
+      await loadSavedSearches(false);
+    } catch(error) {
+      console.warn("Falha ao salvar pesquisa na conta KRYA:",error);
+      $("#metaLabStatus").textContent += " Atenção: não foi possível sincronizar esta pesquisa com a conta: "+(error.message||"erro de armazenamento")+".";
+    }
+  }
+  async function loadSavedSearches(restoreLatest=true) {
+    const panel=$("#metaSavedSearches"),list=$("#metaSavedSearchList");
+    if(!panel||!list)return;
+    try{
+      const sb=client(),{data:auth}=await sb.auth.getSession();
+      if(!auth?.session?.user)return;
+      const {data,error}=await sb.from("meta_discovery_sessions")
+        .select("id,search_key,query_text,search_state,created_at,updated_at")
+        .order("updated_at",{ascending:false}).limit(15);
+      if(error)throw error;
+      const rows=data||[];
+      if(!rows.length){panel.style.display="none";return;}
+      panel.style.display="block";
+      list.innerHTML=rows.map(row=>{
+        const date=new Date(row.updated_at||row.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+        const count=Number(row.search_state?.resultData?.opportunities?.length||row.search_state?.resultData?.ads_preview?.length||0);
+        return '<button type="button" data-restore-meta-search="'+escapeHtml(row.id)+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px 10px;border:1px solid #344b67;border-radius:8px;background:#101f32;color:#e7edf6;cursor:pointer"><span style="min-width:0"><b style="display:block;font-size:11px;overflow-wrap:anywhere">'+escapeHtml(row.query_text||"Pesquisa sem título")+'</b><small style="display:block;color:#9eb1c8;margin-top:3px">'+escapeHtml(date)+' · '+count+' resultado(s)</small></span><span style="color:#d9b875;font-size:10px;white-space:nowrap">Restaurar ↗</span></button>';
+      }).join("");
+      if(restoreLatest&&!resultData&&rows[0]?.search_state){
+        restoreSavedSearch(rows[0]);
+      }
+    }catch(error){console.warn("Não foi possível carregar pesquisas salvas:",error);}
+  }
+  function restoreSavedSearch(row){
+    const saved=row?.search_state;
+    if(!saved)return;
+    activeSearchKey=row.search_key||"";
+    $("#metaNiche").value=saved.niche||row.query_text||"";
+    $("#metaSmartPrompt").value=saved.smartPrompt||"";
+    $("#metaCategory").value=saved.category||"";
+    $("#metaCountry").value=saved.country||"BR";
+    $("#metaQuality").value=saved.quality||"all";
+    smartFilters=saved.smartFilters&&typeof saved.smartFilters==="object"?saved.smartFilters:null;
+    resultData=saved.resultData&&typeof saved.resultData==="object"?saved.resultData:null;
+    searchBatch=Math.max(0,Number(saved.searchBatch)||0);
+    lowTicketSeed=Number(saved.lowTicketSeed)||0;
+    catalogMode=saved.catalogMode===true||saved.resultData?.catalog_mode===true;
+    visibleOpportunityCount=Math.max(5,Number(saved.visibleOpportunityCount)||5);
+    if(resultData){
+      const term=$("#metaNiche").value.trim(),u=new URL(META_LIBRARY_URL);
+      u.searchParams.set("active_status","active");u.searchParams.set("ad_type","ALL");
+      u.searchParams.set("country",$("#metaCountry").value||"BR");u.searchParams.set("media_type","all");
+      if(term){u.searchParams.set("q",term);u.searchParams.set("search_type","keyword_unordered");}
+      $("#metaOfficialLink").href=u.toString();$("#metaOfficialCheck").style.display="block";
+      render(resultData,visibleOpportunityCount);
+      $("#metaLabStatus").textContent="Pesquisa restaurada da sua conta KRYA. Os resultados permanecem salvos mesmo em outro dispositivo.";
+      saveLabState();
+    }
+  }
   const saveLabState = () => {
     if (historyCleared) { localStorage.removeItem(META_STATE_KEY); return; }
     try {
@@ -164,7 +254,7 @@ let lastSearchFingerprint = "";
         smartFilters: smartFilters && typeof smartFilters === "object" ? smartFilters : null,
         resultData: resultData && typeof resultData === "object" ? resultData : null,
         searchBatch, lowTicketSeed, catalogMode,
-        visibleOpportunityCount, stateVersion: 2, savedAt: new Date().toISOString()
+        visibleOpportunityCount, stateVersion: 3, savedAt: new Date().toISOString()
       }));
     } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
@@ -209,6 +299,7 @@ let lastSearchFingerprint = "";
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
+  loadSavedSearches(true);
   const clearHistoryButton = $("#metaClearHistory");
   if (clearHistoryButton) clearHistoryButton.onclick = async () => {
     if (!confirm("Limpar os resultados e o histórico de descoberta desta conta? Os filtros preenchidos serão mantidos.")) return;
@@ -443,6 +534,7 @@ let lastSearchFingerprint = "";
     const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : (lowTicket ? "" : typedPrompt))).slice(0, 200);
     const searchFingerprint = [typedKeyword, typedPrompt, category, $("#metaCountry").value || "BR", $("#metaQuality").value || "0", lowTicket ? "low-ticket" : "general"].join("|").toLowerCase();
     if (lastSearchFingerprint !== searchFingerprint) {
+      activeSearchKey = searchFingerprint;
       lastSearchFingerprint = searchFingerprint;
       searchBatch = 0;
       resultData = null;
@@ -521,6 +613,7 @@ let lastSearchFingerprint = "";
         $("#metaOfficialLink").href = officialUrl.toString();
         $("#metaOfficialCheck").style.display = "block";
         saveLabState();
+        await persistSearchToAccount();
 
         const found = (aggregate.opportunities || []).length;
         const totalBatches = discoveryPlan?.length ? Math.ceil(discoveryPlan.length / (lowTicket ? 4 : 8)) : batch + 1;
@@ -543,6 +636,7 @@ let lastSearchFingerprint = "";
         $("#metaSmartStatus").textContent = "Pesquisa concluída pela KRYA. Use os links da Biblioteca apenas para conferir os anúncios e suas páginas de destino.";
       }
       saveLabState();
+      await persistSearchToAccount();
     } catch (error) {
       if (!resultData) {
         visibleAds = [];
@@ -854,6 +948,17 @@ let lastSearchFingerprint = "";
     return visibleAds;
   }
   overlay.addEventListener("click", async event => {
+    const restoreButton=event.target.closest("[data-restore-meta-search]");
+    if(restoreButton){
+      event.preventDefault();
+      const id=restoreButton.dataset.restoreMetaSearch;
+      try{
+        const {data,error}=await client().from("meta_discovery_sessions").select("id,search_key,query_text,search_state,created_at,updated_at").eq("id",id).single();
+        if(error)throw error;
+        restoreSavedSearch(data);
+      }catch(error){$("#metaLabStatus").textContent="Não foi possível restaurar esta pesquisa: "+error.message;}
+      return;
+    }
     if (event.target.closest("#metaClearCollected")) {
       event.preventDefault();
       if (!confirm("Limpar somente os anúncios e oportunidades desta tela? O histórico de pesquisas, as Hipóteses salvas e as missões não serão apagados.")) return;
