@@ -349,6 +349,71 @@ function openMetaLab() {
     preserveSmartFilters = true;
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A Biblioteca oficial da Meta será aberta para pesquisa direta.";
   }
+  function mergeDiscoveryBatches(previous, next) {
+    if (!previous) return { ...next };
+    const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+    const productKey = item => {
+      let landing = String(item?.landing_url || "").trim();
+      try {
+        const url = new URL(landing);
+        landing = (url.hostname + url.pathname).toLowerCase().replace(/^www\\./, "").replace(/\\/$/, "");
+      } catch { landing = normalize(landing); }
+      return [normalize(item?.advertiser_id || item?.advertiser), landing || normalize(item?.title)].filter(Boolean).join("|");
+    };
+    const ads = new Map();
+    [...(previous.ads_preview || []), ...(next.ads_preview || [])].forEach(item => {
+      const key = String(item?.id || [item?.advertiser,item?.headline,item?.url].map(normalize).join("|"));
+      if (key && !ads.has(key)) ads.set(key, item);
+    });
+    const groups = new Map();
+    [...(previous.opportunities || []), ...(next.opportunities || [])].forEach(item => {
+      const key = productKey(item);
+      if (!key) return;
+      if (!groups.has(key)) { groups.set(key, { ...item, creatives: [...(item.creatives || [])] }); return; }
+      const current = groups.get(key);
+      const creativeMap = new Map();
+      [...(current.creatives || []), ...(item.creatives || [])].forEach(creative => {
+        const creativeKey = String(creative?.id || creative?.url || [creative?.headline,creative?.text].map(normalize).join("|"));
+        if (creativeKey && !creativeMap.has(creativeKey)) creativeMap.set(creativeKey, creative);
+      });
+      current.creatives = [...creativeMap.values()].slice(0,5);
+      current.active_ads_count = Math.max(Number(current.active_ads_count || 0), Number(item.active_ads_count || 0));
+      current.distinct_creatives_count = Math.max(Number(current.distinct_creatives_count || 0), Number(item.distinct_creatives_count || 0));
+      current.max_days_running = Math.max(Number(current.max_days_running || 0), Number(item.max_days_running || 0)) || null;
+      current.max_variant_count = Math.max(Number(current.max_variant_count || 0), Number(item.max_variant_count || 0)) || null;
+      current.low_ticket_status = current.low_ticket_status === "confirmed" || item.low_ticket_status === "confirmed" ? "confirmed" : current.low_ticket_status || item.low_ticket_status;
+      if (current.detected_price == null && item.detected_price != null) current.detected_price = item.detected_price;
+      current.offer_text = [current.offer_text,item.offer_text].filter(Boolean).join(" · ").slice(0,12000);
+      current.signals = [...new Set([...(current.signals || []), ...(item.signals || [])])];
+      if (!current.first_shown || (item.first_shown && item.first_shown < current.first_shown)) current.first_shown = item.first_shown;
+      if (!current.last_shown || (item.last_shown && item.last_shown > current.last_shown)) current.last_shown = item.last_shown;
+    });
+    const uniqueSearches = [...(previous.searches || []), ...(next.searches || [])];
+    const seenSearches = new Set();
+    const searches = uniqueSearches.filter(item => {
+      const key = normalize(item?.term) + "|" + String(item?.page || 1);
+      if (seenSearches.has(key)) return false;
+      seenSearches.add(key); return true;
+    });
+    return {
+      ...previous, ...next,
+      discovery_plan: previous.discovery_plan || next.discovery_plan || [],
+      ads_preview: [...ads.values()],
+      opportunities: [...groups.values()],
+      searches,
+      searched_terms: [...new Set([...(previous.searched_terms || []), ...(next.searched_terms || [])])],
+      collected_ids: [...new Set([...(previous.collected_ids || []), ...(next.collected_ids || [])])],
+      total_ads_collected: ads.size,
+      total_source_ads_collected: ads.size,
+      total_niche_matched: Number(previous.total_niche_matched || 0) + Number(next.total_niche_matched || 0),
+      previously_seen_products: Number(previous.previously_seen_products || 0) + Number(next.previously_seen_products || 0),
+      low_ticket_qualified_count: [...groups.values()].filter(item => item.low_ticket_status === "confirmed").length,
+      low_ticket_candidate_count: [...groups.values()].filter(item => item.low_ticket_status === "price_unconfirmed").length,
+      eligible_opportunities: groups.size,
+      batch: next.batch
+    };
+  }
+
   async function runMetaSearch() {
     const typedKeyword = $("#metaNiche").value.trim();
     const typedPrompt = $("#metaSmartPrompt").value.trim();
@@ -362,7 +427,7 @@ function openMetaLab() {
     const lowTicket = smartFilters?.lowTicket === true || /low[ -]?ticket|infoprodutos?|produto digital pago/i.test(typedPrompt);
     const nicheMatch = typedPrompt.match(/(?:nicho|tema|segmento)(?:\\s+de)?\\s+([^,.!?;]+)/i);
     const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : typedPrompt)).slice(0, 200);
-    const batch = Math.max(0, Number(searchBatch) || 0);
+    let batch = Math.max(0, Number(searchBatch) || 0);
     const sb = client();
     const { data: sessionData } = await sb.auth.getSession();
     if (!sessionData?.session) {
@@ -374,54 +439,88 @@ function openMetaLab() {
     const button = $("#metaSearch");
     const previousLabel = button?.textContent || "⌕ BUSCAR ANÚNCIOS";
     if (button) { button.disabled = true; button.textContent = "PESQUISANDO..."; }
-    $("#metaLabStatus").textContent = "A KRYA está consultando anúncios ativos, identificando produtos digitais e agrupando ofertas. Aguarde...";
+    $("#metaLabStatus").textContent = "A KRYA está pesquisando produtos digitais em lotes sequenciais para alcançar até 30 oportunidades únicas.";
     $("#metaSummary").textContent = "Coleta e análise em andamento.";
-    $("#metaResults").innerHTML = '<div class="meta-warning">Pesquisa inteligente em execução. A Biblioteca da Meta será oferecida como fonte de conferência, não como substituta dos resultados da KRYA.</div>';
+    $("#metaResults").innerHTML = '<div class="meta-warning">Pesquisa inteligente em execução. A KRYA continuará consultando novos lotes, agrupando produtos repetidos e mantendo somente oportunidades digitais válidas.</div>';
     $("#metaAnalyze").disabled = true;
 
     try {
-      const body = {
-        niche,
-        category: category || (lowTicket ? "digital" : ""),
-        country: $("#metaCountry").value || "BR",
-        quality_days: Number($("#metaQuality").value) || 0,
-        batch,
-        discovery_seed: Math.max(0, Number(lowTicketSeed) || 0),
-        low_ticket_discovery: lowTicket,
-        search_intent: lowTicket ? "" : typedPrompt,
-        require_digital: true
-      };
-      const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body,
-        headers: { Authorization: "Bearer " + sessionData.session.access_token }
-      });
-      if (error || data?.error || data?.ok === false) {
-        const message = data?.error || error?.message || "A pesquisa não foi concluída.";
-        throw new Error(message);
+      let aggregate = null;
+      let discoveryPlan = null;
+      let completedBatches = 0;
+      const autoExpand = lowTicket;
+      while (true) {
+        const body = {
+          niche,
+          category: category || (lowTicket ? "digital" : ""),
+          country: $("#metaCountry").value || "BR",
+          quality_days: Number($("#metaQuality").value) || 0,
+          batch,
+          discovery_seed: Math.max(0, Number(lowTicketSeed) || 0),
+          low_ticket_discovery: lowTicket,
+          search_intent: lowTicket ? "" : typedPrompt,
+          require_digital: true
+        };
+        if (discoveryPlan?.length) body.discovery_plan = discoveryPlan;
+        $("#metaLabStatus").textContent = "Pesquisando lote " + (batch + 1) + (discoveryPlan?.length ? " de " + Math.ceil(discoveryPlan.length / 8) : "") + " · " + (aggregate?.opportunities?.length || 0) + "/30 oportunidades únicas encontradas.";
+        const { data, error } = await sb.functions.invoke("krya-meta-discover", {
+          body,
+          headers: { Authorization: "Bearer " + sessionData.session.access_token }
+        });
+        if (error || data?.error || data?.ok === false) {
+          const message = data?.error || error?.message || "A pesquisa não foi concluída.";
+          if (aggregate) {
+            $("#metaLabStatus").textContent = "A pesquisa foi interrompida no lote " + (batch + 1) + ". Resultados parciais preservados: " + (aggregate.opportunities || []).length + " oportunidades.";
+            break;
+          }
+          throw new Error(message);
+        }
+        if (!discoveryPlan?.length && Array.isArray(data.discovery_plan)) discoveryPlan = data.discovery_plan;
+        aggregate = mergeDiscoveryBatches(aggregate, data);
+        resultData = aggregate;
+        searchBatch = batch;
+        completedBatches++;
+        render(aggregate, Math.max(visibleOpportunityCount, 30));
+        const officialUrl = new URL(META_LIBRARY_URL);
+        officialUrl.searchParams.set("active_status", "active");
+        officialUrl.searchParams.set("ad_type", "ALL");
+        officialUrl.searchParams.set("country", body.country);
+        officialUrl.searchParams.set("media_type", "all");
+        if (niche) {
+          officialUrl.searchParams.set("q", niche);
+          officialUrl.searchParams.set("search_type", "keyword_unordered");
+        }
+        $("#metaOfficialLink").href = officialUrl.toString();
+        $("#metaOfficialCheck").style.display = "block";
+        saveLabState();
+
+        const found = (aggregate.opportunities || []).length;
+        const totalBatches = discoveryPlan?.length ? Math.ceil(discoveryPlan.length / 8) : batch + 1;
+        if (!autoExpand || found >= 30 || batch + 1 >= totalBatches || completedBatches >= 24) break;
+        batch++;
       }
-      resultData = data;
-      render(data, visibleOpportunityCount);
-      const officialUrl = new URL(META_LIBRARY_URL);
-      officialUrl.searchParams.set("active_status", "active");
-      officialUrl.searchParams.set("ad_type", "ALL");
-      officialUrl.searchParams.set("country", body.country);
-      officialUrl.searchParams.set("media_type", "all");
-      if (niche) {
-        officialUrl.searchParams.set("q", niche);
-        officialUrl.searchParams.set("search_type", "keyword_unordered");
+
+      const found = aggregate?.opportunities?.length || 0;
+      if (autoExpand) {
+        $("#metaSmartStatus").textContent = found >= 30
+          ? "Meta atingida: 30 ou mais produtos digitais únicos encontrados. Cada oportunidade mantém seus anúncios e links de conferência."
+          : "Plano de descoberta concluído. Foram encontradas " + found + " oportunidades digitais únicas válidas. A KRYA não completou a lista com anúncios repetidos ou produtos sem evidência digital.";
+        $("#metaLabStatus").textContent = "Pesquisa concluída em " + completedBatches + " lote(s): " + found + "/30 oportunidades únicas. " + (discoveryPlan?.length ? "Plano de " + discoveryPlan.length + " consultas percorrido até o limite necessário." : "");
+      } else {
+        $("#metaSmartStatus").textContent = "Pesquisa concluída pela KRYA. Use os links da Biblioteca apenas para conferir os anúncios e suas páginas de destino.";
       }
-      $("#metaOfficialLink").href = officialUrl.toString();
-      $("#metaOfficialCheck").style.display = "block";
-      $("#metaSmartStatus").textContent = "Pesquisa concluída pela KRYA. Use os links da Biblioteca apenas para conferir os anúncios e suas páginas de destino.";
       saveLabState();
     } catch (error) {
-      resultData = null;
-      visibleAds = [];
-      visibleOpportunities = [];
-      $("#metaResults").innerHTML = '<p class="meta-warning">' + escapeHtml(error?.message || "Falha inesperada na pesquisa.") + '</p>';
-      $("#metaSummary").textContent = "A pesquisa não foi concluída.";
-      $("#metaLabStatus").textContent = "Erro na pesquisa inteligente: " + (error?.message || "falha inesperada");
-      $("#metaAnalyze").disabled = true;
+      if (!resultData) {
+        visibleAds = [];
+        visibleOpportunities = [];
+        $("#metaResults").innerHTML = '<p class="meta-warning">' + escapeHtml(error?.message || "Falha inesperada na pesquisa.") + '</p>';
+        $("#metaSummary").textContent = "A pesquisa não foi concluída.";
+        $("#metaLabStatus").textContent = "Erro na pesquisa inteligente: " + (error?.message || "falha inesperada");
+        $("#metaAnalyze").disabled = true;
+      } else {
+        $("#metaLabStatus").textContent = "Falha durante a expansão automática. Os resultados parciais foram preservados: " + (resultData.opportunities || []).length + " oportunidades.";
+      }
     } finally {
       if (button) { button.disabled = false; button.textContent = previousLabel; }
     }
