@@ -80,7 +80,7 @@ function openMetaLab() {
     <div id="metaLabStatus" class="meta-status" aria-live="polite"></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar resultados para Pesquisa</button></div>
-    <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A pesquisa é aberta diretamente na Biblioteca oficial da Meta. A Meta não disponibiliza API pública para coleta automatizada de todos os anúncios comerciais ativos no Brasil. O KRYA não inventa resultados nem usa provedores externos nesta busca.</div>
+    <div class="meta-warning">A KRYA coleta anúncios pela integração de pesquisa configurada no servidor e usa a Biblioteca oficial da Meta como fonte complementar de conferência. A quantidade de anúncios e o tempo no ar são sinais de atividade, não comprovam vendas ou lucro. Resultados sem evidência suficiente de produto digital são excluídos.</div>
   </section>`;
   document.body.append(overlay);
   const $ = s => overlay.querySelector(s);
@@ -461,8 +461,8 @@ function openMetaLab() {
   }
   function maxSearchBatch() {
     if (catalogMode || resultData?.catalog_mode === true) return 33;
-    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 3) - 1);
-    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 3) - 1);
+    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 6) - 1);
+    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 6) - 1);
     return 4;
   }
   function render(data, limit = 5) {
@@ -620,7 +620,7 @@ function openMetaLab() {
       <article class="meta-candidate">
         <h3>${i+1}. ${escapeHtml(o.title)}</h3>
         <div class="meta-meta"><b>Anunciante:</b> ${escapeHtml(o.advertiser)} · <b>Anúncios ativos agrupados:</b> ${o.active_ads_count} · <b>Criativos distintos encontrados:</b> ${o.distinct_creatives_count}<br>
-        <b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Sinais observados:</b> ${escapeHtml(o.stage || "Sem classificação")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)} · <b>Indicadores:</b> ${escapeHtml((o.signals || []).join(", ") || "Nenhum informado")}<br>
+        <b>Preço:</b> ${o.low_ticket_status === "confirmed" && Number.isFinite(Number(o.detected_price)) ? "R$ " + Number(o.detected_price).toFixed(2).replace(".", ",") + " confirmado no anúncio" : o.low_ticket_status === "price_unconfirmed" ? "Não confirmado · verificar checkout" : "Não identificado"}<br><b>Destino:</b> ${escapeHtml(o.domain || "Não identificado")} · <b>Primeira exibição:</b> ${escapeHtml(o.first_shown || "Não informada")} · <b>Última exibição:</b> ${escapeHtml(o.last_shown || "Não informada")}<br><b>Sinais observados:</b> ${escapeHtml(o.stage || "Sem classificação")} · <b>Maior duração:</b> ${o.max_days_running == null ? "Não informada" : escapeHtml(o.max_days_running + " dias")} · <b>Variantes:</b> ${o.max_variant_count == null ? "Não informadas" : escapeHtml(o.max_variant_count)} · <b>Indicadores:</b> ${escapeHtml((o.signals || []).join(", ") || "Nenhum informado")}<br>
         <b>Página de destino:</b> <a href="${safeUrl(o.landing_url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir página ↗</a> · <a href="${safeUrl(o.creatives?.[0]?.url)}" target="_blank" rel="noopener" style="color:#8ce0b4">Abrir anúncio original na Biblioteca da Meta ↗</a></div>
         <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br><a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Abrir anúncio original ↗</a></div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Hipóteses</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Enviar para Estudo ↗</button></div>
       </article>`).join("");
