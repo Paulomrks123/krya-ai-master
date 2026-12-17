@@ -438,6 +438,8 @@ document.addEventListener("click",async ev=>{
   const folder=folderResult.data,children=(all.data||[]).filter(x=>x.metadata?.krya_project_id===folderId);
   const groups=new Map();
   children.forEach(x=>{const key=x.metadata?.agent_key||"origem";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
+  if(!groups.has("origem"))groups.set("origem",[]);
+  groups.get("origem").unshift(folder);
   const agentName=key=>key==="origem"?"Material original":(KRYA_AGENT_CHOICES.find(a=>a.key===key)?.name||key);
   const folderCard=(key,items)=>'<button type="button" data-open-agent-subfolder="'+safe(key)+'" style="display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px;margin:8px 0;border:1px solid #315a45;border-radius:12px;background:#0a1b13;color:#d9eee2;cursor:pointer"><span style="font-size:27px">📁</span><span style="flex:1;min-width:0"><b style="display:block">'+safe(agentName(key))+'</b><small style="display:block;color:#91ac9d;margin-top:4px">'+items.length+' entrega(s) · toque para abrir</small></span><span style="color:#b9e6c7">›</span></button>';
   const folderKeys=[...groups.keys()].sort((a,b)=>a==="origem"?-1:b==="origem"?1:agentName(a).localeCompare(agentName(b),"pt-BR"));
