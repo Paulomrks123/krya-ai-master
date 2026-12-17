@@ -87,6 +87,7 @@ function openLayoutDesignerWorkspace(){
  });
 }
 async function openAgentWorkspace(agentKey,showTrash=false){
+ window.__KRYA_LAST_AGENT_KEY=agentKey;
  if(agentKey==="layout-designer"&&!showTrash){openLayoutDesignerWorkspace();return}
  const agent=KRYA_AGENT_CHOICES.find(a=>a.key===agentKey);if(!agent||!workspace){notify("Não foi possível abrir este agente.");return}
  setMissionProgress("working","Carregando trabalhos do agente "+agent.name+"...");
@@ -495,5 +496,5 @@ document.addEventListener("click",ev=>{
  const project=ev.target.closest("[data-open-project-drive]");if(project){ev.preventDefault();ev.stopPropagation();openKryaProjectDrive(project.dataset.openProjectDrive);return}
  const sub=ev.target.closest("[data-open-agent-subfolder]");if(sub){ev.preventDefault();ev.stopPropagation();openKryaAgentSubfolder(sub.dataset.openAgentSubfolder);return}
  const backProject=ev.target.closest("[data-drive-project-back]");if(backProject){ev.preventDefault();ev.stopPropagation();openKryaProjectDrive(window.__KRYA_PROJECT_DRIVE?.runId);return}
- const back=ev.target.closest("[data-drive-back]");if(back){ev.preventDefault();ev.stopPropagation();const agent=q("#dbModal")?.dataset.agentKey;if(agent)openAgentWorkspace(agent);else showModal("Trabalhos do agente", "Feche e abra novamente o agente para atualizar a lista.");return}
+ const back=ev.target.closest("[data-drive-back]");if(back){ev.preventDefault();ev.stopPropagation();const agent=window.__KRYA_LAST_AGENT_KEY;if(agent)openAgentWorkspace(agent);else showModal("Trabalhos do agente", "Feche e abra novamente o agente para atualizar a lista.");return}
 },true);
