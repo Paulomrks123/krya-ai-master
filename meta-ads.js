@@ -66,7 +66,7 @@ function openMetaLab() {
     </div>
     <section class="meta-smart-top" aria-label="Busca inteligente">
       <h3>✦ BUSCA INTELIGENTE</h3>
-      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar. Ex.: Encontre infoprodutos low ticket, de diferentes nichos, entre R$ 9 e R$ 97, com anúncios ativos."></textarea>
+      <textarea id="metaSmartPrompt" class="meta-smart-input" rows="4" placeholder="Descreva o que deseja encontrar dentro do nicho informado. Ex.: Encontre infoprodutos digitais entre R$ 9 e R$ 97 no nicho de confeitaria."></textarea>
       <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div><button type="button" class="secondary" id="metaCatalogSearch" style="width:100%;margin-top:8px;border-color:#d9b875;color:#f0dba9">▦ PESQUISAR CATÁLOGO COMPLETO · 100 IDEIAS LOW TICKET</button><div style="font-size:10px;color:#aebbd0;margin-top:5px">Brasil · produtos digitais · R$ 9 a R$ 97 · pesquisa em lotes de 3 ideias para controlar o consumo da AdLib.</div>
       <div id="metaSmartStatus" class="meta-status" aria-live="polite">Descreva o que deseja encontrar e toque em BUSCAR ANÚNCIOS. A interpretação e a pesquisa serão automáticas.</div>
     </section>
@@ -327,6 +327,8 @@ function openMetaLab() {
     if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
       catalogMode=false;
       interpretSmartPrompt();
+      // A palavra-chave digitada no campo próprio tem prioridade sobre o texto auxiliar.
+      if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
     }
     // Qualquer consulta digitada na Busca Inteligente usa o padrão Low Ticket.
     const combinedSearchText = $("#metaNiche").value.trim() + " " + $("#metaSmartPrompt").value.trim();
@@ -426,6 +428,15 @@ function openMetaLab() {
   function render(data, limit = 5) {
     // O modo Low Ticket só pode exibir resultados que a Edge Function confirmou como Low Ticket.
     // Isso também impede que respostas antigas/amplas sejam rotuladas como oportunidades qualificadas.
+    if (data?.niche && data?.niche_filter_version !== 2) {
+      visibleAds = [];
+      visibleOpportunities = [];
+      $("#metaAnalyze").disabled = true;
+      $("#metaSummary").textContent = "Resultados antigos bloqueados · filtro de nicho não validado.";
+      $("#metaResults").innerHTML = '<p class="meta-warning">Esta pesquisa foi feita por uma versão anterior do filtro de nicho. Os resultados foram bloqueados para impedir mistura de segmentos. Faça uma nova busca.</p>';
+      $("#metaLabStatus").textContent = "Resultado antigo bloqueado por segurança de relevância.";
+      return;
+    }
     if (smartFilters?.lowTicket === true && data?.low_ticket_discovery !== true) {
       visibleAds = [];
       visibleOpportunities = [];
