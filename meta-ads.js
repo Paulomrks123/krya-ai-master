@@ -347,6 +347,12 @@ function openMetaLab() {
       $("#metaCategory").value = "";
       $("#metaSmartStatus").textContent = "Busca inteligente Low Ticket ativada automaticamente: somente infoprodutos digitais de R$ 9 a R$ 97. Nicho: " + (cleanedKeyword || "todos os nichos") + ".";
     }
+    // O agente de Pesquisa trabalha sempre no padrão Low Ticket; a palavra-chave define o nicho, não desativa os critérios de qualificação.
+    if ($("#metaNiche").value.trim()) {
+      smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
+      $("#metaCategory").value = "all";
+      preserveSmartFilters = true;
+    }
     if (!preserveSmartFilters) smartFilters = null;
     if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
     preserveSmartFilters = false;
@@ -371,7 +377,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: true, discovery_seed: lowTicketSeed, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -524,7 +530,9 @@ function openMetaLab() {
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = true;
     $("#metaLabStatus").textContent = "Consulta concluída. " + (data.discovery_engine === "gemini_dynamic" ? "Consultas geradas por IA Gemini. " : smartFilters?.lowTicket ? "Descoberta por taxonomia rotativa. " : "") + (data.discovery_warning ? data.discovery_warning + " " : "") + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
-    $("#metaSummary").textContent = opportunities.length + " oportunidades agrupadas; anúncios individuais também podem ser enviados à Pesquisa." + (smartFilters?.lowTicket ? " · descoberta ampla de ofertas low ticket" : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
+    const confirmedAdsCount = uniqueCollectedAds.filter(ad => ad.low_ticket_status === "confirmed").length;
+    const candidateAdsCount = uniqueCollectedAds.filter(ad => ad.low_ticket_status === "price_unconfirmed").length;
+    $("#metaSummary").textContent = opportunities.length + " oportunidades agrupadas · " + confirmedAdsCount + " ofertas Low Ticket com preço comprovado · " + candidateAdsCount + " candidatos digitais aguardando confirmação de preço.";
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
     const uniqueCollectedAds = uniqueAds(collectedAds);
@@ -591,7 +599,7 @@ function openMetaLab() {
       const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: false, low_ticket_discovery: smartFilters?.lowTicket === true, discovery_seed: lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: false, low_ticket_discovery: true, discovery_seed: lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
       const data = response.data, error = response.error;
       if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
