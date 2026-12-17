@@ -373,6 +373,14 @@ body{background-color:#000!important}
 .agents>.agent.research-agent{border-color:#397b8d;background:linear-gradient(110deg,#123443dd,#0a1918ee)}
 .agents>.agent.study-agent{border-color:#47795d;background:linear-gradient(110deg,#173b2add,#0a1913ee)}
 @media(max-width:760px){.agents>.agent.research-agent,.agents>.agent.study-agent{min-height:78px;padding:11px 12px}}
+
+/* ORDEM SOLICITADA: escritório virtual, nova missão e acesso rápido */
+.workspace{display:flex!important;flex-direction:column!important;gap:14px!important}
+.workspace>.panel{order:1;width:100%;}
+.workspace>.rightcol{order:2;width:100%;display:flex!important;flex-direction:column!important;gap:14px!important}
+.quick-access{margin-top:0!important;order:3;width:100%;}
+.agent-task-count{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;border-radius:0!important;color:transparent!important}
+.agent.has-active-task .agent-task-count{color:#ff3434!important}
 </style>
 
 <style id="krya-cinematic-identity">
@@ -658,7 +666,7 @@ body{background-image:none!important}
 <body>
 <div class="app">
 <header class="top"><div class="brand"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="mark">K</div><div><b>KRYA AI MASTER</b><small>INTELLIGENCE WORKSPACE</small></div></div><div class="topright"><div class="live"><i class="dot"></i> SISTEMA PRONTO</div><div class="avatar">K</div></div></header>
-<section class="quick-access panel" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>META ADS</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>HIPÓTESES</button><button class="tool" type="button" data-open-trash="true"><span>♲</span>LIXEIRA</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>HISTÓRICO</button><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>ÚLTIMAS MISSÕES</button></div></section>
+
 
 <div class="mission-shortcuts" id="missionShortcuts" hidden>
  <div class="mission-shortcut-card">
@@ -689,6 +697,7 @@ body{background-image:none!important}
 <aside class="rightcol">
 <div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button type="button" class="task-voice" id="taskVoice" aria-label="Falar missão" title="Falar missão">🎙</button><button class="primary">Enviar</button><span class="task-voice-status" id="taskVoiceStatus" role="status" aria-live="polite">Toque no microfone para ditar sua missão.</span></form><div class="mission-progress" id="missionProgress" hidden role="status" aria-live="polite"><div class="mission-progress-head"><span class="mission-progress-icon" id="missionProgressIcon">✦</span><span id="missionProgressLabel">Preparando execução...</span><span class="mission-progress-pulse"></span></div><div class="mission-progress-track"><div class="mission-progress-bar" id="missionProgressBar" aria-label="Processamento em andamento"></div></div><div class="mission-progress-foot">PROCESSAMENTO DO KRYA <span>EM TEMPO REAL</span></div></div><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
 </aside></section>
+<section class="quick-access panel" aria-label="Acesso rápido"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>WORKSPACE</small></div><div class="tools"><button class="tool" type="button" data-open-meta-flow="true"><span>⌕</span>META ADS</button><button class="tool" type="button" data-open-library="true" aria-label="Abrir Hipóteses KRYA"><span>▧</span>HIPÓTESES</button><button class="tool" type="button" data-open-trash="true"><span>♲</span>LIXEIRA</button><button class="tool" type="button" data-menu-action="history"><span>▤</span>HISTÓRICO</button><button class="tool" type="button" data-open-recent-missions="true"><span>↻</span>ÚLTIMAS MISSÕES</button></div></section>
 <footer class="foot"><span>KRYA AI MASTER · AMBIENTE DE INTELIGÊNCIA</span></footer>
 </div>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
