@@ -959,11 +959,10 @@ let lastSearchFingerprint = "";
     window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "", studiedItem: detail };
     field.value = task;
     saveLabState();
-    overlay.remove();
-    form.scrollIntoView({ behavior: "smooth", block: "center" });
     form.requestSubmit();
+    $("#metaLabStatus").textContent = "Enviado para o agente Estudar. Você continua nesta pesquisa e pode selecionar outros materiais.";
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Agente Estudar iniciado. Acompanhe o resultado no trabalho do agente Estudar."; toast.classList.add("show"); }
+    if (toast) { toast.textContent = "Estudo enviado. Você pode escolher outro resultado."; toast.classList.add("show"); }
   }
   function visibleAdItems() {
     const minDays = Number($("#metaQuality").value) || 0;
@@ -1017,9 +1016,12 @@ let lastSearchFingerprint = "";
     button.disabled = true; button.textContent = destination === "library" ? "Salvando..." : "Guardando...";
     try {
       await saveMetaResult(type, item, destination);
-      button.textContent = "✓ Em Hipóteses";
-      $("#metaLabStatus").textContent = "Material guardado em Hipóteses. Você poderá estudar quando quiser.";
-      if (destination === "library") { window.dispatchEvent(new Event("krya:missions-updated")); overlay.remove(); window.dispatchEvent(new Event("krya:open-library")); }
+      button.textContent = destination === "library" ? "✓ Em Hipóteses" : "✓ Guardado";
+      button.disabled = true;
+      $("#metaLabStatus").textContent = destination === "library"
+        ? "Material salvo em Hipóteses. Você continua nesta tela e pode guardar outros resultados."
+        : "Material guardado. Você continua nesta tela e pode escolher outro resultado.";
+      if (destination === "library") window.dispatchEvent(new Event("krya:missions-updated"));
     } catch (error) {
       button.disabled = false; button.textContent = original;
       $("#metaLabStatus").textContent = "Não foi possível salvar: " + error.message;
