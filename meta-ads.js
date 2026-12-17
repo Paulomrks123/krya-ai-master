@@ -429,9 +429,9 @@ let lastSearchFingerprint = "";
       return;
     }
 
-    const lowTicket = smartFilters?.lowTicket === true || /low[ -]?ticket|infoprodutos?|produto digital pago/i.test(typedPrompt);
+    const lowTicket = smartFilters?.lowTicket === true || /low[ -]?ticket|infoprodutos?|produto digital|e[ -]?books?|ebooks?|micro[ -]?saas|aplicativos?|\bapps?\b|templates? digitais|planilhas? digitais|apostilas? digitais/i.test(typedPrompt);
     const nicheMatch = typedPrompt.match(/(?:nicho|tema|segmento)(?:\s+de)?\s+([^,.!?;]+)/i);
-    const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : typedPrompt)).slice(0, 200);
+    const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : (lowTicket ? "" : typedPrompt))).slice(0, 200);
     const searchFingerprint = [typedKeyword, typedPrompt, category, $("#metaCountry").value || "BR", $("#metaQuality").value || "0", lowTicket ? "low-ticket" : "general"].join("|").toLowerCase();
     if (lastSearchFingerprint !== searchFingerprint) {
       lastSearchFingerprint = searchFingerprint;
