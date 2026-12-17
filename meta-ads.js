@@ -857,7 +857,7 @@ let lastSearchFingerprint = "";
     const standardCardLinks = item => ({
       facebookPage: firstValidUrl(item.facebook_page_url, item.page_url, item.advertiser_url, item.page_link, item.advertiser?.url),
       destination: firstValidUrl(item.landing_url, item.destination_url, item.website_url, item.target_url),
-      creative: firstValidUrl(item.creative_url, item.creative_permalink, item.permalink, item.url, item.creatives?.[0]?.url, item.creatives?.[0]?.permalink)
+      creative: firstValidUrl(item.creative_url, item.creative_permalink, item.creatives?.[0]?.url, item.creatives?.[0]?.permalink, item.creatives?.[0]?.media_url, item.video_url, item.media_url, item.permalink, item.url)
     });
     const linkField = (label, url) => url
       ? '<div class="meta-standard-link"><b>'+label+':</b> <a href="'+url+'" target="_blank" rel="noopener noreferrer">Abrir link ↗</a></div>'
@@ -941,7 +941,7 @@ let lastSearchFingerprint = "";
       advertiser_id: item.advertiser_id || null,
       facebook_page_url: item.facebook_page_url || item.page_url || item.advertiser_url || item.page_link || null,
       landing_url: item.landing_url || item.destination_url || item.website_url || item.target_url || null,
-      creative_url: item.creative_url || item.creative_permalink || item.permalink || item.url || null,
+      creative_url: item.creative_url || item.creative_permalink || item.creatives?.[0]?.url || item.creatives?.[0]?.permalink || item.creatives?.[0]?.media_url || item.video_url || item.media_url || item.permalink || item.url || null,
       text: item.text || "Texto não disponibilizado",
       format: item.format || "Formato não informado",
       days_running: item.days_running ?? null,
