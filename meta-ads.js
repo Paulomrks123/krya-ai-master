@@ -513,7 +513,7 @@ let lastSearchFingerprint = "";
         saveLabState();
 
         const found = (aggregate.opportunities || []).length;
-        const totalBatches = discoveryPlan?.length ? Math.ceil(discoveryPlan.length / 8) : batch + 1;
+        const totalBatches = discoveryPlan?.length ? Math.ceil(discoveryPlan.length / (lowTicket ? 4 : 8)) : batch + 1;
         if (!autoExpand || found >= 30 || batch + 1 >= totalBatches || completedBatches >= 24) break;
         batch++;
       }
@@ -580,7 +580,7 @@ let lastSearchFingerprint = "";
   }
   function maxSearchBatch() {
     if (catalogMode || resultData?.catalog_mode === true) return 33;
-    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 8) - 1);
+    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 4) - 1);
     if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 8) - 1);
     return 4;
   }
