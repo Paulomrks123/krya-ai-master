@@ -34,6 +34,7 @@ document.addEventListener("click",ev=>{
  if(target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
  ev.preventDefault();
  ev.stopPropagation();
+ ev.stopImmediatePropagation();
  openAgentCardWhenReady(card);
 },true);
 document.addEventListener("keydown",ev=>{
