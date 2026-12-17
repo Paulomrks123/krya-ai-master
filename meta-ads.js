@@ -329,6 +329,8 @@ function openMetaLab() {
     let cleaned = prompt
       .replace(/(?:até|ate|máximo|maximo|no máximo|no maximo|valor máximo|valor maximo|preço máximo|preco maximo|por no máximo)\s*(?:de\s*)?r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?/ig, " ")
       .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:reais)?\s*(?:no máximo|no maximo|ou menos|até|ate)/ig, " ")
+      .replace(/r\$\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
+      .replace(/\b\d{1,3}(?:[,.]\d{1,2})?\s*reais?\b/ig, " ")
       .replace(/\b(?:entre|de)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
       .replace(/r\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
       .replace(intentOnly, " ")
