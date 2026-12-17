@@ -81,7 +81,7 @@ function openMetaLab() {
       
     </section>
     <div id="metaLabStatus" class="meta-status" aria-live="polite"></div>
-    <div id="metaSavedSearches" style="display:none;margin:10px 0 14px;padding:11px;border:1px solid #40536d;border-radius:11px;background:#0a1524"><div style="font-size:10px;font-weight:800;letter-spacing:.6px;color:#d9b875;margin-bottom:8px">PESQUISAS ANTERIORES · SALVAS NA CONTA</div><div id="metaSavedSearchList" style="display:grid;gap:6px"></div></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
+    <section id="metaSavedSearches" style="margin:10px 0 14px"><button type="button" id="metaSavedSearchToggle" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:1px solid #b58d4b;border-radius:12px;background:linear-gradient(135deg,#17263a,#0b1524);color:#f1e3c2;text-align:left;cursor:pointer"><span><b style="display:block;font-size:12px;letter-spacing:.45px">PESQUISAS ANTERIORES · SALVAS NA CONTA</b><small style="display:block;color:#aebbd0;font-size:10px;margin-top:4px">Abra para escolher uma pesquisa e restaurar os resultados.</small></span><span id="metaSavedSearchChevron" style="font-size:18px;color:#d9b875">⌄</span></button><div id="metaSavedSearchList" style="display:none;gap:8px;margin-top:9px;padding:10px;border:1px solid #344b67;border-radius:11px;background:#0a1524"></div></section><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="margin-top:9px"><button type="button" id="metaClearCollected" class="library" style="border:1px solid rgba(255,145,145,.45);color:#ffb5b5;background:rgba(130,35,35,.12);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800">Limpar anúncios encontrados</button></div><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar resultados para Pesquisa</button></div>
     <div class="meta-warning">A KRYA coleta anúncios pela integração de pesquisa configurada no servidor e usa a Biblioteca oficial da Meta como fonte complementar de conferência. A quantidade de anúncios e o tempo no ar são sinais de atividade, não comprovam vendas ou lucro. Resultados sem evidência suficiente de produto digital são excluídos.</div>
@@ -202,6 +202,8 @@ let lastSearchFingerprint = "";
   async function loadSavedSearches(restoreLatest=true) {
     const panel=$("#metaSavedSearches"),list=$("#metaSavedSearchList");
     if(!panel||!list)return;
+    const toggle=$("#metaSavedSearchToggle");
+    if(toggle&&!toggle.dataset.bound){toggle.dataset.bound="1";toggle.addEventListener("click",()=>{const opening=list.style.display==="none"||!list.style.display;list.style.display=opening?"grid":"none";toggle.setAttribute("aria-expanded",String(opening));$("#metaSavedSearchChevron").textContent=opening?"⌃":"⌄";});}
     try{
       const sb=client(),{data:auth}=await sb.auth.getSession();
       if(!auth?.session?.user)return;
@@ -226,11 +228,9 @@ let lastSearchFingerprint = "";
       list.innerHTML=rows.map(row=>{
         const date=new Date(row.updated_at||row.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
         const count=Number(row.search_state?.resultData?.opportunities?.length||row.search_state?.resultData?.ads_preview?.length||0);
-        return '<button type="button" data-restore-meta-search="'+escapeHtml(row.id)+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px 10px;border:1px solid #344b67;border-radius:8px;background:#101f32;color:#e7edf6;cursor:pointer"><span style="min-width:0"><b style="display:block;font-size:11px;overflow-wrap:anywhere">'+escapeHtml(row.query_text||"Pesquisa sem título")+'</b><small style="display:block;color:#9eb1c8;margin-top:3px">'+escapeHtml(date)+' · '+count+' resultado(s)</small></span><span style="color:#d9b875;font-size:10px;white-space:nowrap">Restaurar ↗</span></button>';
+        return '<article style="display:flex;align-items:center;gap:7px;padding:9px;border:1px solid #344b67;border-radius:9px;background:#101f32"><button type="button" data-restore-meta-search="'+escapeHtml(row.id)+'" style="flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:transparent;color:#e7edf6;cursor:pointer;padding:2px"><span style="min-width:0"><b style="display:block;font-size:11px;overflow-wrap:anywhere">'+escapeHtml(row.query_text||"Pesquisa sem título")+'</b><small style="display:block;color:#9eb1c8;margin-top:3px">'+escapeHtml(date)+' · '+count+' resultado(s)</small></span><span style="color:#d9b875;font-size:10px;white-space:nowrap">Restaurar ↗</span></button><button type="button" data-delete-meta-search="'+escapeHtml(row.id)+'" aria-label="Excluir pesquisa" title="Excluir pesquisa" style="flex:0 0 auto;padding:8px 10px;border:1px solid #824b4b;border-radius:8px;background:#351b20;color:#ffb7b7;font-size:11px">Excluir</button></article>';
       }).join("");
-      if(restoreLatest&&!resultData&&rows[0]?.search_state){
-        restoreSavedSearch(rows[0]);
-      }
+      // O usuário escolhe qual pesquisa restaurar. Não abrir a mais recente automaticamente.
     }catch(error){
       console.warn("Não foi possível carregar pesquisas salvas:",error);
       panel.style.display="block";
@@ -321,7 +321,7 @@ let lastSearchFingerprint = "";
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
-  loadSavedSearches(true);
+  loadSavedSearches(false);
   const clearHistoryButton = $("#metaClearHistory");
   if (clearHistoryButton) clearHistoryButton.onclick = async () => {
     if (!confirm("Limpar os resultados e o histórico de descoberta desta conta? Os filtros preenchidos serão mantidos.")) return;
@@ -1014,6 +1014,20 @@ let lastSearchFingerprint = "";
     return visibleAds;
   }
   overlay.addEventListener("click", async event => {
+    const deleteButton=event.target.closest("[data-delete-meta-search]");
+    if(deleteButton){
+      event.preventDefault();event.stopPropagation();
+      const id=deleteButton.dataset.deleteMetaSearch;
+      if(!confirm("Excluir esta pesquisa salva da sua conta? Esta ação não pode ser desfeita."))return;
+      deleteButton.disabled=true;deleteButton.textContent="Excluindo...";
+      try{
+        const {error}=await client().from("meta_discovery_sessions").delete().eq("id",id);
+        if(error)throw error;
+        $("#metaLabStatus").textContent="Pesquisa excluída do histórico salvo.";
+        await loadSavedSearches(false);
+      }catch(error){deleteButton.disabled=false;deleteButton.textContent="Excluir";$("#metaLabStatus").textContent="Não foi possível excluir a pesquisa: "+error.message;}
+      return;
+    }
     const restoreButton=event.target.closest("[data-restore-meta-search]");
     if(restoreButton){
       event.preventDefault();
