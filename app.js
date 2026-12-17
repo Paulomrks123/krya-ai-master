@@ -494,7 +494,7 @@ async function openKryaProjectDrive(runId){
  const prior=modal.querySelector(".auth-box")?.innerHTML||"";
  showModal("Abrindo projeto","<p class='krya-modal-intro'>Carregando pastas e subpastas...</p>");
  try{
-  const res=await sb.from("krya_agent_runs").select("id,task,status,created_at,output,error_message,agent_key,input").eq("workspace_id",workspace).is("input->>krya_deleted_at",null).order("created_at",{ascending:false}).limit(300);
+  const res=await sb.from("krya_agent_runs").select("id,task,status,created_at,output,error_message,agent_key,input").eq("workspace_id",workspace).is("input->>krya_deleted_at",null).is("input->>krya_moved_at",null).is("input->>krya_trashed_at",null).order("created_at",{ascending:false}).limit(300);
   if(res.error)throw res.error;
   const all=res.data||[],byId=new Map(all.map(x=>[x.id,x])),seed=byId.get(runId);
   if(!seed)throw new Error("A pasta do projeto não foi encontrada.");
