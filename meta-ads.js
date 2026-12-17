@@ -670,7 +670,7 @@ function openMetaLab() {
     form.scrollIntoView({ behavior: "smooth", block: "center" });
     form.requestSubmit();
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe os resultados no trabalho do agente Pesquisa."; toast.classList.add("show"); }
+    if (toast) { toast.textContent = "Agente Estudar iniciado. Acompanhe o resultado no trabalho do agente Estudar."; toast.classList.add("show"); }
   }
   function visibleAdItems() {
     const minDays = Number($("#metaQuality").value) || 0;
@@ -734,7 +734,7 @@ function openMetaLab() {
     if (!form) { const toast = document.getElementById("toast"); if (toast) toast.textContent = "Formulário de pesquisa não encontrado."; return; }
     form.scrollIntoView({behavior:"smooth",block:"center"}); form.requestSubmit();
     const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Agente Estudar iniciado. Acompanhe o resultado no trabalho do agente Estudar."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
+    if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe os resultados no trabalho do agente Pesquisa."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
   };
 }
 document.addEventListener("click", event => {
