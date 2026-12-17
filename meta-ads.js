@@ -596,7 +596,7 @@ let lastSearchFingerprint = "";
           require_digital: true
         };
         if (discoveryPlan?.length) body.discovery_plan = discoveryPlan;
-        $("#metaLabStatus").textContent = "Pesquisando lote " + (batch + 1) + (discoveryPlan?.length ? " de " + Math.ceil(discoveryPlan.length / (lowTicket ? 4 : 8)) : "") + " · " + (aggregate?.opportunities?.length || 0) + "/30 oportunidades únicas encontradas.";
+        $("#metaLabStatus").textContent = "Pesquisando lote " + (batch + 1) + (discoveryPlan?.length ? " de " + Math.ceil(discoveryPlan.length / 2) : "") + " · " + (aggregate?.opportunities?.length || 0) + "/30 oportunidades únicas encontradas.";
         const { data, error } = await sb.functions.invoke("krya-meta-discover", {
           body,
           headers: { Authorization: "Bearer " + sessionData.session.access_token }
@@ -638,7 +638,7 @@ let lastSearchFingerprint = "";
         await persistSearchToAccount();
 
         const found = (aggregate.opportunities || []).length;
-        const totalBatches = discoveryPlan?.length ? Math.ceil(discoveryPlan.length / (lowTicket ? 4 : 8)) : batch + 1;
+        const totalBatches = discoveryPlan?.length ? Math.ceil(discoveryPlan.length / 2) : batch + 1;
         if (!autoExpand || found >= 30 || batch + 1 >= totalBatches || completedBatches >= 24) break;
         batch++;
       }
@@ -709,8 +709,8 @@ let lastSearchFingerprint = "";
   }
   function maxSearchBatch() {
     if (catalogMode || resultData?.catalog_mode === true) return 33;
-    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 4) - 1);
-    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 8) - 1);
+    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / (Number(resultData?.batch_size) || 2)) - 1);
+    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / (Number(resultData?.batch_size) || 2)) - 1);
     return 4;
   }
   function render(data, limit = 5) {
