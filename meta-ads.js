@@ -148,6 +148,7 @@ function openMetaLab() {
   let visibleAds = [];
   let visibleOpportunities = [];
   let searchBatch = 0;
+let lastSearchFingerprint = "";
   let lowTicketSeed = 0;
   let visibleOpportunityCount = 5;
   let historyCleared = false;
@@ -358,7 +359,11 @@ function openMetaLab() {
         const url = new URL(landing);
         landing = (url.hostname + url.pathname).toLowerCase().replace(/^www\./, "").replace(/\/$/, "");
       } catch { landing = normalize(landing); }
-      return [normalize(item?.advertiser_id || item?.advertiser), landing || normalize(item?.title)].filter(Boolean).join("|");
+      const title = normalize(item?.title || item?.headline || item?.product_name || "");
+      const advertiser = normalize(item?.advertiser_id || item?.advertiser);
+      // A mesma empresa pode anunciar vários produtos pela mesma página/caminho.
+      // O título comercial entra na identidade para impedir que ofertas diferentes virem uma só.
+      return [advertiser, landing, title].filter(Boolean).join("|") || title || landing;
     };
     const ads = new Map();
     [...(previous.ads_preview || []), ...(next.ads_preview || [])].forEach(item => {
@@ -427,6 +432,14 @@ function openMetaLab() {
     const lowTicket = smartFilters?.lowTicket === true || /low[ -]?ticket|infoprodutos?|produto digital pago/i.test(typedPrompt);
     const nicheMatch = typedPrompt.match(/(?:nicho|tema|segmento)(?:\s+de)?\s+([^,.!?;]+)/i);
     const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : typedPrompt)).slice(0, 200);
+    const searchFingerprint = [typedKeyword, typedPrompt, category, $("#metaCountry").value || "BR", $("#metaQuality").value || "0", lowTicket ? "low-ticket" : "general"].join("|").toLowerCase();
+    if (lastSearchFingerprint !== searchFingerprint) {
+      lastSearchFingerprint = searchFingerprint;
+      searchBatch = 0;
+      resultData = null;
+      visibleAds = [];
+      visibleOpportunities = [];
+    }
     let batch = Math.max(0, Number(searchBatch) || 0);
     const sb = client();
     const { data: sessionData } = await sb.auth.getSession();
