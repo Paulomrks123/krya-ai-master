@@ -306,10 +306,10 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch(isCatalogLaunch = false) {
-    const lowTicketPattern = /\\blow[\\s-]*(?:ticket|tckt|tiket|tictet)\\b|\\blowtckt\\b|\\bticket[\\s-]*baixo\\b|\\bbaixo[\\s-]*ticket\\b/i;
+    const lowTicketPattern = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i;
     const typedKeyword = $("#metaNiche").value.trim();
     if (!isCatalogLaunch && typedKeyword) {
-      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
+      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
       $("#metaNiche").value = cleanedKeyword;
       smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
       preserveSmartFilters = true;
@@ -321,13 +321,11 @@ function openMetaLab() {
       catalogMode=false;
       interpretSmartPrompt();
     }
-    // A intenção Low Ticket pode vir de qualquer um dos dois campos, inclusive do ditado.
-    // Reforça o modo depois da interpretação para impedir que um campo sobrescreva o outro.
-    const combinedSearchText = typedKeyword + " " + $("#metaSmartPrompt").value.trim();
+    // Qualquer consulta digitada na Busca Inteligente usa o padrão Low Ticket.
     const combinedSearchText = $("#metaNiche").value.trim() + " " + $("#metaSmartPrompt").value.trim();
     const lowTicketIntent = lowTicketPattern.test(combinedSearchText) || Boolean($("#metaNiche").value.trim()) || Boolean($("#metaSmartPrompt").value.trim());
     if (!isCatalogLaunch && lowTicketIntent) {
-      const cleanedKeyword = $("#metaNiche").value.trim().replace(lowTicketPattern, " ").replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
+      const cleanedKeyword = $("#metaNiche").value.trim().replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
       $("#metaNiche").value = cleanedKeyword;
       smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
       preserveSmartFilters = true;
