@@ -323,7 +323,7 @@ function openMetaLab() {
     const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
     const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : (lowTicket ? 97 : null);
     smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: true };
-    // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
+    // Low ticket é um critério de preço, não uma palavra-chave para a busca.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
     let cleaned = prompt
@@ -380,7 +380,7 @@ function openMetaLab() {
     visibleOpportunities = [];
     searchBatch = 0;
     visibleOpportunityCount = 5;
-    $("#metaResults").innerHTML = '<div class="meta-warning"><b>Biblioteca oficial da Meta aberta.</b><br>Faça a pesquisa e escolha os anúncios diretamente no Facebook. O KRYA não coleta anúncios por serviços externos nem apresenta resultados não verificados como se fossem da Meta.<br><br>Depois, você poderá guardar no KRYA os dados e links dos anúncios que selecionar.</div>';
+    $("#metaResults").innerHTML = '<div class="meta-warning"><b>Biblioteca oficial da Meta aberta.</b><br>Faça a pesquisa e escolha os anúncios diretamente no Facebook. O KRYA não coleta anúncios por serviços externos nem apresenta resultados não verificados como se fossem da Meta.<br><br>A análise dentro do KRYA permanece desabilitada até que os anúncios sejam importados manualmente. Nenhum resultado será fabricado.</div>';
     $("#metaSummary").textContent = "Pesquisa oficial encaminhada para a Biblioteca de Anúncios.";
     $("#metaAnalyze").disabled = true;
     $("#metaLabStatus").textContent = opened
