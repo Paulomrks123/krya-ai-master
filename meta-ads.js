@@ -430,6 +430,12 @@ function openMetaLab() {
     }
     return accepted;
   }
+  function maxSearchBatch() {
+    if (catalogMode || resultData?.catalog_mode === true) return 33;
+    if (resultData?.low_ticket_discovery === true) return Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 3) - 1);
+    if (resultData?.semantic_search === true) return Math.max(0, Math.ceil((resultData?.semantic_discovery_plan?.length || 0) / 3) - 1);
+    return 4;
+  }
   function render(data, limit = 5) {
     // O modo Low Ticket só pode exibir resultados que a Edge Function confirmou como Low Ticket.
     // Isso também impede que respostas antigas/amplas sejam rotuladas como oportunidades qualificadas.
@@ -571,7 +577,7 @@ function openMetaLab() {
     const providerWarning = (data.search_errors || []).map(e => escapeHtml(e.term || "Consulta") + ": " + escapeHtml(e.error || "falha no provedor")).join(" · ");
     const adSection = '<div class="meta-subtitle">'+(digitalOnly ? 'PRODUTOS DIGITAIS IDENTIFICADOS' : 'ANÚNCIOS COLETADOS')+' · '+ads.length+' prévias exibidas de '+collectedTotal+' anúncios coletados</div><div class="meta-meta" style="margin:0 0 8px">'+(smartFilters?.lowTicket ? "Ofertas com preço comprovado: " : "Atendem aos filtros atuais: ")+filteredAds.length+' · '+(smartFilters?.lowTicket ? "anúncios sem preço explícito ficam pendentes de conferência." : digitalOnly ? 'Anúncios sem evidência de produto digital foram excluídos desta lista.' : 'Coleta e qualificação são contagens diferentes.')+'</div>'+ (adsHtml || emptyMessage) + (providerWarning ? '<p class="meta-warning">Avisos da fonte: '+providerWarning+'</p>' : '');
     if (!opportunities.length) {
-      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + (searchBatch < (catalogMode ? 33 : smartFilters?.lowTicket ? Math.max(0, Math.ceil((resultData?.discovery_plan?.length || 0) / 3) - 1) : resultData?.semantic_search ? 5 : 4) ? '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>' : '');
+      $("#metaResults").innerHTML = adSection + (filteredAds.length ? '<p class="meta-warning">Nenhuma oferta atingiu o critério mais rigoroso de 20 anúncios agrupados e cinco criativos distintos. Os anúncios individuais continuam disponíveis para consulta. A análise comparativa exige pelo menos três oportunidades elegíveis.</p>' : '') + (searchBatch < maxSearchBatch() ? '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>' : '');
       return;
     }
     $("#metaResults").innerHTML = adSection + '<div class="meta-subtitle">OPORTUNIDADES AGRUPADAS PARA ANÁLISE</div>' + opportunities.map((o,i) => `
@@ -584,7 +590,7 @@ function openMetaLab() {
       </article>`).join("");
     if (opportunities.length >= 1) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
-    if (searchBatch < (catalogMode ? 33 : smartFilters?.lowTicket ? 22 : resultData?.semantic_search ? 5 : 4)) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
+    if (searchBatch < maxSearchBatch()) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
   }
   async function loadMoreProducts() {
     const button = $("#metaLoadMore"); if (!button) return; button.disabled = true; button.textContent = "Buscando mais produtos...";
@@ -593,7 +599,7 @@ function openMetaLab() {
       const sb = client(), sessionResult = await sb.auth.getSession(), sessionData = sessionResult.data;
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const nextBatch = searchBatch + 1;
-      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: false, low_ticket_discovery: true, discovery_seed: lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
+      const response = await sb.functions.invoke("krya-meta-discover", { body: { niche: $("#metaNiche").value.trim(), search_intent: resultData?.search_intent || $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: resultData?.category || $("#metaCategory").value, country: resultData?.country || $("#metaCountry").value, quality_days: Number(resultData?.quality_days ?? $("#metaQuality").value) || 0, batch: nextBatch, catalog_mode: resultData?.catalog_mode === true || catalogMode === true, low_ticket_discovery: resultData?.low_ticket_discovery === true, semantic_search: resultData?.semantic_search === true, discovery_seed: resultData?.discovery_seed ?? lowTicketSeed, discovery_plan: resultData?.discovery_plan || null, semantic_discovery_plan: resultData?.semantic_discovery_plan || null, discovery_engine: resultData?.discovery_engine || null }, headers: { Authorization: "Bearer " + sessionData.session.access_token } });
       const data = response.data, error = response.error;
       if (error) { let message=error.message; try { const detail=await error.context.json(); message=detail.error||message; } catch {} throw new Error(message); }
       if (data?.error || data?.ok === false) throw new Error(data.error || "A busca adicional falhou.");
