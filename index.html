@@ -783,7 +783,7 @@ body{background-image:none!important}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const toast=document.getElementById('toast');let timer;
-document.getElementById("masterCreateMission").addEventListener("click",()=>{window.KRYA_NEXT_AGENT_KEY="";const field=document.getElementById("task");if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}notify("Descreva a missão para o Mestre KRYA.");});
+document.getElementById("masterCreateMission")?.addEventListener("click",()=>{window.KRYA_NEXT_AGENT_KEY="";const field=document.getElementById("task");if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}notify("Descreva a missão para o Mestre KRYA.");});
 
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),3000)}
 
