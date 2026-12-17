@@ -3125,3 +3125,19 @@ body .app .workspace .panel .office .quick-access.agent-destinations .agents{
   body .app .workspace .panel .office .master .master-workflow{grid-template-columns:minmax(0,1fr)!important}
   body .app .workspace .panel .office .quick-access.agent-destinations .agents{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
 }
+
+
+/* Biblioteca KRYA — pastas principais de projetos */
+.krya-library-project-folder{
+ position:relative;
+ min-height:88px;
+ border-color:#8a6a25!important;
+ background:linear-gradient(145deg,#28200d,#100d07)!important;
+ box-shadow:inset 0 1px rgba(255,224,138,.08)!important;
+}
+.krya-library-project-folder .krya-drive-folder-icon{font-size:27px}
+.krya-library-project-folder .krya-drive-folder-name{color:#fff0bd!important}
+.krya-library-project-folder .krya-drive-folder-meta{grid-column:2;color:#c8c0a6!important}
+.krya-library-project-folder:hover{border-color:#facc15!important;background:linear-gradient(145deg,#3b2c0b,#171106)!important}
+.krya-agent-subfolder-card.is-yellow .krya-drive-folder-icon{filter:saturate(1.2)}
+.krya-agent-subfolder-card.is-green .krya-drive-folder-icon{filter:saturate(1.2)}
