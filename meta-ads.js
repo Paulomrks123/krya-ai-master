@@ -545,9 +545,12 @@ function openMetaLab() {
       })) return false;
       if (filters.maxPrice != null || filters.minPrice != null) {
         const price = priceOf(item);
-        if (price === null || price <= 0) return false;
-        if (filters.maxPrice != null && price > Number(filters.maxPrice)) return false;
-        if (filters.minPrice != null && price < Number(filters.minPrice)) return false;
+        if (price === null || price <= 0) {
+          if (item?.low_ticket_status !== "price_unconfirmed") return false;
+        } else {
+          if (filters.maxPrice != null && price > Number(filters.maxPrice)) return false;
+          if (filters.minPrice != null && price < Number(filters.minPrice)) return false;
+        }
       }
       return true;
     };
