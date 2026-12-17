@@ -223,7 +223,7 @@ let lastSearchFingerprint = "";
           return;
         }
       }
-      if(!rows.length){panel.style.display="none";return;}
+      if(!rows.length){list.innerHTML='<div style="font-size:11px;color:#aebbd0;padding:5px 2px">Nenhuma pesquisa salva ainda. As próximas pesquisas serão guardadas automaticamente na sua conta.</div>';return;}
       panel.style.display="block";
       list.innerHTML=rows.map(row=>{
         const date=new Date(row.updated_at||row.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
