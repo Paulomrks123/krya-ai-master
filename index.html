@@ -678,6 +678,33 @@ body{background-image:none!important}
 </style>
 
 
+
+<style id="master-research-hypotheses-layout">
+.master{width:min(100%,560px)!important;margin:0 auto 18px!important;padding:18px 20px!important}
+.master>p{margin:7px 0 14px!important;color:#a6c8b6!important;font-size:10px!important;line-height:1.5}
+.master-workflow{display:grid;grid-template-columns:1fr;gap:9px;width:100%;margin-top:12px}
+.master-workflow-card{display:flex;align-items:center;gap:11px;width:100%;min-height:66px;padding:11px 13px;border:1px solid #4b9876;border-radius:12px;background:linear-gradient(120deg,#173d2c,#0b1b15);color:#eff9f2;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.master-workflow-card:hover{transform:translateY(-2px);border-color:#85e4b5;box-shadow:0 8px 24px #43cf8b20}
+.master-workflow-card.hypothesis{border-color:#7d704c;background:linear-gradient(120deg,#2a281c,#121b14)}
+.master-workflow-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#24513a;color:#a8f0c7;font-size:22px}
+.master-workflow-card.hypothesis .master-workflow-icon{background:#514329;color:#f2d99f}
+.master-workflow-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.master-workflow-copy b{font-size:12px;letter-spacing:.5px}
+.master-workflow-copy small{font-size:10px;color:#a8bcae;line-height:1.35}
+.master-workflow-arrow{color:#a9d9bb;font-size:17px}
+.quick-access.agent-destinations{display:block!important;width:100%;margin:0 0 17px!important;padding:12px!important;border:1px solid rgba(217,184,117,.24)!important;border-radius:13px!important;background:rgba(5,12,20,.42)!important}
+.quick-access.agent-destinations .panelhead{margin:0 0 10px!important}
+.quick-access.agent-destinations .panelhead h2{font-size:10px;letter-spacing:1.3px;color:#e7d3a6}
+.quick-access.agent-destinations .panelhead small{font-size:8px;color:#9aaabd}
+.quick-access.agent-destinations .agents{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+.quick-access.agent-destinations .agent{min-width:0}
+.agent-task-count{position:absolute!important;top:7px!important;right:9px!important;display:block!important;min-width:0!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:transparent!important;box-shadow:none!important;font-size:14px!important;font-weight:900!important;line-height:1!important;text-shadow:none!important}
+.agent-task-count[hidden]{display:none!important}
+.agent.has-work .agent-task-count{color:#ff3434!important;text-shadow:0 0 10px #ff343455!important}
+.agent-task-preview{display:none!important}
+.master-workflow-card .agent-task-count{top:7px!important;right:10px!important}
+@media(max-width:620px){.master{padding:15px 11px!important}.master-workflow-card{min-height:62px;padding:10px}.quick-access.agent-destinations{padding:10px!important}.quick-access.agent-destinations .agents{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -697,9 +724,8 @@ body{background-image:none!important}
 
 <section class="workspace"><section class="daily-usage panel" id="dailyUsage" aria-label="Consumo diário de IA" title="Toque para abrir o detalhamento completo" hidden><div class="daily-head"><div><div class="eyebrow">CONSUMO DE IA · HOJE</div></div><span class="daily-open-hint">VER DETALHES ↗</span></div><div class="daily-stats"><div><span>UTILIZADO</span><strong id="dailyUsed">0</strong><small id="dailyUsedMeta">tokens utilizados hoje</small></div><div><span>RESTANTE</span><strong id="dailyRemaining">—</strong><small id="dailyRemainingMeta">limite diário não definido</small></div></div><div class="daily-providers" id="dailyProviderBreakdown" hidden></div></section>
 <div class="panel"><div class="panelhead"><h2>ESCRITÓRIO VIRTUAL</h2><small>AMBIENTE 3D · ESTAÇÕES DE TRABALHO</small></div>
-<div class="office"><div class="officeglow"></div><div class="master" id="masterCard"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação das missões e distribuição do trabalho entre os especialistas.</p><small class="master-library-note">As entregas deste especialista ficam registradas na Biblioteca quando o executor as salva como artefatos.</small><div class="master-actions"><button type="button" class="master-library-button" data-open-library="true">Abrir Biblioteca</button><button type="button" class="master-mission-button" id="masterCreateMission">Criar missão com este agente</button></div></div>
-<div class="agents">
-<div class="agent research-agent" data-agent-key="pesquisa" role="button" tabindex="0" aria-label="Abrir agente Pesquisa"><div class="ico">⌕</div><b>Pesquisa</b><small>Busca produtos e anúncios no Meta Ads por palavra-chave</small><div class="status"><i></i> Disponível</div></div>
+<div class="office"><div class="officeglow"></div><div class="master" id="masterCard"><div class="orb">✦</div><b>MESTRE KRYA</b><p>Coordenação central · pesquisa primeiro, organiza hipóteses e direciona o trabalho.</p><div class="master-workflow"><button type="button" class="master-workflow-card" data-open-meta-flow data-agent-marker-key="pesquisa"><span class="master-workflow-icon">⌕</span><span class="master-workflow-copy"><b>Pesquisa</b><small>Biblioteca de anúncios do Meta Ads</small></span><span class="master-workflow-arrow">↗</span></button><button type="button" class="master-workflow-card hypothesis" data-open-hypotheses><span class="master-workflow-icon">▧</span><span class="master-workflow-copy"><b>Hipóteses</b><small>Revisar, guardar e escolher o próximo destino</small></span><span class="master-workflow-arrow">↗</span></button></div></div>
+<section class="quick-access agent-destinations"><div class="panelhead"><h2>ACESSO RÁPIDO</h2><small>ESCOLHA O AGENTE DE DESTINO</small></div><div class="agents">
 <div class="agent study-agent" data-agent-key="estudar" role="button" tabindex="0" aria-label="Abrir agente Estudar"><div class="ico">▤</div><b>Estudar</b><small>Analisa profundamente as pesquisas e ofertas selecionadas</small><div class="status"><i></i> Disponível</div></div>
 <div class="agent" data-agent-key="modelador" role="button" tabindex="0" aria-label="Abrir agente Modelador"><div class="ico">✧</div><b>Modelador</b><small>Modelagem de ofertas e novos produtos</small><div class="status"><i></i> Disponível</div></div>
 <div class="agent" data-agent-key="criacao" role="button" tabindex="0" aria-label="Abrir agente Criação"><div class="ico">✧</div><b>Criação</b><small>E-books e catálogos</small><div class="status"><i></i> Disponível</div></div>
@@ -709,7 +735,7 @@ body{background-image:none!important}
 <div class="agent" data-agent-key="analise" role="button" tabindex="0" aria-label="Abrir agente Análise"><div class="ico">▥</div><b>Análise</b><small>Métricas e resultados</small><div class="status"><i></i> Disponível</div></div>
 <div class="agent" data-agent-key="copywriter" role="button" tabindex="0" aria-label="Abrir agente Copywriter"><div class="ico">✎</div><b>Copywriter</b><small>Textos e ofertas</small><div class="status"><i></i> Disponível</div></div>
 <div class="agent" data-agent-key="supervisor" role="button" tabindex="0" aria-label="Abrir agente Supervisor"><div class="ico">⛨</div><b>Supervisor</b><small>Qualidade e revisão</small><div class="status"><i></i> Disponível</div></div>
-<div class="agent" data-agent-key="moderador" role="button" tabindex="0" aria-label="Abrir agente Moderador"><div class="ico">◉</div><b>Moderador</b><small>Organização e consistência</small><div class="status"><i></i> Disponível</div></div><div class="agent" data-agent-key="marketplace" role="button" tabindex="0" aria-label="Abrir agente Marketplace"><div class="ico">▣</div><b>Marketplace</b><small>Catálogo e publicação</small><div class="status"><i></i> Disponível</div></div></div><div class="floor"></div></div></div>
+<div class="agent" data-agent-key="moderador" role="button" tabindex="0" aria-label="Abrir agente Moderador"><div class="ico">◉</div><b>Moderador</b><small>Organização e consistência</small><div class="status"><i></i> Disponível</div></div><div class="agent" data-agent-key="marketplace" role="button" tabindex="0" aria-label="Abrir agente Marketplace"><div class="ico">▣</div><b>Marketplace</b><small>Catálogo e publicação</small><div class="status"><i></i> Disponível</div></div></div></section><div class="floor"></div></div></div>
 <aside class="rightcol">
 <div class="panel"><div class="panelhead"><h2>NOVA MISSÃO</h2><small>COMANDO CENTRAL</small></div><p style="color:#9bb4a7;font-size:11px;line-height:1.6;margin:0">Descreva o que você quer construir. O Mestre KRYA será o ponto de entrada para organizar o trabalho.</p><form class="taskbox" id="taskForm"><input id="task" placeholder="Ex.: Pesquisar um nicho lucrativo..." aria-label="Descreva sua missão"><button type="button" class="task-voice" id="taskVoice" aria-label="Falar missão" title="Falar missão">🎙</button><button class="primary">Enviar</button><span class="task-voice-status" id="taskVoiceStatus" role="status" aria-live="polite">Toque no microfone para ditar sua missão.</span></form><div class="mission-progress" id="missionProgress" hidden role="status" aria-live="polite"><div class="mission-progress-head"><span class="mission-progress-icon" id="missionProgressIcon">✦</span><span id="missionProgressLabel">Preparando execução...</span><span class="mission-progress-pulse"></span></div><div class="mission-progress-track"><div class="mission-progress-bar" id="missionProgressBar" aria-label="Processamento em andamento"></div></div><div class="mission-progress-foot">PROCESSAMENTO DO KRYA <span>EM TEMPO REAL</span></div></div><p class="hint">A missão será enviada ao executor seguro do KRYA após autenticação.</p></div>
 </aside></section>
