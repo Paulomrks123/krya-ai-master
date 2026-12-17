@@ -155,7 +155,9 @@ let lastSearchFingerprint = "";
   let historyCleared = false;
   let activeSearchKey = "";
   function buildSearchKey() {
-    return [$("#metaNiche").value.trim(),$("#metaSmartPrompt").value.trim(),$("#metaCategory").value,$("#metaCountry").value,$("#metaQuality").value].join(" | ").slice(0,700) || "pesquisa-geral";
+    const prompt=$("#metaSmartPrompt").value.trim();
+    const lowTicket=smartFilters?.lowTicket===true||/low[ -]?ticket|infoprodutos?|produto digital|e[ -]?books?|ebooks?|micro[ -]?saas|aplicativos?|\\bapps?\\b|templates? digitais|planilhas? digitais|apostilas? digitais/i.test(prompt);
+    return [$("#metaNiche").value.trim(),prompt,$("#metaCategory").value,$("#metaCountry").value||"BR",$("#metaQuality").value||"0",lowTicket?"low-ticket":"general"].join("|").toLowerCase().slice(0,700)||"pesquisa-geral";
   }
   function compactSearchState() {
     if (!resultData || typeof resultData !== "object") return null;
