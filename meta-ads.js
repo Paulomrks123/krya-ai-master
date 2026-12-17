@@ -320,48 +320,35 @@ function openMetaLab() {
     $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A coleta será executada na AdLib; os resultados aparecerão abaixo.";
   }
   async function runMetaSearch(isCatalogLaunch = false) {
-    const lowTicketPattern = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i;
+    const lowTicketPattern = /\\blow[\\s-]*(?:ticket|tckt|tiket|tictet)\\b|\\blowtckt\\b|\\bticket[\\s-]*baixo\\b|\\bbaixo[\\s-]*ticket\\b/i;
     const typedKeyword = $("#metaNiche").value.trim();
-    if (!isCatalogLaunch && typedKeyword) {
-      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
-      $("#metaNiche").value = cleanedKeyword;
-      smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
-      preserveSmartFilters = true;
-      catalogMode = false;
-      $("#metaCategory").value = "";
-      $("#metaSmartStatus").textContent = "Busca inteligente em modo Low Ticket: nicho preservado, somente infoprodutos digitais entre R$ 9 e R$ 97. Preço não confirmado não será aprovado.";
-    }
-    if (!isCatalogLaunch && $("#metaSmartPrompt").value.trim()) {
-      catalogMode=false;
-      interpretSmartPrompt();
-      // A palavra-chave digitada no campo próprio tem prioridade sobre o texto auxiliar.
-      if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").trim();
-    }
-    if (!isCatalogLaunch && !$("#metaNiche").value.trim() && !$("#metaSmartPrompt").value.trim()) {
-      $("#metaSmartStatus").textContent = "Informe um nicho no campo de palavra-chave ou descreva a descoberta desejada. Para descoberta ampla, descreva a intenção no campo abaixo.";
-      $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe um nicho ou uma intenção de pesquisa.";
+    const typedPrompt = $("#metaSmartPrompt").value.trim();
+    const selectedCategory = $("#metaCategory").value;
+    const selectedQuality = $("#metaQuality").value;
+    // Campos manuais têm prioridade: palavra-chave, categoria e atividade são respeitados sem sobrescrita.
+    const manualSearch = Boolean(typedKeyword || selectedCategory || selectedQuality !== "all");
+    const smartSearch = !manualSearch && Boolean(typedPrompt);
+    if (typedKeyword) $("#metaNiche").value = typedKeyword.replace(lowTicketPattern, " ").replace(/\\s+/g, " ").trim();
+    if (smartSearch) interpretSmartPrompt();
+    if (!manualSearch && !smartSearch) {
+      $("#metaSmartStatus").textContent = "Preencha um filtro ou descreva o que deseja encontrar na busca inteligente.";
+      $("#metaLabStatus").textContent = "Pesquisa não iniciada: informe uma palavra-chave, categoria ou intenção de busca.";
       return;
     }
-    // Qualquer consulta digitada na Busca Inteligente usa o padrão Low Ticket.
-    const combinedSearchText = $("#metaNiche").value.trim() + " " + $("#metaSmartPrompt").value.trim();
-    const lowTicketIntent = lowTicketPattern.test(combinedSearchText) || Boolean($("#metaNiche").value.trim()) || Boolean($("#metaSmartPrompt").value.trim());
-    if (!isCatalogLaunch && lowTicketIntent) {
-      const cleanedKeyword = $("#metaNiche").value.trim().replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
-      $("#metaNiche").value = cleanedKeyword;
-      smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
+    const lowTicketMode = smartSearch && smartFilters?.lowTicket === true;
+    const semanticMode = smartSearch && !lowTicketMode;
+    if (manualSearch) {
+      smartFilters = selectedCategory === "digital" ? { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true } : null;
+      preserveSmartFilters = false;
+    } else {
       preserveSmartFilters = true;
-      catalogMode = false;
-      $("#metaCategory").value = "";
-      $("#metaSmartStatus").textContent = "Busca inteligente Low Ticket ativada automaticamente: somente infoprodutos digitais de R$ 9 a R$ 97. Nicho: " + (cleanedKeyword || "todos os nichos") + ".";
     }
-    // O agente de Pesquisa trabalha sempre no padrão Low Ticket; a palavra-chave define o nicho, não desativa os critérios de qualificação.
-    if ($("#metaNiche").value.trim()) {
-      smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
-      $("#metaCategory").value = "all";
+    if (lowTicketMode) {
+      smartFilters = { ...(smartFilters || {}), minPrice: smartFilters?.minPrice ?? 9, maxPrice: smartFilters?.maxPrice ?? 97, formats: [], lowTicket: true, requireDigital: true };
       preserveSmartFilters = true;
     }
     if (!preserveSmartFilters) smartFilters = null;
-    if (!smartFilters && $("#metaCategory").value === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
+    if (!smartFilters && selectedCategory === "digital") smartFilters = { minPrice: null, maxPrice: null, formats: [], lowTicket: false, requireDigital: true };
     preserveSmartFilters = false;
     const sb = client();
     if (!sb) { $("#metaLabStatus").textContent = "Não foi possível iniciar o cliente Supabase. Atualize a página."; return; }
@@ -384,7 +371,7 @@ function openMetaLab() {
       const { data: sessionData } = await sb.auth.getSession();
       if (!sessionData?.session) throw new Error("Sua sessão expirou. Entre novamente no KRYA.");
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
-        body: { niche: $("#metaNiche").value.trim(), search_intent: $("#metaSmartPrompt").value.trim() || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: true, discovery_seed: lowTicketSeed, batch: 0 },
+        body: { niche: $("#metaNiche").value.trim(), search_intent: typedPrompt || $("#metaNiche").value.trim(), category: $("#metaCategory").value, country: $("#metaCountry").value, quality_days: Number($("#metaQuality").value) || 0, catalog_mode: false, low_ticket_discovery: lowTicketMode, semantic_search: semanticMode, discovery_seed: lowTicketSeed, batch: 0 },
         headers: { Authorization: "Bearer " + sessionData.session.access_token }
       });
       if (error) {
@@ -536,12 +523,12 @@ function openMetaLab() {
       ).slice(0,limit);
     // Deduplica antes de qualquer resumo ou renderização que consuma a coleção.
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
-    const uniqueCollectedAds = uniqueAds(collectedAds);
+    const dedupedAds = uniqueAds(collectedAds);
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = true;
     $("#metaLabStatus").textContent = "Consulta concluída. " + (data.discovery_engine === "gemini_dynamic" ? "Consultas geradas por IA Gemini. " : smartFilters?.lowTicket ? "Descoberta por taxonomia rotativa. " : "") + (data.discovery_warning ? data.discovery_warning + " " : "") + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
-    const confirmedAdsCount = uniqueCollectedAds.filter(ad => ad.low_ticket_status === "confirmed").length;
-    const candidateAdsCount = uniqueCollectedAds.filter(ad => ad.low_ticket_status === "price_unconfirmed").length;
+    const confirmedAdsCount = dedupedAds.filter(ad => ad.low_ticket_status === "confirmed").length;
+    const candidateAdsCount = dedupedAds.filter(ad => ad.low_ticket_status === "price_unconfirmed").length;
     $("#metaSummary").textContent = opportunities.length + " oportunidades agrupadas · " + confirmedAdsCount + " ofertas Low Ticket com preço comprovado · " + candidateAdsCount + " candidatos digitais aguardando confirmação de preço.";
     // Na categoria Produtos digitais, as prévias também devem ser exclusivas de digitais.
     const digitalOnly = $("#metaCategory").value === "digital" || !!smartFilters?.requireDigital;
@@ -559,8 +546,8 @@ function openMetaLab() {
       return 7;
     };
     const ads = smartFilters?.lowTicket
-      ? [...uniqueCollectedAds].sort((a, b) => lowTicketPriority(digitalText(a)) - lowTicketPriority(digitalText(b)))
-      : uniqueCollectedAds;
+      ? [...dedupedAds].sort((a, b) => lowTicketPriority(digitalText(a)) - lowTicketPriority(digitalText(b)))
+      : dedupedAds;
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad) && (!smartFilters?.lowTicket || ad.low_ticket_status === "confirmed"));
     // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
