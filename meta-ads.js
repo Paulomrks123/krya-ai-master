@@ -408,8 +408,9 @@ let lastSearchFingerprint = "";
       searches,
       searched_terms: [...new Set([...(previous.searched_terms || []), ...(next.searched_terms || [])])],
       collected_ids: [...new Set([...(previous.collected_ids || []), ...(next.collected_ids || [])])],
-      total_ads_collected: ads.size,
-      total_source_ads_collected: ads.size,
+      eligible_ids: [...new Set([...(previous.eligible_ids || []), ...(next.eligible_ids || [])])],
+      total_ads_collected: new Set([...(previous.collected_ids || []), ...(next.collected_ids || [])]).size,
+      total_source_ads_collected: new Set([...(previous.collected_ids || []), ...(next.collected_ids || [])]).size,
       total_niche_matched: Number(previous.total_niche_matched || 0) + Number(next.total_niche_matched || 0),
       previously_seen_products: Number(previous.previously_seen_products || 0) + Number(next.previously_seen_products || 0),
       low_ticket_qualified_count: [...groups.values()].filter(item => item.low_ticket_status === "confirmed").length,
@@ -458,8 +459,8 @@ let lastSearchFingerprint = "";
     $("#metaAnalyze").disabled = true;
 
     try {
-      let aggregate = null;
-      let discoveryPlan = null;
+      let aggregate = resultData || null;
+      let discoveryPlan = Array.isArray(resultData?.discovery_plan) ? resultData.discovery_plan : null;
       let completedBatches = 0;
       const autoExpand = lowTicket;
       while (true) {
@@ -494,6 +495,10 @@ let lastSearchFingerprint = "";
         searchBatch = batch;
         completedBatches++;
         render(aggregate, Math.max(visibleOpportunityCount, 30));
+        if (data.rate_limited) {
+          $("#metaLabStatus").textContent = "Pesquisa pausada pelo limite da AdLib. Resultados parciais preservados. Aguarde " + Number(data.retry_after_seconds || 60) + " segundos e toque em Retomar lote.";
+          break;
+        }
         const officialUrl = new URL(META_LIBRARY_URL);
         officialUrl.searchParams.set("active_status", "active");
         officialUrl.searchParams.set("ad_type", "ALL");
@@ -514,7 +519,9 @@ let lastSearchFingerprint = "";
       }
 
       const found = aggregate?.opportunities?.length || 0;
-      if (autoExpand) {
+      if (aggregate?.rate_limited) {
+        $("#metaSmartStatus").textContent = "A pesquisa foi pausada para respeitar o limite do provedor. Os resultados parciais continuam disponíveis.";
+      } else if (autoExpand) {
         $("#metaSmartStatus").textContent = found >= 30
           ? "Meta atingida: 30 ou mais produtos digitais únicos encontrados. Cada oportunidade mantém seus anúncios e links de conferência."
           : "Plano de descoberta concluído. Foram encontradas " + found + " oportunidades digitais únicas válidas. A KRYA não completou a lista com anúncios repetidos ou produtos sem evidência digital.";
@@ -738,19 +745,26 @@ let lastSearchFingerprint = "";
       </article>`).join("");
     if (opportunities.length >= 1) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
-    if (searchBatch < maxSearchBatch()) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">＋ Buscar próximo lote</button></div>');
+    if (searchBatch < maxSearchBatch()) $("#metaResults").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:center;margin:18px 0 8px"><button type="button" class="primary" id="metaLoadMore">'+(data.rate_limited ? '↻ Retomar lote' : '＋ Buscar próximo lote')+'</button></div>');
   }
   async function loadMoreProducts() {
-    // Avança de verdade para o próximo lote do plano de descoberta.
-    // A Edge Function consulta até oito novos termos por chamada.
-    const nextBatch = Math.max(0, Number(searchBatch) || 0) + 1;
+    const resumeCurrentBatch = resultData?.rate_limited === true;
+    const nextBatch = resumeCurrentBatch
+      ? Math.max(0, Number(searchBatch) || 0)
+      : Math.max(0, Number(searchBatch) || 0) + 1;
     if (nextBatch > maxSearchBatch()) {
       $("#metaLabStatus").textContent = "Todos os lotes disponíveis deste plano já foram consultados.";
       return;
     }
+    if (resumeCurrentBatch) {
+      const waitSeconds = Math.max(30, Number(resultData?.retry_after_seconds) || 60);
+      $("#metaLabStatus").textContent = "Aguardando " + waitSeconds + " segundos para respeitar o limite da AdLib...";
+      await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
+      if (resultData) resultData.rate_limited = false;
+    }
     searchBatch = nextBatch;
     saveLabState();
-    $("#metaLabStatus").textContent = "Avançando para o lote " + (searchBatch + 1) + " de " + (maxSearchBatch() + 1) + ".";
+    $("#metaLabStatus").textContent = (resumeCurrentBatch ? "Retomando o lote " : "Avançando para o lote ") + (searchBatch + 1) + " de " + (maxSearchBatch() + 1) + ".";
     await runMetaSearch();
   }
 
