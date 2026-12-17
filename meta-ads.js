@@ -153,25 +153,50 @@ function openMetaLab() {
   let historyCleared = false;
   const saveLabState = () => {
     if (historyCleared) { localStorage.removeItem(META_STATE_KEY); return; }
-    try { localStorage.setItem(META_STATE_KEY, JSON.stringify({ niche: $("#metaNiche").value, category: $("#metaCategory").value, country: $("#metaCountry").value, quality: $("#metaQuality").value, smartFilters, resultData, searchBatch, lowTicketSeed, catalogMode, visibleOpportunityCount, savedAt: new Date().toISOString() })); } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
+    try {
+      localStorage.setItem(META_STATE_KEY, JSON.stringify({
+        niche: $("#metaNiche").value,
+        smartPrompt: $("#metaSmartPrompt").value,
+        category: $("#metaCategory").value,
+        country: $("#metaCountry").value,
+        quality: $("#metaQuality").value,
+        smartFilters: smartFilters && typeof smartFilters === "object" ? smartFilters : null,
+        resultData, searchBatch, lowTicketSeed, catalogMode,
+        visibleOpportunityCount, savedAt: new Date().toISOString()
+      }));
+    } catch (e) { console.warn("Não foi possível preservar a pesquisa Meta Ads.", e); }
   };
+  // Preserva filtros, texto digitado e resultados mesmo ao fechar o painel ou trocar de seção.
+  ["input", "change"].forEach(eventName => overlay.addEventListener(eventName, event => {
+    if (event.target.matches("#metaNiche,#metaSmartPrompt,#metaCategory,#metaCountry,#metaQuality")) saveLabState();
+  }));
+  window.addEventListener("pagehide", saveLabState, { once: true });
   try {
     const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
     if (saved) {
-      // Não restaurar buscas antigas de todas as categorias como se fossem resultados Low Ticket.
-      const savedIsLowTicket = saved.resultData?.low_ticket_discovery === true || saved.smartFilters?.lowTicket === true;
-      if (saved.catalogMode === true || saved.resultData?.catalog_mode === true || !String(saved.niche || "").trim() || (saved.resultData && !savedIsLowTicket)) {
-        localStorage.removeItem(META_STATE_KEY);
-        historyCleared = true;
-      } else {
-      $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
-      resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; lowTicketSeed = Number(saved.lowTicketSeed) || 0; catalogMode = false; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
+      $("#metaNiche").value = saved.niche || "";
+      $("#metaSmartPrompt").value = saved.smartPrompt || saved.searchPrompt || "";
+      $("#metaCategory").value = saved.category || "";
+      $("#metaCountry").value = saved.country || "BR";
+      $("#metaQuality").value = saved.quality || "all";
+      resultData = saved.resultData || null;
+      smartFilters = saved.smartFilters && typeof saved.smartFilters === "object" ? saved.smartFilters : null;
+      searchBatch = Math.max(0, Number(saved.searchBatch) || 0);
+      lowTicketSeed = Number(saved.lowTicketSeed) || 0;
+      catalogMode = saved.catalogMode === true || saved.resultData?.catalog_mode === true;
+      visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
-        const term = $("#metaNiche").value.trim(); const u = new URL(META_LIBRARY_URL); u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL"); u.searchParams.set("country","BR"); u.searchParams.set("media_type","all");
+        const term = $("#metaNiche").value.trim();
+        const u = new URL(META_LIBRARY_URL);
+        u.searchParams.set("active_status","active"); u.searchParams.set("ad_type","ALL");
+        u.searchParams.set("country", $("#metaCountry").value || "BR"); u.searchParams.set("media_type","all");
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
-        $("#metaOfficialLink").href = u.toString(); $("#metaOfficialCheck").style.display = "block"; render(resultData, visibleOpportunityCount);
-        $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus resultados continuam guardados neste dispositivo."; 
-      }
+        $("#metaOfficialLink").href = u.toString();
+        $("#metaOfficialCheck").style.display = "block";
+        render(resultData, visibleOpportunityCount);
+        $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus filtros e resultados continuam guardados neste dispositivo.";
+      } else if (saved.niche || saved.smartPrompt) {
+        $("#metaLabStatus").textContent = "Sua pesquisa anterior foi preservada. Toque em Buscar anúncios para continuar.";
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
