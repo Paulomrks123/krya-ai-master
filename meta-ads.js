@@ -54,7 +54,7 @@ function openMetaLab() {
   </style>
   <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
     <div class="meta-head"><div><div style="font-size:10px;letter-spacing:2px;color:#d9b875">KRYA · DESCOBERTA AUTOMÁTICA</div><h2 id="metaLabTitle">Biblioteca de anúncios · Meta Ads</h2></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
-    <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. Para conferir a consulta diretamente na Biblioteca oficial da Meta, use o atalho de verificação após pesquisar. Os resultados da AdLib podem diferir dos exibidos pela Meta.</p>
+    <p>A pesquisa ampliada usa a AdLib para reunir anúncios públicos. No modo Low Ticket, busca somente infoprodutos digitais entre R$ 9 e R$ 97, exclui produtos físicos e prioriza ofertas com mais anúncios, criativos e tempo ativo. Esses sinais indicam escala publicitária, não comprovam vendas. Confira os anúncios na Biblioteca oficial da Meta.</p>
 
     <div class="meta-library-label">⌕ PESQUISA AMPLIADA + CONFERÊNCIA OFICIAL</div>
     <div class="meta-search-row">
@@ -276,9 +276,11 @@ function openMetaLab() {
     const detectedFormats = formats.filter(([pattern]) => pattern.test(normalized)).map(([,label]) => label);
     const selectedFormats = lowTicket ? [] : detectedFormats;
     const explicitDigital = /\b(produtos? digitais?|infoprodutos?|produto digital)\b/i.test(normalized);
-    const minPrice = parsedMinPrice !== null ? parsedMinPrice : null;
-    const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : null;
-    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: !lowTicket && (explicitDigital || $("#metaCategory").value === "digital") };
+    // Low Ticket usa sempre a faixa padrão R$ 9–97 quando o pedido não informa outra faixa.
+    // A classificação digital é obrigatória: produto físico nunca entra nesta busca.
+    const minPrice = parsedMinPrice !== null ? parsedMinPrice : (lowTicket ? 9 : null);
+    const maxPrice = parsedMaxPrice !== null ? parsedMaxPrice : (lowTicket ? 97 : null);
+    smartFilters = { minPrice, maxPrice, formats: selectedFormats, lowTicket, requireDigital: lowTicket || explicitDigital || $("#metaCategory").value === "digital" };
     // Low ticket é um critério de preço, não uma palavra-chave para a AdLib.
     // Variações comuns de digitação/ditado também são reconhecidas como intenção.
     const intentOnly = /\b(low[\s-]*(?:ticket|tckt|tiket|tictet)|ticket[\s-]*baixo|baixo[\s-]*ticket)\b/ig;
@@ -422,6 +424,8 @@ function openMetaLab() {
     // Só considera preço quando o texto o apresenta como preço de compra. Valores de faturamento,
     // renda extra, descontos e promessas financeiras não podem virar preço do produto.
     const priceOf = item => {
+      const confirmedPrice = Number(item?.detected_price);
+      if (item?.low_ticket_status === "confirmed" && Number.isFinite(confirmedPrice) && confirmedPrice > 0) return confirmedPrice;
       const textValue = digitalText(item).replace(/\u00a0/g, " ");
       const matches = [...textValue.matchAll(/(?:R\$\s*)?([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?|[0-9]+(?:,[0-9]{1,2})?)/gi)];
       const candidates = matches.map(match => {
@@ -471,7 +475,15 @@ function openMetaLab() {
       }
       return true;
     };
-    const opportunities = (data.opportunities || []).filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o)).slice(0,limit);
+    // "Mais vendidos" não é dado público da Biblioteca; ordenar por sinais observáveis de escala,
+    // sem afirmar vendas: volume de anúncios, criativos e tempo ativo.
+    const opportunities = (data.opportunities || [])
+      .filter(o => (!minDays || Number(o.max_days_running || 0) >= minDays) && passesSmart(o))
+      .sort((a,b) =>
+        Number(b.active_ads_count || 0) - Number(a.active_ads_count || 0) ||
+        Number(b.distinct_creatives_count || 0) - Number(a.distinct_creatives_count || 0) ||
+        Number(b.max_days_running || 0) - Number(a.max_days_running || 0)
+      ).slice(0,limit);
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
     $("#metaLabStatus").textContent = "Consulta concluída. " + (data.discovery_engine === "gemini_dynamic" ? "Consultas geradas por IA Gemini. " : smartFilters?.lowTicket ? "Descoberta por taxonomia rotativa. " : "") + (data.discovery_warning ? data.discovery_warning + " " : "") + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
