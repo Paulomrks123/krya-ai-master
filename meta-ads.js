@@ -860,7 +860,7 @@ let lastSearchFingerprint = "";
         renderExternalLink("Abrir criativo", ad.media_url || ad.creative_url || ad.creative_permalink),
         renderExternalLink("Abrir página de destino", ad.landing_url || ad.destination_url)
       ].join("");
-      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><div class="meta-result-links">'+links+'</div><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Hipóteses</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
+      return '<article class="meta-ad">'+media+'<div><h4>'+escapeHtml(title)+'</h4><p><b>'+escapeHtml(ad.advertiser)+'</b> · '+escapeHtml(ad.format || "Formato não informado")+'<br>'+escapeHtml(ad.text || "Texto não disponibilizado")+'</p><div style="font-size:10px;color:'+statusColor+';margin:5px 0">'+statusLabel+'</div><div class="meta-result-links">'+links+'</div><div style="font-size:9px;color:#91a6bd;margin-top:5px">Ativo há '+(ad.days_running == null ? "tempo não informado" : escapeHtml(ad.days_running+" dias"))+'</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="ad" data-meta-index="'+adIndex+'">▧ Biblioteca</button><button type="button" class="study" data-meta-study="ad" data-meta-index="'+adIndex+'">Enviar para Estudo ↗</button></div></div></article>';
     }).join("");
     const collectedTotal = Number(data.total_ads_collected || 0);
     const emptyMessage = ads.length === 0
@@ -882,7 +882,7 @@ let lastSearchFingerprint = "";
           ${renderExternalLink("Abrir criativo", o.creatives?.[0]?.media_url || o.creative_url || o.creatives?.[0]?.creative_url)}
           ${renderExternalLink("Abrir página de destino", o.landing_url || o.destination_url)}
         </div></div>
-        <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br>${renderExternalLink("Abrir criativo", c.media_url || c.creative_url)}</div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Hipóteses</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Enviar para Estudo ↗</button></div>
+        <div class="meta-creatives">${(o.creatives || []).slice(0,5).map((c,n)=>`<div class="meta-creative">${c.media_url ? '<img src="'+safeUrl(c.media_url)+'" loading="lazy" alt="Prévia do criativo '+(n+1)+'">' : ''}<b>Criativo ${n+1}</b><br>${escapeHtml(c.format || "Formato não informado")}<br>${renderExternalLink("Abrir criativo", c.media_url || c.creative_url)}</div>`).join("")}</div><div class="meta-save-actions"><button type="button" class="library" data-meta-library="opportunity" data-meta-index="${i}">▧ Biblioteca</button><button type="button" class="study" data-meta-study="opportunity" data-meta-index="${i}">Enviar para Estudo ↗</button></div>
       </article>`).join("");
     if (opportunities.length >= 1) $("#metaAnalyze").disabled = false;
     else $("#metaResults").insertAdjacentHTML("beforeend", '<p class="meta-warning">Foram encontradas menos de três oportunidades elegíveis. O KRYA não vai inventar candidatos nem completar a lista com ofertas que não passaram pelo filtro.</p>');
@@ -1041,7 +1041,7 @@ let lastSearchFingerprint = "";
     }
     if (event.target.closest("#metaClearCollected")) {
       event.preventDefault();
-      if (!confirm("Limpar somente os anúncios e oportunidades desta tela? O histórico de pesquisas, as Hipóteses salvas e as missões não serão apagados.")) return;
+      if (!confirm("Limpar somente os anúncios e oportunidades desta tela? O histórico de pesquisas, as Biblioteca salvas e as missões não serão apagados.")) return;
       resultData = null;
       visibleAds = [];
       visibleOpportunities = [];
@@ -1053,7 +1053,7 @@ let lastSearchFingerprint = "";
       $("#metaSummary").textContent = "";
       $("#metaAnalyze").disabled = true;
       $("#metaOfficialCheck").style.display = "none";
-      $("#metaLabStatus").textContent = "Anúncios coletados limpos. Histórico, Hipóteses salvas e missões preservados.";
+      $("#metaLabStatus").textContent = "Anúncios coletados limpos. Histórico, Biblioteca salvas e missões preservados.";
       saveLabState();
       return;
     }
@@ -1075,10 +1075,10 @@ let lastSearchFingerprint = "";
     button.disabled = true; button.textContent = destination === "library" ? "Salvando..." : "Guardando...";
     try {
       await saveMetaResult(type, item, destination);
-      button.textContent = destination === "library" ? "✓ Em Hipóteses" : "✓ Guardado";
+      button.textContent = destination === "library" ? "✓ Em Biblioteca" : "✓ Guardado";
       button.disabled = true;
       $("#metaLabStatus").textContent = destination === "library"
-        ? "Material salvo em Hipóteses. Você continua nesta tela e pode guardar outros resultados."
+        ? "Material salvo em Biblioteca. Você continua nesta tela e pode guardar outros resultados."
         : "Material guardado. Você continua nesta tela e pode escolher outro resultado.";
       if (destination === "library") window.dispatchEvent(new Event("krya:missions-updated"));
     } catch (error) {
