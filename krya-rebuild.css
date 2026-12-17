@@ -363,3 +363,9 @@ a{color:#f0d69a!important;text-decoration-thickness:1px;text-underline-offset:3p
  .krya-readable-detail h3{font-size:17px!important;color:#ffe4ae!important}
  .krya-readable-detail h4{font-size:15px!important;color:#ffe4ae!important}
 }
+
+
+/* KRYA · toque confiável nos agentes em dispositivos móveis */
+.agent[data-agent-key]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.18);pointer-events:auto}
+.agent[data-agent-key]>*{pointer-events:auto}
+@media(max-width:760px){.agents{position:relative;z-index:2}.agent[data-agent-key]{min-width:0;min-height:112px;user-select:none;-webkit-user-select:none}.office:after{pointer-events:none!important}.agent[data-agent-key]:active{transform:scale(.985);border-color:rgba(232,199,130,.8)!important}}
