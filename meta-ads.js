@@ -1114,4 +1114,4 @@ document.addEventListener("click", event => {
     document.body.append(message);
     setTimeout(()=>message.remove(),8000);
   }
-});
+},true);
