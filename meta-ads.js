@@ -470,6 +470,7 @@ let lastSearchFingerprint = "";
       let aggregate = resultData || null;
       let discoveryPlan = Array.isArray(resultData?.discovery_plan) ? resultData.discovery_plan : null;
       let completedBatches = 0;
+      let interrupted = false;
       const autoExpand = lowTicket;
       while (true) {
         const body = {
@@ -484,7 +485,7 @@ let lastSearchFingerprint = "";
           require_digital: true
         };
         if (discoveryPlan?.length) body.discovery_plan = discoveryPlan;
-        $("#metaLabStatus").textContent = "Pesquisando lote " + (batch + 1) + (discoveryPlan?.length ? " de " + Math.ceil(discoveryPlan.length / 8) : "") + " · " + (aggregate?.opportunities?.length || 0) + "/30 oportunidades únicas encontradas.";
+        $("#metaLabStatus").textContent = "Pesquisando lote " + (batch + 1) + (discoveryPlan?.length ? " de " + Math.ceil(discoveryPlan.length / (lowTicket ? 4 : 8)) : "") + " · " + (aggregate?.opportunities?.length || 0) + "/30 oportunidades únicas encontradas.";
         const { data, error } = await sb.functions.invoke("krya-meta-discover", {
           body,
           headers: { Authorization: "Bearer " + sessionData.session.access_token }
@@ -492,7 +493,8 @@ let lastSearchFingerprint = "";
         if (error || data?.error || data?.ok === false) {
           const message = data?.error || error?.message || "A pesquisa não foi concluída.";
           if (aggregate) {
-            $("#metaLabStatus").textContent = "A pesquisa foi interrompida no lote " + (batch + 1) + ". Resultados parciais preservados: " + (aggregate.opportunities || []).length + " oportunidades.";
+            interrupted = true;
+            $("#metaLabStatus").textContent = "Pesquisa parcial: interrompida no lote " + (batch + 1) + ". Resultados preservados: " + (aggregate.opportunities || []).length + " oportunidades. Você pode retomar o lote.";
             break;
           }
           throw new Error(message);
@@ -528,7 +530,10 @@ let lastSearchFingerprint = "";
 
       const found = aggregate?.opportunities?.length || 0;
       if (aggregate?.rate_limited) {
-        $("#metaSmartStatus").textContent = "A pesquisa foi pausada para respeitar o limite do provedor. Os resultados parciais continuam disponíveis.";
+        $("#metaSmartStatus").textContent = "Pesquisa parcial pausada pelo limite do provedor. Os resultados estão preservados; retome após o intervalo indicado.";
+        $("#metaLabStatus").textContent = "Pesquisa parcial · limite temporário do provedor · " + found + " oportunidades preservadas.";
+      } else if (interrupted) {
+        $("#metaSmartStatus").textContent = "Pesquisa parcial. A fonte interrompeu a consulta; os resultados encontrados foram preservados para retomada.";
       } else if (autoExpand) {
         $("#metaSmartStatus").textContent = found >= 30
           ? "Meta atingida: 30 ou mais produtos digitais únicos encontrados. Cada oportunidade mantém seus anúncios e links de conferência."
