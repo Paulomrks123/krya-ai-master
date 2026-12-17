@@ -58,15 +58,15 @@ function openMetaLab() {
   #metaAdsLab .meta-save-actions button:disabled{opacity:.55;cursor:wait}
   @media(max-width:620px){#metaAdsLab .meta-window{padding:13px}#metaAdsLab .meta-search-row{grid-template-columns:1fr}#metaAdsLab .meta-field.keyword,#metaAdsLab .meta-search-action{grid-column:auto}#metaAdsLab .meta-search-action button{width:100%}#metaAdsLab .meta-creatives{grid-template-columns:repeat(2,minmax(0,1fr))}#metaAdsLab h2{font-size:18px}}
   </style>
-  <section class="meta-window" role="dialog" aria-modal="true" aria-labelledby="metaLabTitle">
-    <div class="meta-head"><div></div><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
+  <section class="meta-window" role="dialog" aria-modal="true" aria-label="Biblioteca de anúncios Meta Ads">
+    <div class="meta-head"><button type="button" class="meta-close" id="metaLabClose">Fechar</button></div>
     
 
     
     <div class="meta-search-row">
       <div class="meta-field"><label for="metaCountry">LOCALIZAÇÃO</label><select id="metaCountry"><option value="BR" selected>Brasil</option></select></div>
       <div class="meta-field"><label for="metaCategory">CATEGORIA DE ANÚNCIO</label><select id="metaCategory"><option value="">Todas as categorias</option><option value="digital">Produtos digitais</option><option value="health">Saúde e bem-estar</option><option value="fitness">Fitness e emagrecimento</option><option value="beauty">Beleza</option><option value="education">Educação</option><option value="food">Alimentação e receitas</option><option value="business">Negócios e dinheiro</option><option value="other">Outras categorias</option></select></div>
-      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL PARA DESCOBERTA AMPLA)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, confeitaria, receitas (opcional na descoberta ampla)"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite">Toque no microfone e fale a palavra-chave.</div></div></div>
+      <div class="meta-field keyword"><label for="metaNiche">PALAVRA-CHAVE OU NICHO (OPCIONAL PARA DESCOBERTA AMPLA)</label><div class="meta-keyword-wrap"><input id="metaNiche" placeholder="Ex.: emagrecimento, confeitaria, receitas (opcional na descoberta ampla)"><button type="button" class="meta-voice" id="metaVoice" aria-label="Falar palavra-chave" title="Falar palavra-chave">🎙</button><div class="meta-voice-status" id="metaVoiceStatus" role="status" aria-live="polite"></div></div></div>
       <div class="meta-field"><label for="metaQuality">QUALIDADE / ATIVIDADE DOS ANÚNCIOS</label><select id="metaQuality"><option value="all">Todos os anúncios ativos</option><option value="7">Ativos há pelo menos 7 dias</option><option value="30">Ativos há pelo menos 30 dias</option></select></div>
       
     </div>
@@ -76,7 +76,7 @@ function openMetaLab() {
       <div class="meta-smart-actions"><button type="button" class="meta-smart-mic" id="metaSmartMic" aria-label="Ditado por voz" title="Ditado por voz">🎙 <span>Falar</span></button><button type="button" class="primary" id="metaSearch">⌕ BUSCAR ANÚNCIOS</button></div>
       
     </section>
-    <div id="metaLabStatus" class="meta-status">Pronto para pesquisar.</div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
+    <div id="metaLabStatus" class="meta-status" aria-live="polite"></div><div id="metaOfficialCheck" style="margin:8px 0 12px;display:none"><a id="metaOfficialLink" href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d9e8;border-radius:9px;color:#9ce8f0;font-size:11px;font-weight:800;text-decoration:none">↗ Conferir esta busca na Biblioteca oficial da Meta</a><div style="font-size:10px;color:#aebbd0;margin-top:5px">Abre a Biblioteca oficial com a palavra-chave informada (ou a primeira expressão da pesquisa automática), Brasil e anúncios ativos. A pesquisa ampliada pode consultar outros termos e apresentar resultados diferentes.</div></div>
     <div id="metaResults"></div>
     <div class="meta-actions"><span id="metaSummary" class="meta-status"></span><button type="button" class="primary" id="metaAnalyze" disabled>Enviar resultados para Pesquisa</button></div>
     <div class="meta-warning">A permanência no ar e a quantidade de anúncios são sinais de atividade, não comprovam vendas ou lucro. A coleta ampliada é feita por provedor externo (AdLib), não pela interface oficial da Meta. Use o link de conferência para comparar os resultados na fonte original.</div>
