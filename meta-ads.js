@@ -460,6 +460,8 @@ function openMetaLab() {
     if (data?.low_ticket_discovery === true) {
       smartFilters = { minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
     }
+    // A partir daqui, todo o render trabalha com um objeto garantido, inclusive buscas manuais/amplas.
+    smartFilters = smartFilters && typeof smartFilters === "object" && !Array.isArray(smartFilters) ? smartFilters : {};
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
     const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
@@ -565,7 +567,7 @@ function openMetaLab() {
       const url = safeUrl(ad.url);
       const title = ad.headline || ad.advertiser || "Anúncio ativo";
       const isEligible = eligibleAds.has(ad);
-      const missingPrice = !!(smartFilters && (smartFilters.maxPrice !== null || smartFilters.minPrice !== null) && priceOf(ad) === null);
+      const missingPrice = !!((smartFilters.maxPrice != null || smartFilters.minPrice != null) && priceOf(ad) === null);
       const detectedPrice = priceOf(ad);
       const statusLabel = smartFilters?.lowTicket ? (ad.low_ticket_status === "confirmed" ? "Preço comprovado: R$ " + Number(ad.detected_price).toFixed(2).replace(".", ",") + " · candidato low ticket" : "Preço não comprovado no anúncio · conferir destino antes de modelar") : isEligible ? "Atende aos filtros atuais" : detectedPrice === 0 ? "Grátis · fora do filtro de compra" : missingPrice ? "Preço não identificado · conferir página de destino" : detectedPrice !== null && smartFilters?.maxPrice != null && detectedPrice > Number(smartFilters.maxPrice) ? "Preço acima do teto solicitado" : detectedPrice !== null && smartFilters?.minPrice != null && detectedPrice < Number(smartFilters.minPrice) ? "Preço abaixo do mínimo solicitado" : "Coletado · não atende a todos os filtros";
       const statusColor = isEligible ? "#8ce0b4" : "#f1d99e";
