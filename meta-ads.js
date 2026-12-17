@@ -318,7 +318,7 @@ function openMetaLab() {
     const combinedSearchText = typedKeyword + " " + $("#metaSmartPrompt").value.trim();
     const lowTicketIntent = lowTicketPattern.test(combinedSearchText);
     if (!isCatalogLaunch && lowTicketIntent) {
-      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\\s+/g, " ").replace(/^[,.;:\\s]+|[,.;:\\s]+$/g, "").trim();
+      const cleanedKeyword = typedKeyword.replace(lowTicketPattern, " ").replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
       $("#metaNiche").value = cleanedKeyword;
       smartFilters = { ...(smartFilters || {}), minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
       preserveSmartFilters = true;
