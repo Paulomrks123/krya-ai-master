@@ -251,3 +251,8 @@ a:hover{color:#fff0c7}
 
 /* KRYA · Layout Designer destination */
 .agent.layout-designer-agent{border-color:#d7b56d88;background:linear-gradient(145deg,#17243a,#0b1423);box-shadow:inset 0 1px 0 #ffffff12,0 12px 34px #0003}.agent.layout-designer-agent .ico{color:#e8c77f;text-shadow:0 0 18px #d7b56d88}.agent.layout-designer-agent b{color:#f0d9a5}.agent.layout-designer-agent:hover{border-color:#e6c77e;box-shadow:0 16px 38px #0006,0 0 24px #d7b56d22;transform:translateY(-3px)}
+
+
+/* KRYA AI MASTER · agentes em duas colunas */
+.office .agents{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.office .agent{min-width:0}
