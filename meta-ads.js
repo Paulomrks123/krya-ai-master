@@ -527,15 +527,15 @@ function openMetaLab() {
         Number(b.distinct_creatives_count || 0) - Number(a.distinct_creatives_count || 0) ||
         Number(b.max_days_running || 0) - Number(a.max_days_running || 0)
       ).slice(0,limit);
+    // Deduplica antes de qualquer resumo ou renderização que consuma a coleção.
+    const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
+    const uniqueCollectedAds = uniqueAds(collectedAds);
     visibleOpportunities = opportunities;
     resultData = { ...data }; $("#metaAnalyze").disabled = true;
     $("#metaLabStatus").textContent = "Consulta concluída. " + (data.discovery_engine === "gemini_dynamic" ? "Consultas geradas por IA Gemini. " : smartFilters?.lowTicket ? "Descoberta por taxonomia rotativa. " : "") + (data.discovery_warning ? data.discovery_warning + " " : "") + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
     const confirmedAdsCount = uniqueCollectedAds.filter(ad => ad.low_ticket_status === "confirmed").length;
     const candidateAdsCount = uniqueCollectedAds.filter(ad => ad.low_ticket_status === "price_unconfirmed").length;
     $("#metaSummary").textContent = opportunities.length + " oportunidades agrupadas · " + confirmedAdsCount + " ofertas Low Ticket com preço comprovado · " + candidateAdsCount + " candidatos digitais aguardando confirmação de preço.";
-    const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
-    // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
-    const uniqueCollectedAds = uniqueAds(collectedAds);
     // Na categoria Produtos digitais, as prévias também devem ser exclusivas de digitais.
     const digitalOnly = $("#metaCategory").value === "digital" || !!smartFilters?.requireDigital;
     // A Edge Function já aplica a classificação digital com os campos completos do anúncio.
