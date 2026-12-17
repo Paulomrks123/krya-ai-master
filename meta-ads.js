@@ -389,7 +389,7 @@ function openMetaLab() {
         discovery_seed: Math.max(0, Number(lowTicketSeed) || 0),
         low_ticket_discovery: lowTicket,
         search_intent: lowTicket ? "" : typedPrompt,
-        require_digital: category === "digital" || lowTicket || smartFilters?.requireDigital === true
+        require_digital: true
       };
       const { data, error } = await sb.functions.invoke("krya-meta-discover", {
         body,
