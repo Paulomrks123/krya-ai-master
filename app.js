@@ -478,7 +478,8 @@ async function openKryaLibraryDrive(){
  const projects=[...groups.entries()].map(([key,items])=>{
   items.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   const root=items.find(x=>!parentRefs(x).some(id=>byId.has(id)))||items[0];
-  const title=String(root.task||items[0].task||"Novo projeto").split(/\\n+/)[0].trim().slice(0,110)||"Novo projeto";
+  const projectName=root.input?.krya_project_name||root.input?.project_name||root.input?.project_title||root.input?.krya_project_title||root.input?.folder_name;
+  const title=String(projectName||root.task||items[0].task||"Novo projeto").split(/\\n+/)[0].trim().slice(0,110)||"Novo projeto";
   const agents=new Set(items.map(x=>x.agent_key||"mestre-krya"));
   const latest=items.reduce((a,b)=>new Date(a.created_at)>new Date(b.created_at)?a:b);
   return {key,seed:root.id,title,items,agents:agents.size,latest};
@@ -503,9 +504,10 @@ async function openKryaProjectDrive(runId){
   if(projectId)for(const x of all)if(x.input?.krya_project_id===projectId)queue.push(x.id);
   const children=new Map();for(const x of all)for(const p of edges(x)){if(!children.has(p))children.set(p,[]);children.get(p).push(x.id)}
   while(queue.length){const id=queue.shift();if(connected.has(id)&&id!==runId)continue;connected.add(id);const x=byId.get(id);if(x)for(const p of edges(x))if(byId.has(p)&&!connected.has(p))queue.push(p);for(const child of children.get(id)||[])if(!connected.has(child))queue.push(child)}
-  const runs=[...connected].map(id=>byId.get(id)).filter(Boolean);
+  const runs=[...connected].map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   const grouped=new Map();for(const a of KRYA_AGENT_CHOICES)grouped.set(a.key,[]);
   for(const x of runs){const k=x.agent_key||"mestre-krya";if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(x)}
+  for(const items of grouped.values())items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   window.__KRYA_PROJECT_DRIVE={runId,projectTitle:String(seed.task||"Projeto").split(/\\n/)[0],runs,grouped};
   const folders=[...grouped.entries()].map(([key,items])=>{const name=KRYA_AGENT_CHOICES.find(a=>a.key===key)?.name||key,worked=items.length>0,latest=items[0];return '<button type="button" class="krya-agent-subfolder-card '+(worked?"is-green":"is-yellow")+'" data-open-agent-subfolder="'+safe(key)+'"><span class="krya-agent-subfolder-icon"><span class="krya-drive-folder-icon" aria-hidden="true">'+(worked?"📁":"📂")+'</span></span><span class="agent-work-title">'+safe(name)+'</span><small class="agent-work-description">'+(worked?items.length+" trabalho(s) · "+safe(latest.status||"Registrado"):"Pasta vazia · pronta para receber trabalho")+'</small><span class="krya-agent-subfolder-state '+(worked?"green":"yellow")+'">'+(worked?"● Com trabalho":"○ Pasta vazia")+'</span></button>'}).join("");
   showModal("Projeto · "+safe(window.__KRYA_PROJECT_DRIVE.projectTitle),'<div class="krya-modal-actions-row"><button type="button" class="secondary-btn" data-drive-back>← Voltar aos trabalhos</button><span class="krya-modal-intro">Escolha uma pasta de agente. Verde indica trabalho registrado; amarelo indica pasta vazia.</span></div><div class="krya-drive-legend"><span class="krya-drive-legend-item"><i class="krya-drive-dot green"></i> Já trabalhou</span><span class="krya-drive-legend-item"><i class="krya-drive-dot yellow"></i> Sem trabalho</span></div><div class="krya-drive-grid">'+folders+'</div>');
@@ -521,5 +523,5 @@ document.addEventListener("click",ev=>{
  const project=ev.target.closest("[data-open-project-drive]");if(project){ev.preventDefault();ev.stopPropagation();openKryaProjectDrive(project.dataset.openProjectDrive);return}
  const sub=ev.target.closest("[data-open-agent-subfolder]");if(sub){ev.preventDefault();ev.stopPropagation();openKryaAgentSubfolder(sub.dataset.openAgentSubfolder);return}
  const backProject=ev.target.closest("[data-drive-project-back]");if(backProject){ev.preventDefault();ev.stopPropagation();openKryaProjectDrive(window.__KRYA_PROJECT_DRIVE?.runId);return}
- const back=ev.target.closest("[data-drive-back]");if(back){ev.preventDefault();ev.stopPropagation();const agent=window.__KRYA_LAST_AGENT_KEY;if(agent)openAgentWorkspace(agent);else showModal("Trabalhos do agente", "Feche e abra novamente o agente para atualizar a lista.");return}
+ const back=ev.target.closest("[data-drive-back]");if(back){ev.preventDefault();ev.stopPropagation();openKryaLibraryDrive().catch(error=>notify("Não foi possível voltar à Biblioteca: "+error.message));return}
 },true);
