@@ -151,6 +151,12 @@ function openMetaLab() {
   try {
     const saved = JSON.parse(localStorage.getItem(META_STATE_KEY) || "null");
     if (saved) {
+      // Não restaurar buscas antigas de todas as categorias como se fossem resultados Low Ticket.
+      const savedIsLowTicket = saved.resultData?.low_ticket_discovery === true || saved.smartFilters?.lowTicket === true;
+      if (saved.resultData && !savedIsLowTicket && !saved.category) {
+        localStorage.removeItem(META_STATE_KEY);
+        historyCleared = true;
+      } else {
       $("#metaNiche").value = saved.niche || ""; $("#metaCategory").value = saved.category || ""; $("#metaCountry").value = saved.country || "BR"; $("#metaQuality").value = saved.quality || "all";
       resultData = saved.resultData || null; smartFilters = saved.smartFilters || null; searchBatch = Number(saved.searchBatch) || 0; lowTicketSeed = Number(saved.lowTicketSeed) || 0; catalogMode = saved.catalogMode === true; visibleOpportunityCount = Math.max(5, Number(saved.visibleOpportunityCount) || 5);
       if (resultData) {
@@ -158,6 +164,7 @@ function openMetaLab() {
         if (term) { u.searchParams.set("q",term); u.searchParams.set("search_type","keyword_unordered"); }
         $("#metaOfficialLink").href = u.toString(); $("#metaOfficialCheck").style.display = "block"; render(resultData, visibleOpportunityCount);
         $("#metaLabStatus").textContent = "Pesquisa restaurada. Seus resultados continuam guardados neste dispositivo."; 
+      }
       }
     }
   } catch (e) { console.warn("Não foi possível restaurar a pesquisa Meta Ads.", e); }
@@ -417,6 +424,20 @@ function openMetaLab() {
     return accepted;
   }
   function render(data, limit = 5) {
+    // O modo Low Ticket só pode exibir resultados que a Edge Function confirmou como Low Ticket.
+    // Isso também impede que respostas antigas/amplas sejam rotuladas como oportunidades qualificadas.
+    if (smartFilters?.lowTicket === true && data?.low_ticket_discovery !== true) {
+      visibleAds = [];
+      visibleOpportunities = [];
+      $("#metaAnalyze").disabled = true;
+      $("#metaSummary").textContent = "0 oportunidades elegíveis · resposta fora do modo Low Ticket.";
+      $("#metaResults").innerHTML = '<p class="meta-warning">A resposta recebida não confirmou o modo Low Ticket. Nenhum anúncio será exibido como oportunidade. Faça uma nova busca para receber somente infoprodutos digitais com preço confirmado entre R$ 9 e R$ 97.</p>';
+      $("#metaLabStatus").textContent = "Resultado bloqueado: a fonte não confirmou o filtro Low Ticket.";
+      return;
+    }
+    if (data?.low_ticket_discovery === true) {
+      smartFilters = { minPrice: 9, maxPrice: 97, formats: [], lowTicket: true, requireDigital: true };
+    }
     const minDays = Number($("#metaQuality").value) || 0;
     const digitalText = item => [item.title,item.headline,item.text,item.offer_text,item.landing_url,item.domain,(item.creatives||[]).map(c=>[c.headline,c.text].join(" ")).join(" ")].filter(Boolean).join(" ").toLowerCase();
     const digitalTerms = /\b(pdfs?|e-?books?|ebooks?|cursos?|aulas?|treinamentos?|planners?|templates?|apostilas?|guias? digitais?|material digital|kits? digitais?|kits? premium|aplicativos?|apps?|softwares?|microsites?|plataformas?|ferramentas? online|ferramentas? de? ia|bibliotecas? de? prompts?|prompts? de? ia|pacotes? de? ferramentas?|planilhas?|comunidades?|infoprodutos?|downloads?|acesso online)\b/i;
