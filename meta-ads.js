@@ -348,7 +348,7 @@ let lastSearchFingerprint = "";
     const interpretedSubject = cleaned || (lowTicket ? "descoberta de ofertas low ticket em vários nichos" : explicitDigital ? "modo amplo: produtos digitais" : "modo amplo: descoberta de produtos");
     $("#metaSmartStatus").textContent = "Busca interpretada: " + interpretedSubject + (lowTicket ? " · descoberta ampla de ofertas low ticket, sem excluir anúncios por preço não informado" : "") + (!lowTicket && maxPrice !== null ? " · teto solicitado: R$ " + maxPrice.toFixed(2).replace(".", ",") : "") + ". " + (cleaned ? "O nicho informado será pesquisado sem substituição." : "A busca será aberta na Biblioteca oficial da Meta com o texto informado.") + " Os filtros manuais continuam editáveis.";
     preserveSmartFilters = true;
-    $("#metaSmartStatus").textContent += " Pesquisa iniciada automaticamente. A Biblioteca oficial da Meta será aberta para pesquisa direta.";
+    $("#metaSmartStatus").textContent += " A coleta será executada no servidor pela KRYA via AdLib, com expansão de consultas por IA quando configurada. O link da Biblioteca Meta fica disponível apenas para conferência manual; abrir esse link não conta como pesquisa concluída.";
   }
   function mergeDiscoveryBatches(previous, next) {
     if (!previous) return { ...next };
