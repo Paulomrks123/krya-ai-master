@@ -254,7 +254,9 @@ function openMetaLab() {
     const priceMatch = pricePatterns.map(pattern => normalized.match(pattern)).find(Boolean);
     const parsedMinPrice = rangeMatch ? money(rangeMatch[1]) : null;
     const parsedMaxPrice = rangeMatch ? money(rangeMatch[2]) : (priceMatch ? money(priceMatch[1] + (priceMatch[2] ? "," + priceMatch[2] : "")) : null);
-    const lowTicket = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i.test(normalized);
+    // Pedidos por ofertas comerciais reais para modelagem acionam o padrão rigoroso de Low Ticket.
+    const lowTicket = /\blow[\s-]*(?:ticket|tckt|tiket|tictet)\b|\blowtckt\b|\bticket[\s-]*baixo\b|\bbaixo[\s-]*ticket\b/i.test(normalized)
+      || /ofertas?\s+comerciais?\s+reais?|produtos?\s+comerciais?\s+para\s+modelar|\bmodelagem\b|\bmodelar\b/i.test(normalized);
     const formats = [
       [/\bcursos?\b|\btreinamentos?\b|\baulas? online\b/, "curso online"],
       [/\bpdfs?\b|\bapostilas?\b|\bguias? digitais?\b/, "PDF"],
@@ -286,7 +288,7 @@ function openMetaLab() {
       .replace(/\b(?:entre|de)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
       .replace(/r\$?\s*\d{1,5}(?:[,.]\d{1,2})?\s*(?:a|até|ate|e|-)\s*r?\$?\s*\d{1,5}(?:[,.]\d{1,2})?/ig, " ")
       .replace(intentOnly, " ")
-      .replace(/\b(produtos? digitais?|infoprodutos?)\b/ig, " ")
+      .replace(/\b(produtos? digitais?|infoprodutos?|comerciais?|reais?|variadas?|variados?|interessantes?|modelagem|modelar|simplesmente|encher|tela|simples|apenas|somente|nao|não)\b/ig, " ")
       .replace(/\b(busca|buscar|busque|procure|procurar|pesquise|pesquisar|encontre|encontrar|quero|mostre|mostrar|pesquisa|para mim|pra mim|anúncios?|anuncios?|ativos?|no brasil|brasil|ofertas?|promoções?|promocoes?|produtos?)\b/ig, " ")
       .replace(/\s+/g, " ").replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").trim();
     // Se restarem apenas critérios (ex.: "lowtckt até R$ 57"), deixa o nicho vazio.
