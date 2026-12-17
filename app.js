@@ -434,7 +434,7 @@ async function copyMissionResult(content,button){
  finally{button.disabled=false;button.textContent=original}
 }
 document.addEventListener("click",async ev=>{const copy=ev.target.closest("[data-copy-mission]");if(copy){ev.preventDefault();ev.stopPropagation();await copyMissionResult(copy.dataset.copyContent||'',copy)}},true);
-document.addEventListener("click",ev=>{const card=ev.target.closest(".agent[data-agent-key]");if(!card)return;ev.preventDefault();ev.stopPropagation();openAgentWorkspace(card.dataset.agentKey).catch(error=>notify("Erro ao abrir agente: "+error.message))},true);
+document.addEventListener("click",ev=>{const card=ev.target instanceof Element?ev.target.closest(".agent[data-agent-key]"):null;if(!card)return;if(ev.target.closest("button,a,input,textarea,select"))return;ev.preventDefault();ev.stopImmediatePropagation();if(card.dataset.agentOpening==="true")return;card.dataset.agentOpening="true";Promise.resolve(openAgentWorkspace(card.dataset.agentKey)).catch(error=>{console.error("Falha ao abrir agente:",error);notify("Erro ao abrir agente: "+(error?.message||"erro desconhecido"))}).finally(()=>{card.dataset.agentOpening="false"})},true);
 document.addEventListener("keydown",ev=>{const card=ev.target.closest(".agent[data-agent-key]");if(!card||(ev.key!=="Enter"&&ev.key!==" "))return;ev.preventDefault();openAgentWorkspace(card.dataset.agentKey).catch(error=>notify("Erro ao abrir agente: "+error.message))},true);
 function renderStudyDossier(x,raw){
  const value=typeof raw==="string"?raw:JSON.stringify(raw,null,2),lines=value.split(/\r?\n/),sections=[];let section=null;
