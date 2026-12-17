@@ -2,7 +2,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const sb=createClient("https://sgvpkwmhvsjoiwarmzfe.supabase.co","sb_publishable_dhXoNDszYLSv7y-CAYRiZQ_ue6_YR7O");
 const $=s=>document.querySelector(s),q=$;let user=null,workspace=null,workspaceSettings={},activeProvider="gemini",activeModel="gemini-3.5-flash-lite",activeOpenAIKey="";
-/* Abertura resiliente dos cards: delegação funciona em desktop, Android e nos filhos internos do card. */
+/* Abertura dos cards: usa o click nativo do navegador, inclusive após toque no Android.
+   Evita cancelar pointerup/touchend, o que pode impedir o click sintético do próprio navegador. */
 async function openAgentCardWhenReady(card){
  if(!card || card.dataset.agentOpening==="true")return;
  card.dataset.agentOpening="true";
@@ -20,79 +21,44 @@ async function openAgentCardWhenReady(card){
   await openAgentWorkspace(card.dataset.agentKey);
  }catch(error){
   console.error("Falha ao abrir agente:",error);
-  notify("Não foi possível abrir o agente: "+(error?.message||"erro desconhecido"));
+  showModal("Não foi possível abrir",'<p style="color:#ffc2b8;line-height:1.6">'+safe(error?.message||"Erro inesperado ao abrir o agente.")+'</p><button type="button" class="primary" id="retryAgentCard">Tentar novamente</button>');
+  q("#retryAgentCard")?.addEventListener("click",()=>openAgentCardWhenReady(card));
  }finally{
   card.dataset.agentOpening="false";
   card.removeAttribute("aria-busy");
   card.classList.remove("is-opening");
  }
 }
-const kryaTouchStarts=new WeakMap(),kryaLastTouch=new WeakMap();
 function kryaFindInteractiveCard(event){
  const path=typeof event.composedPath==="function"?event.composedPath():[];
- for(const node of path){if(node instanceof Element){const found=node.closest(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]");if(found)return found}}
- const x=Number(event.clientX),y=Number(event.clientY);
- if(Number.isFinite(x)&&Number.isFinite(y)&&document.elementsFromPoint){
-  for(const node of document.elementsFromPoint(x,y)){if(node instanceof Element){const found=node.closest(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]");if(found)return found}}
+ for(const node of path){
+  if(node instanceof Element){
+   const found=node.closest(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]");
+   if(found)return found;
+  }
  }
  const target=event.target instanceof Element?event.target:event.target?.parentElement;
  return target?.closest?.(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]")||null;
 }
-function kryaActivateCard(card,source){
+function kryaActivateCard(card,source="click"){
  if(!card)return;
- const now=Date.now(),last=kryaLastTouch.get(card)||0;
- if(source==="click"&&now-last<850)return;
- if(source!=="click")kryaLastTouch.set(card,now);
  if(card.matches(".agent[data-agent-key]")){openAgentCardWhenReady(card);return}
  if(card.matches(".master")){openAgent("Mestre KRYA");return}
  if(card.matches(".metric")){
   const index=[...card.parentElement.children].indexOf(card);
-  ( [()=>history(),()=>library(),()=>history(),()=>usage()][index]||(()=>{}) )();
-  return;
+  ([()=>history(),()=>library(),()=>history(),()=>usage()][index]||(()=>{}))();
  }
 }
-document.addEventListener("pointerdown",event=>{
- if(event.pointerType!=="touch")return;
- const card=kryaFindInteractiveCard(event);
- if(!card||event.target instanceof Element&&event.target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
- kryaTouchStarts.set(card,{x:event.clientX,y:event.clientY});
-},{capture:true,passive:true});
-document.addEventListener("pointerup",event=>{
- if(event.pointerType!=="touch")return;
- const card=kryaFindInteractiveCard(event),start=card&&kryaTouchStarts.get(card);
- if(!card||!start)return;
- kryaTouchStarts.delete(card);
- if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>16)return;
- if(card.matches("[data-open-meta-flow]"))return;
- event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
- kryaActivateCard(card,"touch");
-},true);
-document.addEventListener("touchstart",event=>{
- const touch=event.touches?.[0];if(!touch)return;
- const card=kryaFindInteractiveCard({target:event.target,clientX:touch.clientX,clientY:touch.clientY,composedPath:()=>event.composedPath?.()||[]});
- if(card)kryaTouchStarts.set(card,{x:touch.clientX,y:touch.clientY});
-},{capture:true,passive:true});
-document.addEventListener("touchend",event=>{
- const touch=event.changedTouches?.[0];if(!touch)return;
- const card=kryaFindInteractiveCard({target:event.target,clientX:touch.clientX,clientY:touch.clientY,composedPath:()=>event.composedPath?.()||[]});
- const start=card&&kryaTouchStarts.get(card);if(!card||!start)return;kryaTouchStarts.delete(card);
- if(Math.hypot(touch.clientX-start.x,touch.clientY-start.y)>16||card.matches("[data-open-meta-flow]"))return;
- event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();kryaActivateCard(card,"touch");
-},{capture:true,passive:false});
+/* Não cancelar o evento: controles internos e o click sintético do Android continuam funcionando. */
 document.addEventListener("click",event=>{
- const card=kryaFindInteractiveCard(event);if(!card||card.matches("[data-open-meta-flow]"))return;
- if(event.target instanceof Element&&event.target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
- event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();kryaActivateCard(card,"click");
-},true);
-document.addEventListener("keydown",event=>{
- if(event.key!=="Enter"&&event.key!==" ")return;
- const target=event.target instanceof Element?event.target:null;
- const card=target?.closest(".agent[data-agent-key],.master,.metric");
- if(!card||target.closest("button,a,input,textarea,select"))return;
- event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();kryaActivateCard(card,"keyboard");
+ const card=kryaFindInteractiveCard(event);
+ if(!card||card.matches("[data-open-meta-flow]"))return;
+ const target=event.target instanceof Element?event.target:event.target?.parentElement;
+ if(target?.closest?.("button,a,input,textarea,select,[data-no-agent-open]"))return;
+ kryaActivateCard(card,"click");
 },true);
 const kryaMobileCardStyle=document.createElement("style");
-kryaMobileCardStyle.textContent='.agent[data-agent-key],.master,.metric{cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.2)}.agent[data-agent-key]>*{pointer-events:none}.agent[data-agent-key] button,.agent[data-agent-key] a,.agent[data-agent-key] input{pointer-events:auto}';
+kryaMobileCardStyle.textContent='.agent[data-agent-key],.master,.metric{cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.2)}.agent[data-agent-key]{position:relative}.agent[data-agent-key]>*{pointer-events:none}.agent[data-agent-key] button,.agent[data-agent-key] a,.agent[data-agent-key] input{pointer-events:auto}.agent[data-agent-key][aria-busy="true"]{opacity:.72;filter:saturate(.7)}';
 document.head.append(kryaMobileCardStyle);
 
 function cleanAgentOpening(value){return String(value||"").replace(/^\\s*(?:ESTUDO\\s+DE\\s+MATERIAL\\s+DA\\s+BIBLIOTECA\\s+DE\\s+ANÚNCIOS\\s+META|ESTUDO\\s+ESTRATÉGICO\\s+COMPLETO\\s+DA\\s+BIBLIOTECA)\\s*(?:[—–:|\\-]\\s*)?/i,"").trimStart()}
