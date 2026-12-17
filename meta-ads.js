@@ -522,9 +522,9 @@ function openMetaLab() {
         Number(b.max_days_running || 0) - Number(a.max_days_running || 0)
       ).slice(0,limit);
     visibleOpportunities = opportunities;
-    resultData = { ...data }; $("#metaAnalyze").disabled = opportunities.length < 3;
+    resultData = { ...data }; $("#metaAnalyze").disabled = true;
     $("#metaLabStatus").textContent = "Consulta concluída. " + (data.discovery_engine === "gemini_dynamic" ? "Consultas geradas por IA Gemini. " : smartFilters?.lowTicket ? "Descoberta por taxonomia rotativa. " : "") + (data.discovery_warning ? data.discovery_warning + " " : "") + (catalogMode ? "CATÁLOGO 100 IDEIAS · lote " + (searchBatch + 1) + "/34 · termos pesquisados: " + (data.searched_terms || []).join(" | ") + ". " : "") + uniqueAds(Array.isArray(data.ads_preview) ? data.ads_preview : []).length + " prévias únicas após deduplicação visual (" + Number(data.total_ads_collected || 0) + " IDs contabilizados pela fonte) em " + (data.searches || []).length + " páginas consultadas.";
-    $("#metaSummary").textContent = opportunities.length + " oportunidades elegíveis (mínimo: 3 para análise comparativa)." + (smartFilters?.lowTicket ? " · descoberta ampla de ofertas low ticket" : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
+    $("#metaSummary").textContent = opportunities.length + " oportunidades agrupadas; anúncios individuais também podem ser enviados à Pesquisa." + (smartFilters?.lowTicket ? " · descoberta ampla de ofertas low ticket" : smartFilters?.maxPrice !== null && smartFilters ? " · teto R$ " + smartFilters.maxPrice.toFixed(2).replace(".", ",") : "");
     const collectedAds = Array.isArray(data.ads_preview) ? data.ads_preview : [];
     // Remove anúncios repetidos por conteúdo, mesmo quando retornam IDs diferentes.
     const uniqueCollectedAds = uniqueAds(collectedAds);
@@ -549,6 +549,7 @@ function openMetaLab() {
     const filteredAds = ads.filter(ad => (!minDays || (ad.days_running != null && Number.isFinite(Number(ad.days_running)) && Number(ad.days_running) >= minDays)) && passesSmart(ad) && (!smartFilters?.lowTicket || ad.low_ticket_status === "confirmed"));
     // Os índices dos botões usam a mesma lista que aparece na tela.
     visibleAds = ads;
+    $("#metaAnalyze").disabled = opportunities.length === 0 && ads.length === 0;
     const eligibleAds = new Set(filteredAds);
     const adsHtml = ads.map((ad, adIndex) => {
       const url = safeUrl(ad.url);
@@ -703,9 +704,9 @@ function openMetaLab() {
     }
   });
   $("#metaAnalyze").onclick = () => {
-    if (!resultData || visibleOpportunities.length < 1) return;
+    if (!resultData || (!visibleOpportunities.length && !visibleAds.length)) return;
     // A análise recebe somente as oportunidades exibidas e aprovadas pelos filtros atuais; uma ou duas oportunidades válidas também podem ser pesquisadas, sem completar a lista com palpites.
-    const opportunities = visibleOpportunities.slice(0,5);
+    const opportunities = visibleOpportunities.length ? visibleOpportunities.slice(0,5) : visibleAds.slice(0,12).map(ad => ({ title: ad.headline || ad.advertiser || "Anúncio Meta Ads", advertiser: ad.advertiser || "Não identificado", advertiser_id: ad.advertiser_id || "não informado", active_ads_count: "não agrupado", distinct_creatives_count: "não agrupado", stage: "anúncio individual; oferta ainda não agrupada", max_days_running: ad.days_running ?? null, max_variant_count: null, signals: [], domain: ad.domain || "não informado", landing_url: ad.landing_url || ad.destination_url || ad.destination_url || "não disponibilizada", library_url: ad.url || null, first_shown: ad.first_shown || null, last_shown: ad.last_shown || null, creatives: [{ url: ad.creative_url || ad.creative_permalink || "não disponibilizado", format: ad.format || "não informado", headline: ad.headline || "", text: ad.text || "", media_url: ad.media_url || null }] }));
     const evidence = opportunities.map((o,i) => [
       "OPORTUNIDADE "+(i+1), "Produto/oferta inferida: "+o.title,
       "Anunciante: "+o.advertiser+" (ID: "+o.advertiser_id+")",
@@ -715,7 +716,7 @@ function openMetaLab() {
       "Maior duração observada: "+(o.max_days_running==null?"não informada":o.max_days_running+" dias"),
       "Maior quantidade de variantes: "+(o.max_variant_count==null?"não informada":o.max_variant_count),
       "Sinais derivados: "+((o.signals||[]).join(", ")||"nenhum informado"),
-      "Domínio: "+o.domain, "Página de destino: "+o.landing_url,
+      "URL da Biblioteca: "+(o.library_url || "não informada"), "Domínio: "+o.domain, "Página de destino: "+o.landing_url,
       "Primeira exibição: "+(o.first_shown || "não informada"), "Última exibição: "+(o.last_shown || "não informada"),
       "Cinco referências de criativos/anúncios:\n"+o.creatives.slice(0,5).map((c,n)=>(n+1)+". "+c.url+" | "+(c.format||"formato não informado")+" | "+(c.headline||c.text||"sem texto no retorno")).join("\n")
     ].join("\n")).join("\n\n");
@@ -724,7 +725,7 @@ function openMetaLab() {
       "\nFonte: AdLib API, dados públicos da Biblioteca de Anúncios da Meta. País: Brasil. Status solicitado: active.\n"+
       "Total de anúncios únicos coletados: "+resultData.total_ads_collected+"\nTermos consultados: "+(resultData.searched_terms||[]).join(", ")+
       "\n\nDADOS COLETADOS AUTOMATICAMENTE:\n"+evidence+
-      "\n\nREGRAS DE ANÁLISE:\n1. O filtro técnico retornou pelo menos 20 IDs distintos por agrupamento de anunciante, destino e texto principal. Audite se cada grupo realmente parece ser a mesma oferta. Se o agrupamento misturar produtos, invalide ou corrija a contagem.\n2. Há até cinco referências de criativos por oportunidade. Abra os links quando acessíveis. Não invente detalhes de criativos nem preencha lacunas com suposições.\n3. Não trate anúncios ativos como vendas, lucro, faturamento, ROAS ou prova de produto mais vendido. A Meta não publica essas métricas para anúncios comerciais comuns.\n4. Separe fatos observados, inferências e lacunas. Avalie promessa, gancho, CTA, formato, público provável, página, preço quando visível, duração e sinais de escala sem transformar sinais em certeza.\n5. Não copie produto, texto, imagem, vídeo, marca, página ou material protegido. Identifique padrões e oportunidades para criar um produto original.\n\nENTREGA DESTA ETAPA:\nAnalise todas as oportunidades válidas encontradas (até cinco), com evidências disponíveis, criativos encontrados, análise da oferta, riscos, dificuldade de produção, diferenciação e recomendação justificada. Se houver menos de três oportunidades, analise somente as existentes; nunca invente candidatos para completar a lista. Salve o relatório na Biblioteca KRYA. Se houver inconsistências, mostre-as claramente.\n\nGATE DE APROVAÇÃO: ao terminar o relatório, apresente as oportunidades numeradas e PARE. Aguarde o usuário escolher explicitamente UMA oportunidade. NÃO comece a criar produto, ebook, copy final, página de vendas, anúncios novos ou materiais de marketing antes dessa escolha. A aprovação humana é obrigatória.";
+      "\n\nREGRAS DE ANÁLISE:\n1. Quando os registros estiverem agrupados, audite se cada grupo realmente representa a mesma oferta; não aceite contagens técnicas sem compatibilidade de anunciante, destino e produto. Quando forem anúncios individuais, não invente agrupamento nem escala.\n2. Há até cinco referências de criativos por oportunidade agrupada; para anúncios individuais, trate cada registro como uma peça isolada. Abra os links quando acessíveis e não invente detalhes.\n3. Não trate anúncios ativos como vendas, lucro, faturamento, ROAS ou prova de produto mais vendido. A Meta não publica essas métricas para anúncios comerciais comuns.\n4. Separe fatos observados, inferências e lacunas. Avalie promessa, gancho, CTA, formato, público provável, página, preço quando visível, duração e sinais de escala sem transformar sinais em certeza.\n5. Não copie produto, texto, imagem, vídeo, marca, página ou material protegido. Identifique padrões e oportunidades para criar um produto original.\n\nENTREGA DESTA ETAPA:\nAnalise todas as oportunidades válidas encontradas (até cinco), com evidências disponíveis, criativos encontrados, análise da oferta, riscos, dificuldade de produção, diferenciação e recomendação justificada. Se houver menos de três oportunidades, analise somente as existentes; nunca invente candidatos para completar a lista. Salve o relatório na Biblioteca KRYA. Se houver inconsistências, mostre-as claramente.\n\nGATE DE APROVAÇÃO: ao terminar o relatório, apresente as oportunidades numeradas e PARE. Aguarde o usuário escolher explicitamente UMA oportunidade. NÃO comece a criar produto, ebook, copy final, página de vendas, anúncios novos ou materiais de marketing antes dessa escolha. A aprovação humana é obrigatória.";
     const field = document.getElementById("task");
     if (!field) { $("#metaLabStatus").textContent = "Campo de missão não encontrado. Atualize a página e tente novamente."; return; }
     window.KRYA_FLOW_CONTEXT = { source: "meta-ads", researchInput: task, researchOutput: "", lastOutput: "" };
