@@ -351,12 +351,12 @@ function openMetaLab() {
   }
   function mergeDiscoveryBatches(previous, next) {
     if (!previous) return { ...next };
-    const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+    const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const productKey = item => {
       let landing = String(item?.landing_url || "").trim();
       try {
         const url = new URL(landing);
-        landing = (url.hostname + url.pathname).toLowerCase().replace(/^www\\./, "").replace(/\\/$/, "");
+        landing = (url.hostname + url.pathname).toLowerCase().replace(/^www\./, "").replace(/\/$/, "");
       } catch { landing = normalize(landing); }
       return [normalize(item?.advertiser_id || item?.advertiser), landing || normalize(item?.title)].filter(Boolean).join("|");
     };
@@ -425,7 +425,7 @@ function openMetaLab() {
     }
 
     const lowTicket = smartFilters?.lowTicket === true || /low[ -]?ticket|infoprodutos?|produto digital pago/i.test(typedPrompt);
-    const nicheMatch = typedPrompt.match(/(?:nicho|tema|segmento)(?:\\s+de)?\\s+([^,.!?;]+)/i);
+    const nicheMatch = typedPrompt.match(/(?:nicho|tema|segmento)(?:\s+de)?\s+([^,.!?;]+)/i);
     const niche = (typedKeyword || (nicheMatch ? nicheMatch[1].trim() : typedPrompt)).slice(0, 200);
     let batch = Math.max(0, Number(searchBatch) || 0);
     const sb = client();
