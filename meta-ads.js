@@ -1121,7 +1121,14 @@ let lastSearchFingerprint = "";
   };
 }
 document.addEventListener("click", event => {
-  const trigger = event.target.closest("[data-open-meta-flow]");
+  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+  let trigger = path.find(node => node instanceof Element && node.matches("[data-open-meta-flow]"));
+  if (!trigger) {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    trigger = target?.closest?.("[data-open-meta-flow]");
+  }
   if (!trigger) return;
-  event.preventDefault(); openMetaLab();
-});
+  event.preventDefault();
+  event.stopPropagation();
+  openMetaLab();
+}, true);
