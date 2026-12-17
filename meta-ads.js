@@ -204,6 +204,13 @@ let lastSearchFingerprint = "";
         .order("updated_at",{ascending:false}).limit(15);
       if(error)throw error;
       const rows=data||[];
+      if(restoreLatest&&resultData){
+        activeSearchKey=activeSearchKey||buildSearchKey();
+        if(!rows.some(row=>row.search_key===activeSearchKey)){
+          await persistSearchToAccount();
+          return;
+        }
+      }
       if(!rows.length){panel.style.display="none";return;}
       panel.style.display="block";
       list.innerHTML=rows.map(row=>{
@@ -278,6 +285,7 @@ let lastSearchFingerprint = "";
       // Restaura a resposta completa da última pesquisa. Antes, o código
       // carregava os filtros, mas zerava resultData, fazendo os anúncios sumirem ao recarregar.
       resultData = saved.resultData && typeof saved.resultData === "object" ? saved.resultData : null;
+      activeSearchKey = buildSearchKey();
       smartFilters = saved.smartFilters && typeof saved.smartFilters === "object" ? saved.smartFilters : null;
       searchBatch = Math.max(0, Number(saved.searchBatch) || 0);
       lowTicketSeed = Number(saved.lowTicketSeed) || 0;
