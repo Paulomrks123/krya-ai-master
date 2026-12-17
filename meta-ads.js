@@ -1098,20 +1098,29 @@ let lastSearchFingerprint = "";
     if (toast) { toast.textContent = "Agente Pesquisa iniciado. Acompanhe os resultados no trabalho do agente Pesquisa."; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),4000); }
   };
 }
-document.addEventListener("click", event => {
-  const trigger = event.target.closest("[data-open-meta-flow]");
-  if (!trigger) return;
-  event.preventDefault();
+function showMetaOpenError(error) {
+  console.error("Falha ao abrir Pesquisa Meta Ads:",error);
+  document.getElementById("metaAdsLab")?.remove();
+  const message=document.createElement("div");
+  message.setAttribute("role","alert");
+  message.style.cssText="position:fixed;z-index:99999;inset:20px 12px auto;padding:16px;border:1px solid #d9b875;border-radius:12px;background:#101b2b;color:#fff;font:14px/1.5 system-ui";
+  message.textContent="Não foi possível abrir a Pesquisa: "+(error?.message||"erro inesperado")+". Atualize a página e tente novamente.";
+  document.body.append(message);
+  setTimeout(()=>message.remove(),8000);
+}
+function launchMetaLab(event) {
+  event?.preventDefault();
+  event?.stopPropagation();
   try { openMetaLab(); }
-  catch(error) {
-    console.error("Falha ao abrir Pesquisa Meta Ads:",error);
-    const existing=document.getElementById("metaAdsLab");
-    if(existing) existing.remove();
-    const message=document.createElement("div");
-    message.setAttribute("role","alert");
-    message.style.cssText="position:fixed;z-index:99999;inset:20px 12px auto;padding:16px;border:1px solid #d9b875;border-radius:12px;background:#101b2b;color:#fff;font:14px/1.5 system-ui";
-    message.textContent="Não foi possível abrir a Pesquisa: "+(error?.message||"erro inesperado")+". Atualize a página e tente novamente.";
-    document.body.append(message);
-    setTimeout(()=>message.remove(),8000);
-  }
-},true);
+  catch(error) { showMetaOpenError(error); }
+}
+// O botão recebe o evento diretamente, sem depender de delegação global.
+document.querySelectorAll("[data-open-meta-flow]").forEach(trigger => {
+  trigger.setAttribute("type","button");
+  trigger.setAttribute("role","button");
+  trigger.style.cursor="pointer";
+  trigger.addEventListener("click",launchMetaLab);
+  trigger.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();launchMetaLab(event);}
+  });
+});
