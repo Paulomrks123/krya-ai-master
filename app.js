@@ -27,48 +27,73 @@ async function openAgentCardWhenReady(card){
   card.classList.remove("is-opening");
  }
 }
-const kryaAgentTouchStart=new WeakMap();
-document.addEventListener("pointerdown",ev=>{
- if(ev.pointerType!=="touch")return;
- const target=ev.target instanceof Element?ev.target:null;
- const card=target?.closest(".agent[data-agent-key]");
- if(!card||target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
- kryaAgentTouchStart.set(card,{x:ev.clientX,y:ev.clientY});
-},{capture:true,passive:true});
-document.addEventListener("pointerup",ev=>{
- if(ev.pointerType!=="touch")return;
- const target=ev.target instanceof Element?ev.target:null;
- const card=target?.closest(".agent[data-agent-key]");
- if(!card||target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
- const start=kryaAgentTouchStart.get(card);
- kryaAgentTouchStart.delete(card);
- if(!start||Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>14)return;
- ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
- openAgentCardWhenReady(card);
-},true);
-const kryaMobileAgentStyle=document.createElement("style");
-kryaMobileAgentStyle.textContent='.agent[data-agent-key]{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(120,220,180,.18)}';
-document.head.append(kryaMobileAgentStyle);
-document.addEventListener("click",ev=>{
- const target=ev.target instanceof Element?ev.target:null;
- const card=target?.closest(".agent[data-agent-key]");
+const kryaTouchStarts=new WeakMap(),kryaLastTouch=new WeakMap();
+function kryaFindInteractiveCard(event){
+ const path=typeof event.composedPath==="function"?event.composedPath():[];
+ for(const node of path){if(node instanceof Element){const found=node.closest(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]");if(found)return found}}
+ const x=Number(event.clientX),y=Number(event.clientY);
+ if(Number.isFinite(x)&&Number.isFinite(y)&&document.elementsFromPoint){
+  for(const node of document.elementsFromPoint(x,y)){if(node instanceof Element){const found=node.closest(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]");if(found)return found}}
+ }
+ const target=event.target instanceof Element?event.target:event.target?.parentElement;
+ return target?.closest?.(".agent[data-agent-key],.master,.metric,[data-open-meta-flow]")||null;
+}
+function kryaActivateCard(card,source){
  if(!card)return;
- if(target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
- ev.preventDefault();
- ev.stopPropagation();
- ev.stopImmediatePropagation();
- openAgentCardWhenReady(card);
+ const now=Date.now(),last=kryaLastTouch.get(card)||0;
+ if(source==="click"&&now-last<850)return;
+ if(source!=="click")kryaLastTouch.set(card,now);
+ if(card.matches(".agent[data-agent-key]")){openAgentCardWhenReady(card);return}
+ if(card.matches(".master")){openAgent("Mestre KRYA");return}
+ if(card.matches(".metric")){
+  const index=[...card.parentElement.children].indexOf(card);
+  ( [()=>history(),()=>library(),()=>history(),()=>usage()][index]||(()=>{}) )();
+  return;
+ }
+}
+document.addEventListener("pointerdown",event=>{
+ if(event.pointerType!=="touch")return;
+ const card=kryaFindInteractiveCard(event);
+ if(!card||event.target instanceof Element&&event.target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
+ kryaTouchStarts.set(card,{x:event.clientX,y:event.clientY});
+},{capture:true,passive:true});
+document.addEventListener("pointerup",event=>{
+ if(event.pointerType!=="touch")return;
+ const card=kryaFindInteractiveCard(event),start=card&&kryaTouchStarts.get(card);
+ if(!card||!start)return;
+ kryaTouchStarts.delete(card);
+ if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>16)return;
+ if(card.matches("[data-open-meta-flow]"))return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+ kryaActivateCard(card,"touch");
 },true);
-document.addEventListener("keydown",ev=>{
- if(ev.key!=="Enter"&&ev.key!==" ")return;
- const target=ev.target instanceof Element?ev.target:null;
- const card=target?.closest(".agent[data-agent-key]");
- if(!card || target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
- ev.preventDefault();
- ev.stopPropagation();
- ev.stopImmediatePropagation();
- openAgentCardWhenReady(card);
+document.addEventListener("touchstart",event=>{
+ const touch=event.touches?.[0];if(!touch)return;
+ const card=kryaFindInteractiveCard({target:event.target,clientX:touch.clientX,clientY:touch.clientY,composedPath:()=>event.composedPath?.()||[]});
+ if(card)kryaTouchStarts.set(card,{x:touch.clientX,y:touch.clientY});
+},{capture:true,passive:true});
+document.addEventListener("touchend",event=>{
+ const touch=event.changedTouches?.[0];if(!touch)return;
+ const card=kryaFindInteractiveCard({target:event.target,clientX:touch.clientX,clientY:touch.clientY,composedPath:()=>event.composedPath?.()||[]});
+ const start=card&&kryaTouchStarts.get(card);if(!card||!start)return;kryaTouchStarts.delete(card);
+ if(Math.hypot(touch.clientX-start.x,touch.clientY-start.y)>16||card.matches("[data-open-meta-flow]"))return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();kryaActivateCard(card,"touch");
+},{capture:true,passive:false});
+document.addEventListener("click",event=>{
+ const card=kryaFindInteractiveCard(event);if(!card||card.matches("[data-open-meta-flow]"))return;
+ if(event.target instanceof Element&&event.target.closest("button,a,input,textarea,select,[data-no-agent-open]"))return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();kryaActivateCard(card,"click");
 },true);
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Enter"&&event.key!==" ")return;
+ const target=event.target instanceof Element?event.target:null;
+ const card=target?.closest(".agent[data-agent-key],.master,.metric");
+ if(!card||target.closest("button,a,input,textarea,select"))return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();kryaActivateCard(card,"keyboard");
+},true);
+const kryaMobileCardStyle=document.createElement("style");
+kryaMobileCardStyle.textContent='.agent[data-agent-key],.master,.metric{cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,185,120,.2)}.agent[data-agent-key]>*{pointer-events:none}.agent[data-agent-key] button,.agent[data-agent-key] a,.agent[data-agent-key] input{pointer-events:auto}';
+document.head.append(kryaMobileCardStyle);
 
 function cleanAgentOpening(value){return String(value||"").replace(/^\\s*(?:ESTUDO\\s+DE\\s+MATERIAL\\s+DA\\s+BIBLIOTECA\\s+DE\\s+ANÚNCIOS\\s+META|ESTUDO\\s+ESTRATÉGICO\\s+COMPLETO\\s+DA\\s+BIBLIOTECA)\\s*(?:[—–:|\\-]\\s*)?/i,"").trimStart()}
 function invokeKryaAgentRun(options={}){if(activeProvider==="openai"&&!activeOpenAIKey)return Promise.reject(new Error("A chave da OpenAI não está disponível nesta aba. Abra Configurações de APIs e informe sua chave novamente."));const original=options.body||{};const body={...original,...(typeof original.task==="string"?{task:cleanAgentOpening(original.task)}:{}),provider:activeProvider,model:activeModel,...(activeProvider==="openai"?{openai_api_key:activeOpenAIKey}:{})};return sb.functions.invoke("krya-agent-run",{...options,body});}
